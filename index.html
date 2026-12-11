@@ -14,11 +14,15 @@
     }
 
     body {
-      font-family: Arial, sans-serif;
-      background: #ffffff;
-      color: #252047;
-      line-height: 1.6;
-    }
+  font-family: Arial, sans-serif;
+  background: #ffffff;
+  color: #252047;
+  line-height: 1.6;
+}
+
+#pageContent {
+  visibility: hidden;
+}
 
     header {
       background: #ffffff;
@@ -48,7 +52,7 @@
     nav a {
       text-decoration: none;
       color: #444;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
     }
 
@@ -80,16 +84,31 @@
 .hero-content {
   text-align: left;
 }
+    .hero-content h2 {
+  font-size: 36px;
+  line-height: 1.2;
+  max-width: 480px;
+  margin: 18px 0;
+  color: #252047;
+}
+
+.hero-content p {
+  font-size: 14px;
+  line-height: 1.7;
+  max-width: 430px;
+  margin: 0 0 25px;
+  color: #666;
+}
 
 .hero-content h1 {
-  font-size: 48px;
+  font-size: 40px;
   line-height: 1.15;
   margin: 18px 0;
   color: #252047;
 }
 
 .hero-content p {
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.7;
   color: #666;
   margin-bottom: 25px;
@@ -112,9 +131,24 @@
   .hero-content {
     text-align: center;
   }
+  .hero-content h2 {
+  font-size: 30px;
+  line-height: 1.25;
+  max-width: 100%;
+  margin: 15px auto;
+  text-align: center;
+}
+
+.hero-content p {
+  font-size: 14px;
+  max-width: 100%;
+  line-height: 1.7;
+  margin: 0 auto 22px;
+  text-align: center;
+}
 
   .hero-content h1 {
-    font-size: 36px;
+    font-size: 32px;
   }
 
   .hero {
@@ -134,7 +168,7 @@
     }
 
     .hero h1 {
-      font-size: clamp(35px, 6vw, 58px);
+        font-size: clamp(30px, 5vw, 46px);
       line-height: 1.15;
       max-width: 800px;
       margin: auto;
@@ -148,14 +182,14 @@
       max-width: 600px;
       margin: 22px auto;
       color: #666;
-      font-size: 16px;
+      font-size: 14px;
     }
 
     .primary-button {
       display: inline-block;
       background: #7665d8;
       color: white;
-      padding: 15px 27px;
+      padding: 13px 23px;
       border: none;
       border-radius: 9px;
       text-decoration: none;
@@ -171,7 +205,7 @@
       display: inline-block;
       color: #252047;
       border: 1px solid #d7d2ed;
-      padding: 14px 25px;
+      padding: 12px 21px;
       border-radius: 9px;
       text-decoration: none;
       margin-left: 10px;
@@ -189,7 +223,7 @@
 }
 
 .section-heading h2 {
-  font-size: 34px;
+  font-size: 29px;
   line-height: 1.2;
   color: #252047;
   margin-bottom: 12px;
@@ -197,7 +231,7 @@
 
 .section-heading p {
   color: #777;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.7;
 }
 
@@ -241,13 +275,13 @@
 
 .feature-card h3 {
   color: #252047;
-  font-size: 17px;
+  font-size: 16px;
   margin-bottom: 10px;
 }
 
 .feature-card p {
   color: #777;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.7;
 }
 
@@ -286,19 +320,19 @@
 
 .plan h3 {
   color: #252047;
-  font-size: 20px;
+  font-size: 18px;
   margin-bottom: 12px;
 }
 
 .price {
-  font-size: 30px;
+  font-size: 26px;
   font-weight: bold;
   color: #252047;
   margin-bottom: 18px;
 }
 
 .price small {
-  font-size: 13px;
+  font-size: 12px;
   color: #888;
   font-weight: normal;
 }
@@ -328,9 +362,122 @@
   display: block;
 }
   </style>
+  <style>
+  #stockpilotSplash {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: #ffffff;
+    display: flex;
+    visibility: visible;
+opacity: 1;
+    align-items: center;
+    justify-content: center;
+    animation: splashFade 2.4s ease forwards;
+  }
+
+  .splashLogo {
+  font-family: Arial, sans-serif;
+  font-size: 52px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  white-space: nowrap;
+  }
+
+  .splashLogo .bigLetter {
+    font-size: 48px;
+  }
+
+  .splashLogo .smallLetters {
+    font-size: 32px;
+  }
+
+  .splashLogo .purpleDot {
+    color: #7665d8;
+    font-size: 42px;
+  }
+
+  @keyframes splashFade {
+    0% {
+      opacity: 0;
+    }
+
+    20%, 75% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+    }
+  }
+  @media (max-width: 768px) {
+  .features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .plans {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-inner {
+    grid-template-columns: 1fr;
+  }
+  }
+footer {
+  text-align: center;
+  padding: 25px 7%;
+  background: #ffffff;
+  color: #666;
+}
+
+footer p {
+  text-align: center;
+  margin: 5px 0;
+  }
+  .cta {
+  text-align: center;
+  padding: 60px 7%;
+  background: #f7f6fc;
+}
+
+.cta h2 {
+  font-size: 30px;
+  line-height: 1.25;
+  max-width: 600px;
+  margin: 0 auto 18px;
+  color: #252047;
+}
+
+.cta p {
+  font-size: 14px;
+  line-height: 1.7;
+  max-width: 480px;
+  margin: 0 auto 25px;
+  color: #666;
+  }
+  
+  </style>
 </head>
 
 <body>
+  <div id="stockpilotSplash">
+  <div style="text-align:center;">
+    <div class="splashLogo">
+      <span style="color:#000000;">Stock</span><span style="color:#7665d8;">Pilot</span>
+    </div>
+
+    <p style="
+      font-family:Arial,sans-serif;
+      font-size:15px;
+      color:#555555;
+      letter-spacing:0.5px;
+      margin-top:10px;
+    ">
+      Know your stock. Grow your business.
+    </p>
+  </div>
+  </div>
+  <div id="pageContent">
 
 <header>
   <div class="logo">Stock<span>Pilot</span></div>
@@ -580,10 +727,7 @@
         Spend less time worrying about stock
         and more time growing your fashion business.
       </p>
-
-      <a href="#pricing" class="primary-button">
-        Explore Our Plans
-      </a>
+      
     </section>
 
   </main>
@@ -604,96 +748,21 @@ const supabaseClient = window.supabase.createClient(
 );
   </script>
   <!-- STOCKPILOT SPLASH SCREEN -->
-<style>
-  #stockpilotSplash {
-    position: fixed;
-    inset: 0;
-    z-index: 99999;
-    background: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    animation: splashFade 2.4s ease forwards;
-  }
 
-  .splashLogo {
-  font-family: Arial, sans-serif;
-  font-size: 52px;
-  font-weight: 800;
-  letter-spacing: -2px;
-  white-space: nowrap;
-  }
-
-  .splashLogo .bigLetter {
-    font-size: 48px;
-  }
-
-  .splashLogo .smallLetters {
-    font-size: 32px;
-  }
-
-  .splashLogo .purpleDot {
-    color: #7665d8;
-    font-size: 42px;
-  }
-
-  @keyframes splashFade {
-    0% {
-      opacity: 0;
-    }
-
-    20%, 75% {
-      opacity: 1;
-    }
-
-    100% {
-      opacity: 0;
-    }
-  }
-  @media (max-width: 768px) {
-  .features {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .plans {
-    grid-template-columns: 1fr;
-  }
-
-  .hero-inner {
-    grid-template-columns: 1fr;
-  }
-  }
-    
-</style>
-
-<div id="stockpilotSplash">
-  <div style="text-align:center;">
-    <div class="splashLogo">
-      <span style="color:#000000;">Stock</span><span style="color:#7665d8;">Pilot</span>
-    </div>
-
-    <p style="
-      font-family:Arial,sans-serif;
-      font-size:15px;
-      color:#555555;
-      letter-spacing:0.5px;
-      margin-top:10px;
-    ">
-      Know your stock. Grow your business.
-    </p>
-  </div>
-</div>
 
 <script>
   const splashScreen = document.getElementById("stockpilotSplash");
+  const pageContent = document.getElementById("pageContent");
 
   if (sessionStorage.getItem("stockpilot_splash_seen")) {
     splashScreen.style.display = "none";
+    pageContent.style.visibility = "visible";
   } else {
     sessionStorage.setItem("stockpilot_splash_seen", "true");
 
     splashScreen.addEventListener("animationend", () => {
       splashScreen.style.display = "none";
+      pageContent.style.visibility = "visible";
     });
   }
 </script>
