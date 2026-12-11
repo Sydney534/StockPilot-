@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#243570">
+  <title>StockPilot | Fashion Inventory Management</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #ffffff;
+      color: #252047;
+      line-height: 1.6;
+    }
+
+    header {
+      background: #ffffff;
+      padding: 18px 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #eeeeee;
+    }
+
+    .logo {
+      font-size: 25px;
+      font-weight: 800;
+      color: #252047;
+    }
+
+    .logo span {
+      color: #7665d8;
+    }
+
+    nav {
+      display: flex;
+      gap: 25px;
+      align-items: center;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #444;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    nav a:hover {
+      color: #7665d8;
+    }
+
+    .nav-button {
+      background: #7665d8;
+      color: white !important;
+      padding: 11px 19px;
+      border-radius: 8px;
+    }
+
+   .hero {
+  padding: 30px 6% 75px;
+  background: #f7f6fc;
+   }
+
+.hero-inner {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  align-items: center;
+  gap: 40px;
+  max-width: 1250px;
+  margin: auto;
+}
+
+.hero-content {
+  text-align: left;
+}
+
+.hero-content h1 {
+  font-size: 48px;
+  line-height: 1.15;
+  margin: 18px 0;
+  color: #252047;
+}
+
+.hero-content p {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #666;
+  margin-bottom: 25px;
+}
+
+.hero-preview {
+  background: #ffffff;
+  padding: 18px;
+  border-radius: 18px;
+  box-shadow: 0 15px 40px rgba(37,32,71,0.12);
+  border: 1px solid #eeeaff;
+}
+
+@media (max-width: 768px) {
+  .hero-inner {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .hero-content {
+    text-align: center;
+  }
+
+  .hero-content h1 {
+    font-size: 36px;
+  }
+
+  .hero {
+    padding: 55px 6%;
+  }
+}
+
+    .tag {
+      display: inline-block;
+      background: #e9e5ff;
+      color: #6350c5;
+      padding: 7px 15px;
+      border-radius: 30px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      font-size: clamp(35px, 6vw, 58px);
+      line-height: 1.15;
+      max-width: 800px;
+      margin: auto;
+    }
+
+    .hero h1 span {
+      color: #7665d8;
+    }
+
+    .hero p {
+      max-width: 600px;
+      margin: 22px auto;
+      color: #666;
+      font-size: 16px;
+    }
+
+    .primary-button {
+      display: inline-block;
+      background: #7665d8;
+      color: white;
+      padding: 15px 27px;
+      border: none;
+      border-radius: 9px;
+      text-decoration: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .primary-button:hover {
+      background: #5e4cc0;
+    }
+
+    .secondary-button {
+      display: inline-block;
+      color: #252047;
+      border: 1px solid #d7d2ed;
+      padding: 14px 25px;
+      border-radius: 9px;
+      text-decoration: none;
+      margin-left: 10px;
+      font-weight: bold;
+    }
+
+    section {
+      padding: 75px 7%;
+    }
+
+    .section-heading {
+  text-align: center;
+  max-width: 650px;
+  margin: 0 auto 45px;
+}
+
+.section-heading h2 {
+  font-size: 34px;
+  line-height: 1.2;
+  color: #252047;
+  margin-bottom: 12px;
+}
+
+.section-heading p {
+  color: #777;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+    .features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+@media (max-width: 768px) {
+  .features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+    .feature-card {
+  padding: 25px;
+  border: 1px solid #eeeaf8;
+  border-radius: 16px;
+  background: white;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 28px rgba(37, 32, 71, 0.08);
+}
+
+.feature-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eeeaff;
+  border-radius: 12px;
+  font-size: 25px;
+  margin-bottom: 17px;
+}
+
+.feature-card h3 {
+  color: #252047;
+  font-size: 17px;
+  margin-bottom: 10px;
+}
+
+.feature-card p {
+  color: #777;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+    .pricing {
+      background: #f7f6fc;
+    }
+
+    .plans {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  max-width: 1050px;
+  margin: auto;
+  align-items: stretch;
+}
+
+.plan {
+  background: white;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid #eae7f5;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.plan:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 28px rgba(37, 32, 71, 0.08);
+}
+
+.plan.popular {
+  border: 2px solid #7665d8;
+  box-shadow: 0 8px 25px rgba(118, 101, 216, 0.10);
+}
+
+.plan h3 {
+  color: #252047;
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+
+.price {
+  font-size: 30px;
+  font-weight: bold;
+  color: #252047;
+  margin-bottom: 18px;
+}
+
+.price small {
+  font-size: 13px;
+  color: #888;
+  font-weight: normal;
+}
+
+.plan ul {
+  list-style: none;
+  margin: 20px 0;
+  flex: 1;
+}
+
+.plan li {
+  margin-bottom: 14px;
+  color: #666;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.plan li::before {
+  content: "✓ ";
+  color: #7665d8;
+  font-weight: bold;
+}
+
+.plan .primary-button {
+  width: 100%;
+  text-align: center;
+  display: block;
+}
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">Stock<span>Pilot</span></div>
+
+  <nav>
+    <a href="sign up.html" class="nav-button">Sign Up</a>
+  </nav>
+</header>
+
+  <main>
+
+    <section class="hero">
+  <div class="hero-inner">
+
+    <div class="hero-content">
+
+  <div style="
+    font-size:42px;
+    font-weight:800;
+    letter-spacing:-2px;
+    margin-bottom:18px;
+  ">
+    <span style="color:#252047;">Stock</span><span style="color:#7665d8;">Pilot</span>
+  </div>
+
+  <div class="tag">FASHION INVENTORY MANAGEMENT</div>
+
+      <h1>
+        Know your stock.<br>
+        <span>Grow your business.</span>
+      </h1>
+
+      <p>
+        Manage your clothing inventory, track sizes and colours,
+        record sales and understand your business performance
+        from one simple platform.
+      </p>
+
+      <a href="#pricing" class="primary-button">
+        Get Started
+      </a>
+
+      <a href="#features" class="secondary-button">
+        Explore Features
+      </a>
+    </>
+
+    <div class="hero-preview" style="
+  margin-top:18px;
+  display:flex;
+  gap:15px;
+  overflow:hidden;
+">
+
+  <!-- SIDEBAR -->
+  <div style="
+    width:105px;
+    flex-shrink:0;
+    border-right:1px solid #eeeaff;
+    padding-right:10px;
+  ">
+
+    <h3 style="font-size:14px;color:#252047;margin:5px 0 22px;">
+      StockPilot
+    </h3>
+
+    <div style="font-size:11px;line-height:3;color:#7665d8;font-weight:bold;">
+      ▣ Overview
+    </div>
+
+    <div style="font-size:11px;line-height:3;color:#777;">📦 Products</div>
+    <div style="font-size:11px;line-height:3;color:#777;">🛒 Sales</div>
+    <div style="font-size:11px;line-height:3;color:#777;">🔔 Alerts</div>
+    <div style="font-size:11px;line-height:3;color:#777;">⚙ Settings</div>
+
+  </div>
+
+  <!-- DASHBOARD CONTENT -->
+  <div style="flex:1;min-width:0;">
+
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:15px;color:#252047;">Overview</strong>
+      <span style="font-size:10px;color:#7665d8;">● Online</span>
+    </div>
+
+    <p style="font-size:11px;color:#888;margin:7px 0 15px;">
+      Business performance at a glance
+    </p>
+
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;">
+
+      <div style="background:#f7f6fc;padding:11px;border-radius:10px;">
+        <div style="font-size:10px;color:#777;">💰 Revenue</div>
+        <strong style="font-size:15px;color:#252047;">₦845k</strong>
+      </div>
+
+      <div style="background:#f7f6fc;padding:11px;border-radius:10px;">
+        <div style="font-size:10px;color:#777;">📦 Total Sales</div>
+        <strong style="font-size:15px;color:#252047;">128</strong>
+      </div>
+
+      <div style="background:#f7f6fc;padding:11px;border-radius:10px;">
+        <div style="font-size:10px;color:#777;">📈 Gross Profit</div>
+        <strong style="font-size:15px;color:#252047;">₦320k</strong>
+      </div>
+
+      <div style="background:#f7f6fc;padding:11px;border-radius:10px;">
+        <div style="font-size:10px;color:#777;">🛍 Products</div>
+        <strong style="font-size:15px;color:#252047;">56</strong>
+      </div>
+
+    </div>
+
+    <div style="margin-top:14px;background:#f7f6fc;padding:12px;border-radius:10px;">
+
+      <strong style="font-size:12px;color:#252047;">Sales Overview</strong>
+
+      <div style="display:flex;align-items:end;gap:8px;height:75px;margin-top:12px;">
+
+        <div style="height:35%;background:#b8aef0;flex:1;border-radius:4px 4px 0 0;"></div>
+        <div style="height:55%;background:#9686e5;flex:1;border-radius:4px 4px 0 0;"></div>
+        <div style="height:45%;background:#b8aef0;flex:1;border-radius:4px 4px 0 0;"></div>
+        <div style="height:80%;background:#7665d8;flex:1;border-radius:4px 4px 0 0;"></div>
+        <div style="height:65%;background:#9686e5;flex:1;border-radius:4px 4px 0 0;"></div>
+        <div style="height:95%;background:#7665d8;flex:1;border-radius:4px 4px 0 0;"></div>
+
+      </div>
+    </div>
+
+  </div>
+    </div>
+
+    </>
+
+  </div>
+    </section>
+
+    <section id="features">
+
+  <div class="section-heading">
+    <div class="tag">STOCKPILOT FEATURES</div>
+    <h2>Everything under control</h2>
+    <p>Everything you need to manage and grow your fashion business.</p>
+  </div>
+
+  <div class="features">
+
+    <div class="feature-card">
+      <div class="feature-icon">👕</div>
+      <h3>Product Management</h3>
+      <p>Organise your clothing products, prices, sizes, colours and product details.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">📦</div>
+      <h3>Inventory Tracking</h3>
+      <p>Monitor your stock levels and know when products are running low.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">💰</div>
+      <h3>Sales Management</h3>
+      <p>Record sales while keeping your inventory updated automatically.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>Business Analytics</h3>
+      <p>Understand your revenue, cost of goods and gross profit.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">🛍️</div>
+      <h3>Multiple Sales Channels</h3>
+      <p>Keep track of sales from your physical shop and online channels.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">🔔</div>
+      <h3>Stock Notifications</h3>
+      <p>Receive alerts when products reach your low-stock threshold.</p>
+    </div>
+
+  </div>
+
+    </section>
+
+    <section class="pricing" id="pricing">
+
+      <div class="section-heading">
+        <h2>Simple, affordable pricing</h2>
+        <p>Choose a plan that works for your business.</p>
+      </div>
+
+      <div class="plans">
+
+        <div class="plan">
+          <h3>Starter</h3>
+          <div class="price">₦3,000 <small>/month</small></div>
+
+          <ul>
+            <li>Up to 100 products</li>
+            <li>Size and colour tracking</li>
+            <li>Sales recording</li>
+            <li>Basic dashboard</li>
+          </ul>
+
+          <a href="#about" class="primary-button">Get Started</a>
+        </div>
+
+        <div class="plan popular">
+          <h3>Business</h3>
+          <div class="price">₦6,000 <small>/month</small></div>
+
+          <ul>
+            <li>Unlimited products</li>
+            <li>Multiple sales channels</li>
+            <li>Low-stock alerts</li>
+            <li>Sales and profit reports</li>
+            <li>Customer records</li>
+          </ul>
+
+          <a href="#about" class="primary-button">Get Started</a>
+        </div>
+
+        <div class="plan">
+          <h3>Professional</h3>
+          <div class="price">₦10,000 <small>/month</small></div>
+
+          <ul>
+            <li>Everything in Business</li>
+            <li>Multiple staff accounts</li>
+            <li>Advanced analytics</li>
+            <li>Supplier management</li>
+            <li>Priority support</li>
+          </ul>
+
+          <a href="#about" class="primary-button">Get Started</a>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="cta" id="about">
+      <h2>Take control of your inventory.</h2>
+      <p>
+        Spend less time worrying about stock
+        and more time growing your fashion business.
+      </p>
+
+      <a href="#pricing" class="primary-button">
+        Explore Our Plans
+      </a>
+    </section>
+
+  </main>
+
+ <footer>
+  <p>© 2026 StockPilot. All rights reserved.</p>
+  <p>Know your stock. Grow your business.</p>
+ </footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+  const   SUPABASE_URL = 'https://sujhxrprtbjiojksjlfn.supabase.co';
+    
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_aghquMRZOAvpiJJK_Z6pUg_7GHRorKd';
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+  </script>
+  <!-- STOCKPILOT SPLASH SCREEN -->
+<style>
+  #stockpilotSplash {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: splashFade 2.4s ease forwards;
+  }
+
+  .splashLogo {
+  font-family: Arial, sans-serif;
+  font-size: 52px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  white-space: nowrap;
+  }
+
+  .splashLogo .bigLetter {
+    font-size: 48px;
+  }
+
+  .splashLogo .smallLetters {
+    font-size: 32px;
+  }
+
+  .splashLogo .purpleDot {
+    color: #7665d8;
+    font-size: 42px;
+  }
+
+  @keyframes splashFade {
+    0% {
+      opacity: 0;
+    }
+
+    20%, 75% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+    }
+  }
+  @media (max-width: 768px) {
+  .features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .plans {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-inner {
+    grid-template-columns: 1fr;
+  }
+  }
+    
+</style>
+
+<div id="stockpilotSplash">
+  <div style="text-align:center;">
+    <div class="splashLogo">
+      <span style="color:#000000;">Stock</span><span style="color:#7665d8;">Pilot</span>
+    </div>
+
+    <p style="
+      font-family:Arial,sans-serif;
+      font-size:15px;
+      color:#555555;
+      letter-spacing:0.5px;
+      margin-top:10px;
+    ">
+      Know your stock. Grow your business.
+    </p>
+  </div>
+</div>
+
+<script>
+  const splashScreen = document.getElementById("stockpilotSplash");
+
+  if (sessionStorage.getItem("stockpilot_splash_seen")) {
+    splashScreen.style.display = "none";
+  } else {
+    sessionStorage.setItem("stockpilot_splash_seen", "true");
+
+    splashScreen.addEventListener("animationend", () => {
+      splashScreen.style.display = "none";
+    });
+  }
+</script>
+</body>
+</html>

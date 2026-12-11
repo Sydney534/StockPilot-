@@ -1,0 +1,3417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#252047">
+  <title>StockPilot | Dashboard</title>
+  <style>
+    :root {
+      --navy: #252047;
+      --purple: #7665d8;
+      --purple-light: #eeeaff;
+      --page: #f7f6fc;
+      --muted: #77758a;
+      --border: #e9e7f1;
+      --white: #fff;
+      --green: #16865b;
+      --red: #c44855;
+    }
+    [data-theme="dark"] {
+  --navy: #ffffff;
+  --purple: #7665d8;
+  --purple-light: #1a1630;
+  --page: #000000;
+  --muted: #bdbdbd;
+  --border: #292929;
+  --white: #0d0d0d;
+  --green: #35b889;
+  --red: #ed7180;
+}
+
+[data-theme="dark"] input,
+[data-theme="dark"] select {
+  background: var(--white);
+  color: var(--navy);
+  border-color: var(--border);
+  color-scheme: dark;
+}
+
+[data-theme="dark"] .modal {
+  background: var(--white);
+  color: var(--navy);
+}
+
+[data-theme="dark"] .modal label {
+  color: var(--navy);
+}
+
+[data-theme="dark"] .secondary {
+  background: var(--white);
+  color: var(--navy);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .toast {
+  background: var(--white);
+  color: var(--navy);
+  border: 1px solid var(--border);
+}
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--page); color: var(--navy); font-family: Arial, sans-serif; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .topbar { background: var(--white); border-bottom: 1px solid var(--border); padding: 17px 22px; display: flex; align-items: center; justify-content: space-between; gap: 14px; position: sticky; top: 0; z-index: 5; }
+    .brand { font-size: 25px; font-weight: 800; letter-spacing: -1px; }
+    .brand span { color: var(--purple); }
+    .top-note { color: var(--muted); font-size: 13px; }
+    .layout { max-width: 1100px; margin: 0 auto; padding: 28px 18px 50px; }
+    .welcome { display: flex; align-items: flex-end; justify-content: space-between; gap: 15px; margin-bottom: 24px; }
+    h1 { margin: 0 0 7px; font-size: clamp(25px, 5vw, 34px); }
+    .sub { margin: 0; color: var(--muted); line-height: 1.5; }
+    .primary { border: 0; background: var(--purple); color: white; padding: 13px 17px; border-radius: 11px; font-weight: 700; }
+    .primary:active { transform: scale(.98); }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+    .stat, .panel { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .stat-label { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+    .stat-value { font-size: 27px; font-weight: 800; }
+    .stat-hint { color: var(--muted); font-size: 12px; margin-top: 7px; }
+    .content-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; align-items: start; }
+    .panel { margin-bottom: 16px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 15px; }
+    h2 { font-size: 18px; margin: 0; }
+    .small-btn { background: var(--purple-light); color: var(--purple); border: 0; border-radius: 9px; padding: 9px 12px; font-weight: 700; }
+    .empty { padding: 25px 10px; text-align: center; color: var(--muted); line-height: 1.6; }
+    .product-list { display: grid; gap: 10px; }
+    .product { display: flex; justify-content: space-between; gap: 12px; align-items: center; border-top: 1px solid var(--border); padding-top: 12px; }
+    .product:first-child { border-top: 0; padding-top: 0; }
+    .product-name { font-weight: 700; margin-bottom: 5px; }
+    .product-meta { color: var(--muted); font-size: 12px; }
+    .stock { font-weight: 800; text-align: right; white-space: nowrap; }
+    .low { color: var(--red); }
+    .ok { color: var(--green); }
+    .activity { color: var(--muted); font-size: 13px; line-height: 1.6; }
+    /* Sales History Cards */
+.sale-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 13px;
+  background: var(--white);
+}
+
+.sale-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.sale-product-name {
+  color: var(--navy);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.sale-badge {
+  background: var(--purple-light);
+  color: var(--purple);
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sale-variant {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 7px 0 12px;
+}
+
+.sale-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 12px 0;
+}
+
+.sale-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 9px 0;
+  font-size: 13px;
+}
+
+.sale-row span,
+.sale-total span {
+  color: var(--muted);
+}
+
+.sale-row strong {
+  color: var(--navy);
+}
+
+.sale-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.sale-total strong {
+  color: var(--purple);
+  font-size: 18px;
+}
+
+.sale-date {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 13px;
+}
+    .sales-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 15px 0 20px;
+}
+
+.summary-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  min-width: 0;
+}
+
+.summary-card span {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+
+.summary-card strong {
+  display: block;
+  color: var(--navy);
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+    .activity-item { padding: 10px 0; border-top: 1px solid var(--border); }
+    .activity-item:first-child { border-top: 0; padding-top: 0; }
+    .activity-item strong { color: var(--navy); }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: #17132c88; z-index: 10; padding: 18px; align-items: center; justify-content: center; }
+    .modal-backdrop.show { display: flex; }
+    .modal { background: white; width: min(100%, 440px); border-radius: 17px; padding: 22px; max-height: 90vh; overflow: auto; }
+    .modal h2 { margin-bottom: 17px; }
+    .field { margin-bottom: 13px; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    input, select { width: 100%; border: 1px solid var(--border); border-radius: 9px; padding: 12px; background: white; color: var(--navy); outline-color: var(--purple); }
+    .modal-actions { display: flex; gap: 9px; margin-top: 18px; }
+    .secondary { border: 1px solid var(--border); background: white; color: var(--navy); padding: 12px 15px; border-radius: 9px; font-weight: 700; }
+    .modal-actions button { flex: 1; }
+    .notice { color: var(--muted); font-size: 12px; line-height: 1.5; margin-top: 12px; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--navy); color: white; padding: 12px 16px; border-radius: 10px; display: none; z-index: 3000; font-size: 13px; max-width: 90%; text-align: center; }
+    .toast.show { display: block; }
+    @media (max-width: 720px) {
+      .stats { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .content-grid { grid-template-columns: 1fr; gap: 0; }
+      .welcome { align-items: flex-start; flex-direction: column; }
+      .top-note { display: none; }
+    }
+    @media (max-width: 380px) { .stat { padding: 14px; } .stat-value { font-size: 23px; } }
+    /* StockPilot Product Action Buttons */
+
+.edit-product,
+.delete-product {
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-right: 6px;
+}
+
+.edit-product {
+  background: #7665d8;
+  color: #ffffff;
+}
+
+.edit-product:hover {
+  background: #6251c5;
+  transform: translateY(-1px);
+}
+
+.delete-product {
+  background: #fff0f0;
+  color: #c44855;
+}
+
+.delete-product:hover {
+  background: #fce0e3;
+  transform: translateY(-1px);
+}
+
+.edit-product:active,
+.delete-product:active {
+  transform: scale(0.96);
+}
+    /* StockPilot Product Search */
+
+.search-container {
+  margin: 15px 0;
+  width: 100%;
+}
+
+#productSearch {
+  width: 100%;
+  padding: 12px 15px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--navy);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  box-sizing: border-box;
+}
+
+#productSearch:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px rgba(118, 101, 216, 0.12);
+}
+
+#productSearch::placeholder {
+  color: var(--muted);
+}
+    /* STOCKPILOT DRAWER */
+#sideDrawer {
+  background: #f7f6fc !important;
+  color: #252047;
+  opacity: 1;
+}
+
+    .notification-filter {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.notification-filter.active {
+  background: var(--purple);
+  color: #ffffff;
+  border-color: var(--purple);
+}
+/* DARK MODE */
+    /* SETTINGS SCREEN THEMES */
+#settingsView {
+  background: #f7f6fc !important;
+  color: #252047 !important;
+}
+
+#settingsView .panel {
+  background: #ffffff;
+  color: #252047;
+  border: 1px solid #e5e1f2;
+}
+
+#settingsView .panel p {
+  color: #625d75;
+}
+
+[data-theme="dark"] #settingsView {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] #settingsView .panel {
+  background: #0d0d0d;
+  color: #ffffff;
+  border-color: #292929;
+}
+
+[data-theme="dark"] #settingsView .panel p {
+  color: #c4c0d2;
+    }
+[data-theme="dark"] #sideDrawer {
+  background: #000000 !important;
+  color: #ffffff;
+}
+
+/* MENU BUTTONS */
+.menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  padding: 14px 12px;
+  background: transparent !important;
+  color: #252047;
+  border: none !important;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.menu-item:hover {
+  background: #eeeaff !important;
+}
+
+[data-theme="dark"] .menu-item {
+  color: #ffffff;
+}
+
+[data-theme="dark"] .menu-item:hover {
+  background: #302b40 !important;
+}
+    /* DRAWER SLIDE ANIMATION */
+#sideDrawer {
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+}
+
+#moreMenu.drawer-open #sideDrawer {
+  transform: translateX(0);
+}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+  <div class="brand">Stock<span>Pilot</span></div>
+
+  <div class="top-note">Fashion inventory management</div>
+    
+    <button id="moreMenuBtn" type="button"
+  aria-label="More options"
+  style="background:transparent;color:var(--text);border:0;padding:6px 10px;cursor:pointer;font-size:23px;font-weight:bold;line-height:1;">
+  ⋮
+    </button>
+
+  
+  </header>
+   <div id="moreMenu" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.45);
+  z-index:2000;
+">
+
+  <div id="sideDrawer" style="
+    position:absolute;
+    top:0;
+    left:0;
+    bottom:0;
+    width:min(82%,320px);
+    background:var(--card);
+    color:var(--text);
+    padding:22px 18px;
+    box-shadow:5px 0 25px rgba(0,0,0,0.2);
+    display:flex;
+    flex-direction:column;
+    overflow-y:auto;
+  ">
+
+    <div style="
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:28px;
+    ">
+      <div style="font-size:25px;font-weight:800;color:var(--text);">
+        Stock<span style="color:#7665d8;">Pilot</span>
+      </div>
+
+      <button id="closeDrawer" type="button"
+        style="background:transparent;border:0;color:var(--text);font-size:28px;cursor:pointer;">
+        ×
+      </button>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button class="menu-item" type="button" id="openSettings">
+  ⚙️ Settings
+      </button>
+      <button class="menu-item" type="button" id="openAccount">
+  👤 Account
+      </button>
+      <button class="menu-item" type="button" id="openNotifications"
+  style="display:flex;align-items:center;justify-content:space-between;">
+
+  <span>🔔 Notifications</span>
+
+  <span id="notificationsBadge" style="
+    display:none;
+    background:#e53935;
+    color:white;
+    min-width:22px;
+    height:22px;
+    padding:0 6px;
+    border-radius:50px;
+    font-size:12px;
+    font-weight:700;
+    align-items:center;
+    justify-content:center;
+  ">0</span>
+
+      </button>
+      <button class="menu-item" type="button" id="openPremium">
+  💎 Upgrade to Premium
+      </button>
+      <button class="menu-item" type="button" id="openDataManagement">
+  🗄️ Data Management
+      </button>
+      <button class="menu-item" type="button">❓ Help & Support</button>
+    </div>
+
+    <div style="margin-top:auto;padding-top:25px;">
+      <div style="border-top:1px solid var(--border);padding-top:16px;color:var(--text);opacity:0.65;font-size:12px;">
+        StockPilot · Fashion inventory management
+      </div>
+    </div>
+
+  </div>
+   </div>
+  <main class="layout">
+    <section class="welcome">
+      <div>
+        <h1>Dashboard</h1>
+        <p class="sub">Here's what's happening in your store today.</p>
+      </div>
+      <button type="button" class="primary" id="addProductTop">+ Add product</button>
+    </section>
+
+    <section class="stats">
+      <article class="stat"><div class="stat-label">Products</div><div class="stat-value" id="productCount">0</div><div class="stat-hint">Different product types</div></article>
+      <article class="stat"><div class="stat-label">Units in stock</div><div class="stat-value" id="unitCount">0</div><div class="stat-hint">Across all products</div></article>
+      <article class="stat"><div class="stat-label">Sales recorded</div><div class="stat-value" id="salesCount">0</div><div class="stat-hint">Number of sales entries</div></article>
+      <article class="stat"><div class="stat-label">Low-stock items</div><div class="stat-value" id="lowCount">0</div><div class="stat-hint">5 units or fewer</div></article>
+    </section>
+    <section class="panel" id="revenueSummary">
+  <div class="stat-label">Total Revenue</div>
+  <div class="stat-value" id="dashboardRevenue">₦0</div>
+  <div class="stat-hint">Revenue from all recorded sales</div>
+    </section>
+    <section class="panel" id="cogsSummary">
+  <div class="stat-label">Cost of Goods Sold</div>
+  <div class="stat-value" id="dashboardCOGS">₦0</div>
+  <div class="stat-hint">Total cost of products sold</div>
+    </section>
+    <section class="panel" id="profitSummary">
+  <div class="stat-label">Gross Profit</div>
+  <div class="stat-value" id="dashboardProfit">₦0</div>
+  <div class="stat-hint">Revenue minus cost of goods sold</div>
+    </section>
+    <section class="panel" id="salesOverviewPanel">
+  <div class="panel-header">
+    <h3>📊 Sales Overview</h3>
+    <div class="chart-legend">
+      <span>🟣 Revenue</span>
+      <span>🟪 Gross Profit</span>
+    </div>
+  </div>
+
+  <div id="salesOverviewChart">
+    <p>Loading sales analytics...</p>
+  </div>
+    </section>
+
+   <section class="panel" id="salesByCategoryPanel">
+  <div class="panel-header">
+    <h3>📊 Sales by Category</h3>
+    <span style="color:#7665d8;font-weight:600;">
+      Revenue breakdown
+    </span>
+  </div>
+
+  <div id="salesByCategoryChart">
+    <p>Loading category analytics...</p>
+  </div>
+   </section>
+    <div class="content-grid">
+      <section class="panel">
+        <div class="panel-head"><h2>Your products</h2><button type="button" class="small-btn" id="addProduct">+ Add product</button></div>
+        <div class="search-container">
+  <input
+    type="search"
+    id="productSearch"
+    placeholder="Search products by name, size or colour..."
+  >
+          <select id="categoryFilter">
+  <option value="">All categories</option>
+  <option value="Shirts">Shirts</option>
+  <option value="Trousers">Trousers</option>
+  <option value="Dresses">Dresses</option>
+  <option value="Skirts">Skirts</option>
+  <option value="Shoes">Shoes</option>
+  <option value="Accessories">Accessories</option>
+  <option value="Jackets">Jackets</option>
+  <option value="Other">Other</option>
+          </select>
+          <select id="stockSort">
+  <option value="default">Default order</option>
+  <option value="name-asc">Name: A to Z</option>
+  <option value="qty-asc">Lowest stock first</option>
+  <option value="qty-desc">Highest stock first</option>
+</select>
+
+<select id="stockFilter">
+  <option value="">All stock levels</option>
+  <option value="low">Low stock (5 or fewer)</option>
+  <option value="in">In stock (above 5)</option>
+</select>
+        </div>
+        <div class="product-list" id="productList"></div>
+      </section>
+      <aside>
+        <section class="panel">
+          <div class="panel-head"><h2>Quick sale</h2></div>
+          <div class="field"><label for="saleProduct">Choose product</label><select id="saleProduct"><option value="">No products yet</option></select></div>
+          <div class="field"><label for="saleQty">Quantity sold</label><input id="saleQty" type="number" min="1" step="1" placeholder="e.g. 2"></div>
+          <div class="field">
+  <label for="salePrice">Selling price per unit (₦)</label>
+  <input id="salePrice" type="number" min="1" step="0.01" placeholder="e.g. 7000">
+          </div>
+          <button class="primary" id="recordSale" style="width:100%">Record sale</button>
+          <p class="notice">A recorded sale automatically reduces the available stock on this device.</p>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>Recent activity</h2></div>
+          <div class="activity" id="activityList">No activity yet. Add a product or record your first sale.</div>
+        </section>
+      </aside>
+    </div>
+    <section class="panel" style="margin-top:20px">
+  <div class="panel-head">
+  <h2>Sales history</h2>
+</div>
+
+      <div class="field sales-search">
+  <label for="salesSearch">Search sales</label>
+  <input
+    type="search"
+    id="salesSearch"
+    placeholder="Search by product name..."
+  >
+      </div>
+      <div class="sales-summary">
+  <div class="summary-card">
+    <span>Total sales</span>
+    <strong id="salesHistoryCount">0</strong>
+  </div>
+
+  <div class="summary-card">
+    <span>Total revenue</span>
+    <strong id="salesRevenue">₦0</strong>
+  </div>
+
+  <div class="summary-card">
+    <span>Units sold</span>
+    <strong id="salesUnits">0</strong>
+  </div>
+      </div>
+<div class="sales-filters">
+  <div class="field">
+    <label for="salesStartDate">From</label>
+    <input type="date" id="salesStartDate">
+  </div>
+
+  <div class="field">
+    <label for="salesEndDate">To</label>
+    <input type="date" id="salesEndDate">
+  </div>
+
+  <div class="sales-filter-actions">
+    <button type="button" class="primary" id="filterSalesButton">
+      Apply filter
+    </button>
+    <button type="button" class="secondary" id="clearSalesFilter">
+      Clear
+    </button>
+  </div>
+</div>
+  <div id="salesHistory">
+    <p class="notice">Loading sales...</p>
+  </div>
+    </section>
+    <p class="notice">Prototype notice: this demo saves data only in this browser on this device. It is not yet connected to an online database or customer account.</p>
+    <section id="settingsView" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:2100;
+  background:var(--bg);
+  color:var(--text);
+  padding:24px;
+  overflow-y:auto;
+">
+
+  <div style="
+    display:flex;
+    align-items:center;
+    gap:15px;
+    margin-bottom:30px;
+  ">
+<button id="backFromSettings" type="button" class="back-button">
+  ← Back
+</button>
+
+    <h2 style="margin:0;">⚙️ Settings</h2>
+  </div>
+
+  <p style="color:var(--muted);">
+    Manage your StockPilot preferences and application settings.
+  </p>
+
+<div class="panel">
+  <h3 style="font-size:15px;">Appearance</h3>
+  <p style="font-size:12px;">Choose how StockPilot looks on your device.</p>
+
+  <div style="display:flex;gap:8px;padding:5px;border:1px solid #d8d5e2;border-radius:12px;max-width:230px;">
+
+    <button type="button" id="lightThemeOption"
+      style="flex:1;padding:9px 5px;border:2px solid #7665d8;border-radius:9px;background:#eeeaff;color:#252047;font-size:12px;">
+      ☀ Light
+    </button>
+
+    <button type="button" id="darkThemeOption"
+      style="flex:1;padding:9px 5px;border:2px solid transparent;border-radius:9px;background:#252047;color:white;font-size:12px;">
+      ☾ Dark
+    </button>
+
+  </div>
+</div>
+
+  <div class="panel">
+  <h3>Application Preferences</h3>
+  <p>Customize how StockPilot works for your business.</p>
+
+  <div style="margin-top:22px;">
+  <div class="business-profile-card" style="margin-top:22px;">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+    <h3 style="font-size:16px;margin:0;">Business Profile</h3>
+    <button type="button" id="editBusinessProfile"
+      style="background:#eeeaff;color:#7665d8;border:0;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:600;">
+      ✏️ Edit
+    </button>
+  </div>
+
+<div id="businessProfileSummary"
+  style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+
+  <div style="border:1px solid #7665d8;border-radius:18px;padding:12px;">
+    <small style="font-size:11px;color:#7665d8;">Business Name</small>
+    <p id="profileBusinessName" style="font-size:13px;margin:6px 0 0;">Not set</p>
+  </div>
+
+  <div style="border:1px solid #7665d8;border-radius:18px;padding:12px;">
+    <small style="font-size:11px;color:#7665d8;">Business Type</small>
+    <p id="profileBusinessType" style="font-size:13px;margin:6px 0 0;">Not set</p>
+  </div>
+
+  <div style="border:1px solid #7665d8;border-radius:18px;padding:12px;">
+    <small style="font-size:11px;color:#7665d8;">Phone</small>
+    <p id="profileBusinessPhone" style="font-size:13px;margin:6px 0 0;">Not set</p>
+  </div>
+
+  <div style="border:1px solid #7665d8;border-radius:18px;padding:12px;">
+    <small style="font-size:11px;color:#7665d8;">Location</small>
+    <p id="profileBusinessLocation" style="font-size:13px;margin:6px 0 0;">Not set</p>
+  </div>
+
+</div>
+
+  </>
+
+  <div id="businessProfileForm" style="display:none;margin-top:16px;">
+
+    <label for="businessNameInput">Business Name</label>
+    <input id="businessNameInput" type="text" placeholder="Enter your business name">
+
+    <label for="businessTypeInput">Business Type</label>
+    <input id="businessTypeInput" type="text" placeholder="e.g. Clothing boutique">
+
+    <label for="businessPhoneInput">Business Phone</label>
+    <input id="businessPhoneInput" type="tel" maxlength="20" placeholder="Enter business phone number">
+
+    <label for="businessStateInput">State</label>
+    <select id="businessStateInput">
+      <option value="">Select state</option>
+      <option value="Abia">Abia</option>
+      <option value="Adamawa">Adamawa</option>
+      <option value="Akwa Ibom">Akwa Ibom</option>
+      <option value="Anambra">Anambra</option>
+      <option value="Bauchi">Bauchi</option>
+      <option value="Bayelsa">Bayelsa</option>
+      <option value="Benue">Benue</option>
+      <option value="Borno">Borno</option>
+      <option value="Cross River">Cross River</option>
+      <option value="Delta">Delta</option>
+      <option value="Ebonyi">Ebonyi</option>
+      <option value="Edo">Edo</option>
+      <option value="Ekiti">Ekiti</option>
+      <option value="Enugu">Enugu</option>
+      <option value="Gombe">Gombe</option>
+      <option value="Imo">Imo</option>
+      <option value="Jigawa">Jigawa</option>
+      <option value="Kaduna">Kaduna</option>
+      <option value="Kano">Kano</option>
+      <option value="Katsina">Katsina</option>
+      <option value="Kebbi">Kebbi</option>
+      <option value="Kogi">Kogi</option>
+      <option value="Kwara">Kwara</option>
+      <option value="Lagos">Lagos</option>
+      <option value="Nasarawa">Nasarawa</option>
+      <option value="Niger">Niger</option>
+      <option value="Ogun">Ogun</option>
+      <option value="Ondo">Ondo</option>
+      <option value="Osun">Osun</option>
+      <option value="Oyo">Oyo</option>
+      <option value="Plateau">Plateau</option>
+      <option value="Rivers">Rivers</option>
+      <option value="Sokoto">Sokoto</option>
+      <option value="Taraba">Taraba</option>
+      <option value="Yobe">Yobe</option>
+      <option value="Zamfara">Zamfara</option>
+      <option value="FCT">Federal Capital Territory (Abuja)</option>
+    </select>
+
+    <label for="businessCityInput">City</label>
+    <input id="businessCityInput" type="text" maxlength="100" placeholder="Enter city">
+
+    <button type="button" class="primary" id="saveBusinessProfile">
+      Save Changes
+    </button>
+
+    <p id="businessProfileMessage"></p>
+
+  </div>
+</div>
+
+<div style="margin-top:22px;">
+  <strong>Business Currency</strong>
+  <p>Nigerian Naira (₦)</p>
+  <small>Default currency for sales and revenue records.</small>
+</div>
+
+<hr style="border:0;border-top:1px solid #000;margin:18px 0;">
+
+<div style="margin-top:22px;">
+  <strong>Date Format</strong>
+  <p>Nov 23, 2026</p>
+  <small>How dates appear throughout your dashboard.</small>
+</div>
+
+<hr style="border:0;border-top:1px solid #000;margin:18px 0;">
+
+  <div style="margin-top:22px;">
+
+  <strong style="font-size:15px;">Low-stock Alerts</strong>
+
+  <p style="font-size:12px;margin:6px 0 14px;">
+    Choose when StockPilot should notify you about low inventory.
+  </p>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+    <label for="lowStockThresholdInput" style="font-size:12px;">
+      Alert when stock reaches:
+    </label>
+
+    <input
+      type="number"
+      id="lowStockThresholdInput"
+      min="0"
+      step="1"
+      value="5"
+      style="width:65px;padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font-size:13px;text-align:center;"
+    >
+  </div>
+
+  <small style="font-size:11px;color:var(--muted);">
+    Products at or below this quantity will be considered low-stock.
+  </small>
+
+  <label for="lowStockAlertsToggle" style="display:flex;align-items:center;gap:10px;margin-top:16px;font-size:13px;">
+    <input
+      type="checkbox"
+      id="lowStockAlertsToggle"
+      style="width:auto;margin:0;"
+      checked
+    >
+    Enable low-stock alerts
+  </label>
+
+  </div>
+
+  <div style="margin-top:22px;">
+
+  <strong style="font-size:15px;">Application Information</strong>
+
+  <div style="margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:12px;">
+
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:13px;font-weight:600;">StockPilot</span>
+      <small style="font-size:11px;color:var(--muted);">Version 1.0</small>
+    </div>
+
+    <p style="font-size:12px;margin:8px 0 0;color:var(--muted);">
+      Fashion inventory management.
+    </p>
+
+  </div>
+
+  </div>
+
+      <div class="panel" style="margin-top:22px;padding:16px;">
+
+  <h3 style="font-size:15px;margin:0 0 12px;">Account</h3>
+
+  <button
+    id="logoutBtn"
+    type="button"
+    style="
+      width:100%;
+      padding:11px;
+      background:#dc3545;
+      color:white;
+      border:0;
+      border-radius:9px;
+      font-size:13px;
+      font-weight:600;
+      cursor:pointer;
+    "
+  >
+    Log Out
+  </button>
+
+      </div>
+      </section>  <!-- Settings ends here -->
+
+    <section id="accountView" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:2100;
+  background:var(--page) !important;
+opacity:1;
+  color:var(--text);
+  padding:24px;
+  overflow-y:auto;
+">
+
+  <div style="display:flex;align-items:center;gap:15px;margin-bottom:30px;">
+    <button id="backFromAccount" type="button" class="back-button">
+  ← Back
+    </button>
+
+    <h2 style="margin:0;">👤 Account</h2>
+  </div>
+
+  <div class="panel">
+    <h3>Profile information</h3>
+    <p style="color:var(--muted);">Email address</p>
+    <strong id="accountEmail">Loading...</strong>
+
+    <p style="color:var(--muted);margin-top:20px;">Account created</p>
+    <strong id="accountCreated">Loading...</strong>
+  </div>
+
+  <div class="panel" style="margin-top:18px;">
+    <h3>Subscription</h3>
+    <p id="accountSubscription">
+  No active subscription<br>
+  <span style="color:var(--muted);font-size:14px;">
+    Choose a plan to unlock premium features.
+  </span>
+    </p>
+  </div>
+
+    </section>
+    <section id="premiumView" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:2100;
+  background:var(--page) !important;
+  color:var(--text);
+  padding:20px;
+  overflow-y:auto;
+">
+
+<style>
+  .premium-hero {
+    background:linear-gradient(135deg,#252047,#51418e,#7665d8);
+    color:white;
+    padding:28px 22px;
+    border-radius:20px;
+    margin:15px 0 25px;
+  }
+
+  .premium-card {
+    background:var(--card);
+    color:var(--text);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:22px;
+    margin-bottom:18px;
+    box-shadow:0 5px 18px rgba(37,32,71,0.06);
+  }
+
+  .premium-card.popular {
+    border:2px solid #7665d8;
+    position:relative;
+  }
+
+  .premium-price {
+    font-size:30px;
+    font-weight:800;
+    margin:12px 0;
+  }
+
+    .premium-toggle {
+  width:100%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:8px 0;
+  border:0;
+  background:transparent;
+  color:#7665d8;
+  font-size:15px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+.premium-plus {
+  font-size:22px;
+  transition:transform 0.35s ease;
+}
+
+.premium-details-content {
+  max-height:0;
+  opacity:0;
+  overflow:hidden;
+  transform:translateY(-8px);
+  transition:
+    max-height 0.5s ease,
+    opacity 0.35s ease,
+    transform 0.4s ease;
+}
+
+.premium-details.active .premium-details-content {
+  max-height:1000px;
+  opacity:1;
+  transform:translateY(0);
+}
+
+.premium-features {
+  padding-left:20px;
+  line-height:2;
+  color:var(--text);
+  }
+
+  .premium-badge {
+    display:inline-block;
+    background:#eeeaff;
+    color:#51418e;
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.5px;
+  }
+
+  .premium-action {
+    width:100%;
+    margin-top:15px;
+    padding:15px;
+    border:0;
+    border-radius:11px;
+    background:#7665d8;
+    color:white;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .back-button {
+  background: #7665d8 !important;
+  color: white !important;
+  border: 1px solid #7665d8 !important;
+  border-radius: 10px;
+  padding: 10px 15px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  transition: background 0.25s ease;
+}
+
+[data-theme="dark"] .back-button {
+  background: #51418e !important;
+  color: #eeeaff !important;
+  border-color: #7665d8 !important;
+  }
+</style>
+
+  <div style="
+    display:flex;
+    align-items:center;
+    gap:15px;
+    margin-bottom:20px;
+  ">
+    <button id="backFromPremium" type="button" class="back-button">
+  ← Back
+    </button>
+
+    <h2 style="margin:0;font-size:20px;">
+      💎 Plans & Pricing
+    </h2>
+  </div>
+
+  <div class="premium-hero">
+    <p style="font-size:13px;opacity:.8;margin:0 0 10px;">
+      STOCKPILOT SUBSCRIPTIONS
+    </p>
+
+    <h1 style="font-size:28px;margin:0 0 12px;">
+      Grow your business with StockPilot
+    </h1>
+
+    <p style="font-size:14px;line-height:1.7;opacity:.9;margin:0;">
+      Choose a plan that fits your business and get
+      more control over your inventory.
+    </p>
+  </div>
+
+
+<!-- BASIC PLAN -->
+<div class="premium-card">
+
+  <span class="premium-badge">BASIC PLAN</span>
+
+  <h2 style="margin:16px 0 5px;">Basic</h2>
+
+  <div class="premium-price">
+    ₦3,000
+    <span style="font-size:14px;font-weight:400;">/ month</span>
+  </div>
+
+  <p style="color:var(--muted);font-size:14px;">
+    Essential tools for managing your store.
+  </p>
+
+  <div class="premium-details">
+    <button type="button" class="premium-toggle">
+      <span>View plan features</span>
+      <span class="premium-plus">+</span>
+    </button>
+
+    <div class="premium-details-content">
+      <ul class="premium-features">
+        <li>Up to 50 products</li>
+        <li>Product and variant management</li>
+        <li>Stock quantity tracking</li>
+        <li>Sales recording</li>
+        <li>Sales history</li>
+        <li>Low-stock alerts</li>
+      </ul>
+
+      <button type="button" class="premium-action">
+        Subscribe to Basic
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- BUSINESS PLAN -->
+<div class="premium-card popular">
+
+  <span class="premium-badge">MOST POPULAR</span>
+
+  <h2 style="margin:16px 0 5px;">Business</h2>
+
+  <div class="premium-price">
+    ₦6,000
+    <span style="font-size:14px;font-weight:400;">/ month</span>
+  </div>
+
+  <p style="color:var(--muted);font-size:14px;">
+    More tools and insights for growing businesses.
+  </p>
+
+  <div class="premium-details">
+    <button type="button" class="premium-toggle">
+      <span>View plan features</span>
+      <span class="premium-plus">+</span>
+    </button>
+
+    <div class="premium-details-content">
+      <ul class="premium-features">
+        <li>Up to 500 products</li>
+        <li>Everything in Basic</li>
+        <li>Detailed sales and profit reports</li>
+        <li>Data exports</li>
+        <li>Custom low-stock thresholds</li>
+        <li>Up to 3 staff accounts</li>
+      </ul>
+
+      <button type="button" class="premium-action">
+        Subscribe to Business
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFESSIONAL PLAN -->
+<div class="premium-card">
+
+  <span class="premium-badge">ADVANCED PLAN</span>
+
+  <h2 style="margin:16px 0 5px;">Professional</h2>
+
+  <div class="premium-price">
+    ₦10,000
+    <span style="font-size:14px;font-weight:400;">/ month</span>
+  </div>
+
+  <p style="color:var(--muted);font-size:14px;">
+    Advanced tools for larger operations.
+  </p>
+
+  <div class="premium-details">
+    <button type="button" class="premium-toggle">
+      <span>View plan features</span>
+      <span class="premium-plus">+</span>
+    </button>
+
+    <div class="premium-details-content">
+      <ul class="premium-features">
+        <li>Unlimited products</li>
+        <li>Everything in Business</li>
+        <li>Multiple business branches</li>
+        <li>Advanced staff permissions</li>
+        <li>Advanced sales and profit analytics</li>
+        <li>Supplier management</li>
+        <li>Inter-branch stock transfers</li>
+      </ul>
+
+      <button type="button" class="premium-action">
+        Subscribe to Professional
+      </button>
+    </div>
+  </div>
+</div>
+
+</section>
+
+<section id="dataManagementView" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:2100;
+  background:var(--page);
+  color:var(--text);
+  padding:24px;
+  overflow-y:auto;
+">
+
+  <div style="
+    display:flex;
+    align-items:center;
+    gap:15px;
+    margin-bottom:25px;
+  ">
+    <button id="backFromDataManagement"
+      type="button" class="back-button">
+      ← Back
+    </button>
+
+    <h2 style="margin:0;font-size:20px;">
+      🗄️ Data Management
+    </h2>
+  </div>
+
+  <p style="color:var(--muted);font-size:14px;line-height:1.6;">
+    Manage, protect and control your StockPilot business data.
+  </p>
+
+  <!-- DATA OVERVIEW -->
+  <div class="panel" style="margin-top:20px;">
+    <h3>Data Overview</h3>
+
+    <p>Products: <strong id="dataProductCount">0</strong></p>
+    <p>Variants: <strong id="dataVariantCount">0</strong></p>
+    <p>Sales records: <strong id="dataSalesCount">0</strong></p>
+    <p>Last backup: <strong id="dataLastBackup">No backup yet</strong></p>
+  </div>
+
+  <div class="panel" style="margin-top:18px;">
+  <h3>Backup & Restore</h3>
+
+  <p>Create a downloadable backup of your business records.</p>
+
+  <button class="primary" id="createBackup">
+    Create Backup
+  </button>
+
+  <input
+    type="file"
+    id="backupFileInput"
+    accept=".json,application/json"
+    style="display:none;"
+  >
+
+  <button class="primary" id="restoreBackup">
+    Restore Backup
+  </button>
+  </div>
+
+  <!-- EXPORT AND IMPORT -->
+  <div class="panel" style="margin-top:18px;">
+    <h3>Export & Import</h3>
+
+    <p>Move your business records in and out of StockPilot.</p>
+
+    <button class="primary" id="exportData">
+      Export Data
+    </button>
+
+    <button class="primary" id="importData">
+      Import Data
+    </button>
+  </div>
+
+  <!-- SELECTIVE DELETION -->
+  <div class="panel" style="margin-top:18px;">
+    <h3>Clear Selected Data</h3>
+
+    <p>Remove specific business records.</p>
+
+    <button class="primary" id="clearSalesHistory">
+      Clear Sales History
+    </button>
+
+    <button class="primary" id="clearProducts">
+      Delete All Products
+    </button>
+
+    <button class="primary" id="clearNotifications">
+      Clear Notifications
+    </button>
+  </div>
+
+  <!-- FULL RESET -->
+  <div class="panel" style="margin-top:18px;">
+    <h3 style="color:#dc4545;">Danger Zone</h3>
+
+    <p>Reset all business data while keeping your StockPilot login.</p>
+
+    <button id="resetBusinessData" style="
+      width:100%;
+      padding:14px;
+      border:0;
+      border-radius:10px;
+      background:#dc4545;
+      color:white;
+      font-weight:700;
+      cursor:pointer;
+    ">
+      Reset All Business Data
+    </button>
+  </div>
+
+  <!-- ACTIVITY LOG -->
+  <div class="panel" style="margin-top:18px;">
+    <h3>Activity Log</h3>
+
+    <div id="dataActivityLog">
+      <p style="color:var(--muted);">
+        No data management activity yet.
+      </p>
+    </div>
+  </div>
+
+  </>
+  <div id="backupSuccessView" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:3000;
+  background:rgba(0,0,0,0.55);
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+">
+  <div style="
+    width:100%;
+    max-width:380px;
+    background:var(--page);
+    color:var(--text);
+    border-radius:20px;
+    padding:24px;
+    box-shadow:0 10px 40px rgba(0,0,0,0.25);
+  ">
+    <h2>✓ Backup ready!</h2>
+    <p style="color:var(--muted);">
+      Your business data is ready to save.
+    </p>
+
+    <p>Products: <strong id="backupProductCount">0</strong></p>
+    <p>Variants: <strong id="backupVariantCount">0</strong></p>
+    <p>Sales records: <strong id="backupSalesCount">0</strong></p>
+
+    <button id="saveBackupToDevice" class="primary"
+      style="width:100%;margin-top:15px;">
+      Save Backup to Device
+    </button>
+    <button id="closeBackupSuccess" type="button" style="
+  width:100%;
+  margin-top:10px;
+  padding:12px;
+  border:1px solid var(--muted);
+  border-radius:10px;
+  background:transparent;
+  color:var(--text);
+">
+  Close
+    </button>
+  </div>
+  </div>
+</section>
+    <section id="notificationsView" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:2100;
+  background:var(--page) !important;
+opacity:1;
+  color:var(--text);
+  padding:24px;
+  overflow-y:auto;
+">
+
+  <div style="
+    display:flex;
+    align-items:center;
+    gap:15px;
+    margin-bottom:30px;
+  ">
+<button id="backFromNotifications" type="button" class="back-button">
+  ← Back
+</button>
+
+    <h2 style="margin:0;">🔔 Notifications</h2>
+  </div>
+
+  <p style="color:var(--muted);">
+    Stay updated about your inventory.
+  </p>
+
+      <div id="notificationFilters" style="
+  display:flex;
+  gap:10px;
+  overflow-x:auto;
+  margin:22px 0;
+  padding-bottom:5px;
+">
+  <button class="notification-filter active"
+    data-category="all">All</button>
+
+  <button class="notification-filter"
+    data-category="inventory">Inventory</button>
+
+  <button class="notification-filter"
+    data-category="sales">Sales</button>
+
+  <button class="notification-filter"
+    data-category="account">Account</button>
+      </div>
+      <button id="markAllNotificationsRead" type="button" style="
+  background:#7665d8;
+  color:white;
+  border:none;
+  border-radius:9px;
+  padding:11px 16px;
+  font-size:14px;
+  cursor:pointer;
+  margin:10px 0 18px;
+">
+  ✓ Mark all as read
+      </button>
+  <div class="panel">
+    <h3>Inventory Alerts</h3>
+    <div id="notificationsList">
+      <p style="color:var(--muted);">
+        No notifications yet.
+      </p>
+    </div>
+  </div>
+
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <form class="modal" id="productForm">
+      <h2 id="productModalTitle">Add a product</h2>
+      <div class="field"><label for="productName">Product name</label><input id="productName" maxlength="60" required placeholder="e.g. Classic T-shirt"></div>
+      <div class="field">
+  <label for="productCategory">Category</label>
+  <select id="productCategory" required>
+    <option value="">Select a category</option>
+    <option value="Shirts">Shirts</option>
+    <option value="Trousers">Trousers</option>
+    <option value="Dresses">Dresses</option>
+    <option value="Skirts">Skirts</option>
+    <option value="Shoes">Shoes</option>
+    <option value="Accessories">Accessories</option>
+    <option value="Jackets">Jackets</option>
+    <option value="Other">Other</option>
+  </select>
+      </div>
+      <div class="field"><label for="productSize">Size</label><select id="productSize"><option>One size</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></div>
+      <div class="field"><label for="productColour">Colour</label><input id="productColour" maxlength="30" placeholder="e.g. Black"></div>
+      <div class="field">
+  <label for="productCostPrice">Cost price (₦)</label>
+  <input id="productCostPrice" type="number" min="0" step="0.01" required placeholder="e.g. 4000">
+      </div>
+      <div class="field">
+  <label for="productSellingPrice">Selling price (₦)</label>
+  <input id="productSellingPrice" type="number" min="0" step="0.01" required placeholder="e.g. 7000">
+      </div>
+      <div class="field"><label for="productQty">Opening quantity</label><input id="productQty" type="number" min="0" step="1" required placeholder="e.g. 20"></div>
+      <div class="modal-actions"><button type="button" class="secondary" id="cancelModal">Cancel</button><button type="submit" class="primary" id="productSubmitButton">Save product</button></div>
+    </form>
+  </div>
+  <div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <script>
+    const   SUPABASE_URL = 'https://sujhxrprtbjiojksjlfn.supabase.co';
+    
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_aghquMRZOAvpiJJK_Z6pUg_7GHRorKd';
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+    supabaseClient.auth.getSession().then(({ data: { session } }) => {
+  if (!session) {
+    window.location.href = 'login.html';
+  }
+});
+    const STORAGE_KEY = "stockpilot_demo_products_v1";
+    const ACTIVITY_KEY = "stockpilot_demo_activity_v1";
+    let products = [];
+    let activity = JSON.parse(localStorage.getItem(ACTIVITY_KEY) || "[]");
+
+    const $ = (id) => document.getElementById(id);
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+      localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activity));
+    }
+    function notify(message) {
+      const toast = $("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+    function addActivity(message) {
+      activity.unshift({ message, time: new Date().toLocaleString() });
+      activity = activity.slice(0, 8);
+    }
+    async function syncLowStockNotifications(userId) {
+  const lowStockVariants = products.filter(p =>
+    p.productId &&
+    Number(p.qty || 0) <= Number(p.lowStockThreshold ?? 5)
+  );
+
+  if (!lowStockVariants.length) return;
+
+  const variantIds = lowStockVariants.map(p => p.id);
+
+  const { data: existing, error } = await supabaseClient
+    .from("notifications")
+    .select("variant_id")
+    .eq("user_id", userId)
+    .eq("category", "inventory")
+    .in("variant_id", variantIds);
+
+  if (error) {
+    console.error("Could not check inventory alerts:", error);
+    return;
+  }
+
+  const existingIds = new Set(
+    (existing || []).map(n => String(n.variant_id))
+  );
+
+  const newAlerts = lowStockVariants
+    .filter(p => !existingIds.has(String(p.id)))
+    .map(p => ({
+      user_id: userId,
+      variant_id: p.id,
+      category: "inventory",
+      title: "Low stock alert",
+      message: `${p.name} (${p.size || "No size"}${p.colour ? ", " + p.colour : ""}) has ${p.qty} left. Low-stock threshold: ${p.lowStockThreshold ?? 5}.`
+    }));
+
+  if (!newAlerts.length) return;
+
+  const { error: insertError } = await supabaseClient
+    .from("notifications")
+    .insert(newAlerts);
+
+  if (insertError) {
+    console.error("Could not create inventory alerts:", insertError);
+  }
+    }async function loadAccountDetails() {
+  const { data: { user }, error } =
+    await supabaseClient.auth.getUser();
+
+  if (error || !user) {
+    document.getElementById("accountEmail").textContent =
+      "Unable to load account email";
+    document.getElementById("accountCreated").textContent =
+      "Unable to load date";
+    return;
+  }
+
+  document.getElementById("accountEmail").textContent =
+    user.email || "Not available";
+
+  document.getElementById("accountCreated").textContent =
+    new Date(user.created_at).toLocaleDateString("en-NG", {
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+    }
+    async function loadProducts() {
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    notify("Please log in again.");
+    return;
+  }
+
+  const { data: savedProducts, error: productError } =
+    await supabaseClient
+      .from("Product")
+      .select("id, name, category, price, cost_price, is_active")
+      .eq("user_id", user.id)
+      .eq("is_active", true);
+
+  if (productError) {
+    notify("Product loading failed: " + productError.message);
+    return;
+  }
+
+  if (!savedProducts || savedProducts.length === 0) {
+    products = [];
+    render();
+    return;
+  }
+
+  const productIds = savedProducts.map(p => p.id);
+
+  const { data: variants, error: variantError } =
+    await supabaseClient
+      .from("product_variants")
+      .select("id, product_id, size, colour, quantity, low_stock_threshold")
+      .in("product_id", productIds);
+
+  if (variantError) {
+    notify("Stock loading failed: " + variantError.message);
+    return;
+  }
+
+  products = [];
+
+  savedProducts.forEach(product => {
+    const productVariants = (variants || []).filter(
+      variant => variant.product_id === product.id
+    );
+
+    if (productVariants.length === 0) {
+      products.push({
+  id: product.id,
+  name: product.name,
+  category: product.category,
+  price: product.price,
+  costPrice: product.cost_price,
+  size: "",
+  colour: "",
+  qty: 0
+});
+    } else {
+      productVariants.forEach(variant => {
+        products.push({
+  id: variant.id,
+  productId: product.id,
+  name: product.name,
+  category: product.category,
+  price: product.price,
+  costPrice: product.cost_price,
+  size: variant.size || "",
+  colour: variant.colour || "",
+  qty: variant.quantity,
+lowStockThreshold: variant.low_stock_threshold ?? 5
+});
+      });
+    }
+  });
+
+   await syncLowStockNotifications(user.id);
+await renderLowStockNotifications();
+render();
+    }
+    document.getElementById("createBackup").addEventListener("click", async function() {
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    notify("Please log in again.");
+    return;
+  }
+
+  const { data: savedProducts, error: productError } =
+    await supabaseClient
+      .from("Product")
+      .select("*")
+      .eq("user_id", user.id);
+
+  if (productError) {
+    notify("Backup failed: " + productError.message);
+    return;
+  }
+
+  const productIds = (savedProducts || []).map(p => p.id);
+
+  let variants = [];
+
+  if (productIds.length > 0) {
+    const { data, error } = await supabaseClient
+      .from("product_variants")
+      .select("*")
+      .in("product_id", productIds);
+
+    if (error) {
+      notify("Backup failed: " + error.message);
+      return;
+    }
+
+    variants = data || [];
+  }
+
+  const { data: sales, error: salesError } =
+    await supabaseClient
+      .from("sales")
+      .select("*")
+      .eq("user_id", user.id);
+
+  if (salesError) {
+    notify("Backup failed: " + salesError.message);
+    return;
+  }
+
+  const { data: profile, error: profileError } =
+    await supabaseClient
+      .from("business_profiles")
+      .select("*")
+      .eq("user_id", user.id);
+
+  if (profileError) {
+    notify("Backup failed: " + profileError.message);
+    return;
+  }
+
+  const backup = {
+    app: "StockPilot",
+    version: 1,
+    createdAt: new Date().toISOString(),
+    products: savedProducts || [],
+    variants,
+    sales: sales || [],
+    businessProfiles: profile || []
+  };
+
+  const backupText = JSON.stringify(backup, null, 2);
+      document.getElementById("saveBackupToDevice").onclick = async function() {
+  const backupFile = new File(
+    [backupText],
+    "StockPilot-Backup-" + new Date().toISOString().slice(0, 10) + ".json",
+    { type: "application/json" }
+  );
+
+  try {
+    if (!navigator.share || !navigator.canShare ||
+        !navigator.canShare({ files: [backupFile] })) {
+      notify("Please open StockPilot in Chrome to save your backup.");
+      return;
+    }
+
+    await navigator.share({
+      files: [backupFile],
+      title: "StockPilot Backup"
+    });
+
+    document.getElementById("backupSuccessView").style.display = "none";
+    notify("Backup saved or shared successfully!");
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      notify("Unable to save backup. Please try again.");
+    }
+  }
+};
+
+const backupArea = document.createElement("textarea");
+backupArea.value = backupText;
+backupArea.style.cssText =
+  "position:fixed;inset:10px;width:90%;height:80%;z-index:99999;background:white;color:black;padding:10px;";
+
+document.body.appendChild(backupArea);
+backupArea.focus();
+backupArea.select();
+
+const copied = document.execCommand("copy");
+
+backupArea.remove();
+
+if (copied) {
+  document.getElementById("backupProductCount").textContent =
+  backup.products.length;
+
+document.getElementById("backupVariantCount").textContent =
+  backup.variants.length;
+
+document.getElementById("backupSalesCount").textContent =
+  backup.sales.length;
+
+document.getElementById("backupSuccessView").style.display = "flex";
+  notify("Backup copied. Save it somewhere safe.");
+} else {
+  notify("Backup created, but automatic copying failed.");
+    }
+  localStorage.setItem("stockpilot_last_backup", backup.createdAt);
+
+  document.getElementById("dataLastBackup").textContent =
+    new Date(backup.createdAt).toLocaleString("en-NG");
+
+  notify("Backup created successfully!");
+});
+    document.getElementById("closeBackupSuccess")
+  .addEventListener("click", function() {
+    document.getElementById("backupSuccessView").style.display = "none";
+  });
+  async function loadDataOverview() {
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) return;
+
+  const { data: savedProducts, error: productError } =
+    await supabaseClient
+      .from("Product")
+      .select("id")
+      .eq("user_id", user.id);
+
+  if (productError) {
+    console.error(productError);
+    return;
+  }
+
+  const productIds = (savedProducts || []).map(p => p.id);
+
+  let variantCount = 0;
+
+  if (productIds.length > 0) {
+    const { data: variants, error: variantError } =
+      await supabaseClient
+        .from("product_variants")
+        .select("id")
+        .in("product_id", productIds);
+
+    if (variantError) {
+      console.error(variantError);
+      return;
+    }
+
+    variantCount = (variants || []).length;
+  }
+
+  const { count: salesCount, error: salesError } =
+    await supabaseClient
+      .from("sales")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id);
+
+  if (salesError) {
+    console.error(salesError);
+    return;
+  }
+
+  document.getElementById("dataProductCount").textContent =
+    productIds.length;
+
+  document.getElementById("dataVariantCount").textContent =
+    variantCount;
+
+  document.getElementById("dataSalesCount").textContent =
+    salesCount || 0;
+    }
+    function formatStockPilotDate(dateValue) {
+  const selectedFormat =
+    localStorage.getItem("stockpilot_date_format") || "en-NG";
+
+  return new Date(dateValue).toLocaleString(selectedFormat);
+        }
+async function loadSales() {
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    notify("Please log in again.");
+    return;
+  }
+
+    let query = supabaseClient
+    .from("sales")
+    .select("id, product_name, size, colour, quantity, unit_price, total_amount, created_at")
+    .eq("user_id", user.id);
+
+  const startDate = $("salesStartDate").value;
+  const endDate = $("salesEndDate").value;
+  const searchTerm = $("salesSearch").value.trim();
+
+  if (startDate) {
+    const start = new Date(startDate + "T00:00:00").toISOString();
+    query = query.gte("created_at", start);
+  }
+
+  if (endDate) {
+    const end = new Date(endDate + "T23:59:59.999").toISOString();
+    query = query.lte("created_at", end);
+  }
+if (searchTerm) {
+  query = query.ilike("product_name", "%" + searchTerm + "%");
+    }
+  const { data: sales, error } = await query
+
+  if (error) {
+    notify("Sales loading failed: " + error.message);
+    return;
+  }
+
+    const summarySales = sales || [];
+
+  const totalSales = summarySales.length;
+
+  const totalRevenue = summarySales.reduce(
+    (sum, sale) => sum + Number(sale.total_amount),
+    0
+  );
+
+  const totalUnits = summarySales.reduce(
+    (sum, sale) => sum + Number(sale.quantity),
+    0
+  );
+
+  $("salesHistoryCount").textContent = totalSales;
+
+  $("salesRevenue").textContent =
+    "₦" + totalRevenue.toLocaleString("en-NG");
+
+  $("salesUnits").textContent = totalUnits;
+  const container = $("salesHistory");
+  container.textContent = "";
+
+  if (!sales || sales.length === 0) {
+    container.textContent = "No sales recorded yet.";
+    return;
+  }
+
+    const showAll = $("salesHistory").dataset.showAll === "true";
+  const visibleSales = showAll ? sales : sales.slice(0, 3);
+
+  visibleSales.forEach(sale => {
+  const item = document.createElement("div");
+  item.className = "sale-card";
+
+  const header = document.createElement("div");
+  header.className = "sale-card-header";
+
+  const details = document.createElement("div");
+  details.className = "sale-product-name";
+  details.textContent = sale.product_name;
+
+  const badge = document.createElement("span");
+  badge.className = "sale-badge";
+  badge.textContent = "Completed";
+
+  header.append(details, badge);
+
+  const variant = document.createElement("p");
+  variant.className = "sale-variant";
+  variant.textContent =
+    (sale.size || "One size") +
+    (sale.colour ? " · " + sale.colour : "");
+
+  const divider1 = document.createElement("div");
+  divider1.className = "sale-divider";
+
+  const quantity = document.createElement("div");
+  quantity.className = "sale-row";
+  quantity.innerHTML = "<span>Quantity</span><strong>" +
+    sale.quantity + " units</strong>";
+
+  const price = document.createElement("div");
+  price.className = "sale-row";
+  price.innerHTML = "<span>Unit price</span><strong>₦" +
+    Number(sale.unit_price).toLocaleString("en-NG") +
+    "</strong>";
+
+  const divider2 = document.createElement("div");
+  divider2.className = "sale-divider";
+
+  const total = document.createElement("div");
+  total.className = "sale-total";
+  total.innerHTML = "<span>Total amount</span><strong>₦" +
+    Number(sale.total_amount).toLocaleString("en-NG") +
+    "</strong>";
+
+  const date = document.createElement("p");
+  date.className = "sale-date";
+  date.textContent =
+    formatStockPilotDate(sale.created_at);
+
+  item.append(
+    header,
+    variant,
+    divider1,
+    quantity,
+    price,
+    divider2,
+    total,
+    date
+  );
+    const viewDetails = document.createElement("button");
+viewDetails.type = "button";
+viewDetails.className = "secondary";
+viewDetails.textContent = "View details";
+    viewDetails.addEventListener("click", () => {
+  alert(
+    "Sale Details\n\n" +
+    "Product: " + sale.product_name + "\n" +
+    "Size: " + (sale.size || "One size") + "\n" +
+    "Colour: " + (sale.colour || "Not specified") + "\n" +
+    "Quantity: " + sale.quantity + " units\n" +
+    "Unit price: ₦" + Number(sale.unit_price).toLocaleString("en-NG") + "\n" +
+    "Total: ₦" + Number(sale.total_amount).toLocaleString("en-NG") + "\n" +
+    "Date: " + new Date(sale.created_at).toLocaleString("en-NG")
+  );
+});
+    item.appendChild(viewDetails);
+
+  container.appendChild(item);
+});
+    if (sales.length > 3) {
+    const viewButton = document.createElement("button");
+    viewButton.type = "button";
+    viewButton.className = "secondary";
+    viewButton.textContent = showAll ? "Show less" : "View all sales";
+
+    viewButton.addEventListener("click", () => {
+      $("salesHistory").dataset.showAll = showAll ? "false" : "true";
+      loadSales();
+    });
+
+    container.appendChild(viewButton);
+    }
+}
+async function loadDashboardRevenue() {
+  const { data: { user }, error } =
+    await supabaseClient.auth.getUser();
+
+  if (error || !user) return;
+
+  const { data: sales, error: salesError } =
+    await supabaseClient
+      .from("sales")
+      .select("total_amount")
+      .eq("user_id", user.id);
+
+  if (salesError) {
+    notify("Could not load dashboard revenue.");
+    return;
+  }
+
+  const revenue = (sales || []).reduce(
+    (sum, sale) => sum + Number(sale.total_amount || 0),
+    0
+  );
+
+  $("dashboardRevenue").textContent =
+    "₦" + revenue.toLocaleString("en-NG");
+}
+
+    async function loadDashboardCOGS() {
+  const { data: { user }, error } =
+    await supabaseClient.auth.getUser();
+
+  if (error || !user) return;
+
+  const { data: sales, error: salesError } =
+    await supabaseClient
+      .from("sales")
+      .select("cost_price, quantity")
+      .eq("user_id", user.id);
+
+  if (salesError) {
+    notify("Could not load cost of goods sold.");
+    return;
+  }
+
+  const cogs = (sales || []).reduce(
+    (sum, sale) =>
+      sum + (Number(sale.cost_price || 0) * Number(sale.quantity || 0)),
+    0
+  );
+
+  $("dashboardCOGS").textContent =
+    "₦" + cogs.toLocaleString("en-NG");
+    }
+    async function loadDashboardProfit() {
+  const { data: { user }, error } =
+    await supabaseClient.auth.getUser();
+
+  if (error || !user) return;
+
+  const { data: sales, error: salesError } =
+    await supabaseClient
+      .from("sales")
+      .select("total_amount, cost_price, quantity")
+      .eq("user_id", user.id);
+
+  if (salesError) {
+    notify("Could not load gross profit.");
+    return;
+  }
+
+  const totals = (sales || []).reduce(
+    (sum, sale) => {
+      sum.revenue += Number(sale.total_amount || 0);
+      sum.cogs +=
+        Number(sale.cost_price || 0) *
+        Number(sale.quantity || 0);
+      return sum;
+    },
+    { revenue: 0, cogs: 0 }
+  );
+
+  const profit = totals.revenue - totals.cogs;
+
+  $("dashboardProfit").textContent =
+    "₦" + profit.toLocaleString("en-NG");
+    }
+      
+async function loadSalesByCategory() {
+  const chart = $("salesByCategoryChart");
+
+  chart.textContent = "Loading category analytics...";
+
+  const {
+    data: { user },
+    error: userError
+  } = await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    chart.textContent = "Please log in to view analytics.";
+    return;
+  }
+
+  const { data: sales, error: salesError } =
+    await supabaseClient
+      .from("sales")
+      .select("product_id, total_amount")
+      .eq("user_id", user.id);
+
+  if (salesError) {
+    chart.textContent = "Could not load category analytics.";
+    return;
+  }
+
+  const { data: products, error: productsError } =
+    await supabaseClient
+      .from("Product")
+      .select("id, category")
+      .eq("user_id", user.id)
+      .eq("is_active", true);
+
+  if (productsError) {
+    chart.textContent = "Could not load product categories.";
+    return;
+  }
+
+  const categoryMap = {};
+
+  (products || []).forEach(product => {
+    categoryMap[String(product.id)] =
+      product.category || "Other";
+  });
+
+  const totals = {};
+
+  (sales || []).forEach(sale => {
+    const category =
+      categoryMap[String(sale.product_id)] || "Other";
+
+    totals[category] =
+      (totals[category] || 0) +
+      Number(sale.total_amount || 0);
+  });
+
+  const categories = Object.entries(totals)
+    .sort((a, b) => b[1] - a[1]);
+
+  if (categories.length === 0) {
+    chart.textContent = "No sales recorded yet.";
+    return;
+  }
+
+  const maxRevenue = Math.max(
+    ...categories.map(item => item[1]),
+    1
+  );
+
+  chart.innerHTML = categories.map(([category, revenue]) => {
+    const percentage = (revenue / maxRevenue) * 100;
+
+    return `
+      <div style="margin-bottom:20px;">
+
+        <div style="display:flex;
+          justify-content:space-between;
+          align-items:center;
+          margin-bottom:8px;
+          gap:10px;">
+
+          <strong style="color:var(--navy);">
+            ${category}
+          </strong>
+
+          <strong style="color:var(--navy);">
+            ₦${revenue.toLocaleString("en-NG")}
+          </strong>
+
+        </div>
+
+        <div style="height:13px;
+          background:var(--purple-light);
+          border-radius:20px;
+          overflow:hidden;">
+
+          <div style="height:100%;
+            width:${percentage}%;
+            background:var(--purple);
+            border-radius:20px;
+            transition:width 0.5s ease;">
+          </div>
+
+        </div>
+
+      </div>
+    `;
+  }).join("");
+}
+    async function loadSalesOverviewChart() {
+  const { data: { user }, error } =
+    await supabaseClient.auth.getUser();
+
+  if (error || !user) return;
+
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - 6);
+  startDate.setHours(0, 0, 0, 0);
+
+  const { data: sales, error: salesError } =
+    await supabaseClient
+      .from("sales")
+      .select("total_amount, cost_price, quantity, created_at")
+      .eq("user_id", user.id)
+      .gte("created_at", startDate.toISOString());
+
+  const chart = $("salesOverviewChart");
+
+  if (salesError) {
+  chart.textContent = "Could not load sales chart.";
+  return;
+}
+
+const rangeStart = startDate.toLocaleDateString("en", {
+  month: "short",
+  day: "numeric"
+});
+
+const rangeEnd = new Date().toLocaleDateString("en", {
+  month: "short",
+  day: "numeric"
+});
+
+const dateHeading = `${rangeStart} – ${rangeEnd}`;
+
+  const days = [];
+
+  for (let i = 0; i < 7; i++) {
+    const date = new Date(startDate);
+    date.setDate(date.getDate() + i);
+
+    days.push({
+      date: date.toLocaleDateString("en-CA"),
+      label: date.toLocaleDateString("en", {
+  month: "short",
+  day: "numeric"
+}),
+      revenue: 0,
+      profit: 0
+    });
+  }
+
+  (sales || []).forEach(sale => {
+    const day = days.find(d =>
+      d.date === new Date(sale.created_at).toLocaleDateString("en-CA")
+    );
+
+    if (!day) return;
+
+    const revenue = Number(sale.total_amount || 0);
+    const cogs =
+      Number(sale.cost_price || 0) *
+      Number(sale.quantity || 0);
+
+    day.revenue += revenue;
+    day.profit += revenue - cogs;
+  });
+
+  const maxValue = Math.max(
+    1,
+    ...days.map(d => Math.max(d.revenue, d.profit))
+  );
+
+  const smoothPath = key => {
+  const coords = days.map((day, i) => ({
+    x: 50 + i * 100,
+    y: 195 - (day[key] / maxValue) * 155
+  }));
+
+  return coords.reduce((path, point, i) => {
+    if (i === 0) {
+      return `M ${point.x},${point.y}`;
+    }
+
+    const previous = coords[i - 1];
+    const before = coords[i - 2] || previous;
+    const next = coords[i + 1] || point;
+
+    const cp1x = previous.x + (point.x - before.x) / 6;
+    const cp1y = previous.y + (point.y - before.y) / 6;
+
+    const cp2x = point.x - (next.x - previous.x) / 6;
+    const cp2y = point.y - (next.y - previous.y) / 6;
+
+    return path +
+      ` C ${cp1x},${cp1y} ${cp2x},${cp2y} ${point.x},${point.y}`;
+  }, "");
+};
+
+  chart.innerHTML = `
+    <div style="font-size:18px;font-weight:700;
+      color:var(--navy);margin-bottom:14px;
+      ${dateHeading}
+    </div>
+    <div style="display:flex;justify-content:space-between;
+      align-items:center;margin-bottom:12px;">
+
+      <div style="display:flex;gap:14px;flex-wrap:wrap;
+        font-size:13px;">
+        <span style="color:#7665d8;">● Revenue</span>
+        <span style="color:var(--navy);">● Gross Profit</span>
+      </div>
+
+      <button id="resetSalesZoom"
+        style="border:0;background:var(--purple-light);color:var(--navy);
+        padding:8px 12px;border-radius:9px;font-weight:600;">
+        ↺ Reset
+      </button>
+    </div>
+
+    <div style="width:100%;overflow:hidden;border-radius:12px;">
+      <svg id="salesZoomSVG"
+        viewBox="0 0 700 250"
+        width="100%"
+        style="display:block;touch-action:none;
+        user-select:none;">
+
+        <g id="salesChartContent">
+
+          ${[40, 90, 140, 195].map(y => `
+            <line x1="40" y1="${y}" x2="660" y2="${y}"
+              stroke="var(--border)" stroke-width="1"/>
+          `).join("")}
+
+          <path d="${smoothPath("revenue")}"
+  fill="none" stroke="#7665d8"
+  stroke-width="4" stroke-linecap="round"
+  stroke-linejoin="round"/>
+
+<path d="${smoothPath("profit")}"
+  fill="none" stroke="var(--navy)"
+  stroke-width="4" stroke-linecap="round"
+  stroke-linejoin="round"/>
+
+          ${days.map((day, i) => `
+            <text x="${50 + i * 100}" y="230"
+              text-anchor="middle"
+              font-size="17"
+              font-weight="600"
+              fill="var(--muted)">${day.label}</text>
+          `).join("")}
+
+        </g>
+      </svg>
+    </div>
+
+    <p style="font-size:12px;color:#888;text-align:center;
+      margin-top:10px;">
+      Pinch to zoom • Drag to explore
+    </p>
+  `;
+
+  const svg = $("salesZoomSVG");
+  const reset = $("resetSalesZoom");
+
+  const originalWidth = 700;
+  let viewX = 0;
+  let viewWidth = originalWidth;
+
+  const pointers = new Map();
+  let previousDistance = 0;
+  let previousMidpoint = 0;
+  let previousX = 0;
+
+  function updateView() {
+    svg.setAttribute(
+      "viewBox",
+      `${viewX} 0 ${viewWidth} 250`
+    );
+  }
+
+  function resetView() {
+    viewX = 0;
+    viewWidth = originalWidth;
+    updateView();
+  }
+
+  function getPosition(event) {
+    const rect = svg.getBoundingClientRect();
+
+    return {
+      x: (event.clientX - rect.left) *
+        (viewWidth / rect.width) + viewX
+    };
+  }
+
+  function clampView() {
+    viewWidth = Math.max(220, Math.min(700, viewWidth));
+    viewX = Math.max(0, Math.min(700 - viewWidth, viewX));
+  }
+
+  function getPointerDistance() {
+    const values = [...pointers.values()];
+
+    if (values.length < 2) return 0;
+
+    return Math.abs(values[0].x - values[1].x);
+  }
+
+  function getMidpoint() {
+    const values = [...pointers.values()];
+
+    if (values.length < 2) return 0;
+
+    return (values[0].x + values[1].x) / 2;
+  }
+
+  svg.addEventListener("pointerdown", event => {
+    svg.setPointerCapture(event.pointerId);
+
+    const position = getPosition(event);
+    pointers.set(event.pointerId, position);
+
+    previousX = position.x;
+    previousDistance = getPointerDistance();
+    previousMidpoint = getMidpoint();
+  });
+
+  svg.addEventListener("pointermove", event => {
+    if (!pointers.has(event.pointerId)) return;
+
+    const position = getPosition(event);
+    pointers.set(event.pointerId, position);
+
+    if (pointers.size === 1) {
+      const difference = position.x - previousX;
+
+      viewX -= difference;
+      clampView();
+      updateView();
+
+      previousX = position.x;
+    }
+
+    if (pointers.size === 2) {
+      const distance = getPointerDistance();
+      const midpoint = getMidpoint();
+
+      if (previousDistance > 0 && distance > 0) {
+        const zoomFactor = previousDistance / distance;
+
+        const anchor = midpoint;
+
+        viewX = anchor -
+          (anchor - viewX) * zoomFactor;
+
+        viewWidth *= zoomFactor;
+
+        clampView();
+        updateView();
+      }
+
+      previousDistance = distance;
+      previousMidpoint = midpoint;
+    }
+  });
+
+  function releasePointer(event) {
+    pointers.delete(event.pointerId);
+    previousDistance = getPointerDistance();
+
+    if (pointers.size === 1) {
+      previousX = [...pointers.values()][0].x;
+    }
+  }
+
+  svg.addEventListener("pointerup", releasePointer);
+  svg.addEventListener("pointercancel", releasePointer);
+
+  reset.addEventListener("click", resetView);
+    }
+    let lowStockThreshold = Number(
+  localStorage.getItem("stockpilot_low_stock_threshold")
+) || 5;
+    const lowStockThresholdInput = document.getElementById("lowStockThresholdInput");
+    const lowStockAlertsToggle =
+  document.getElementById("lowStockAlertsToggle");
+
+let lowStockAlertsEnabled =
+  localStorage.getItem("stockpilot_low_stock_alerts") !== "false";
+
+if (lowStockAlertsToggle) {
+  lowStockAlertsToggle.checked = lowStockAlertsEnabled;
+
+  lowStockAlertsToggle.addEventListener("change", function() {
+    lowStockAlertsEnabled = lowStockAlertsToggle.checked;
+
+    localStorage.setItem(
+      "stockpilot_low_stock_alerts",
+      String(lowStockAlertsEnabled)
+    );
+  });
+}
+
+if (lowStockThresholdInput) {
+  lowStockThresholdInput.value = lowStockThreshold;
+}
+    if (lowStockThresholdInput) {
+  lowStockThresholdInput.addEventListener("change", function() {
+    const newThreshold = Number(lowStockThresholdInput.value);
+
+    if (
+      lowStockThresholdInput.value === "" ||
+      !Number.isInteger(newThreshold) ||
+      newThreshold < 1
+    ) {
+      alert("Please enter a valid whole number of 0 or more.");
+      lowStockThresholdInput.value = lowStockThreshold;
+      return;
+    }
+
+    lowStockThreshold = newThreshold;
+
+    localStorage.setItem(
+      "stockpilot_low_stock_threshold",
+      String(lowStockThreshold)
+    );
+
+    render();
+  });
+    }
+    let activeNotificationCategory = "all";
+    document.querySelectorAll(".notification-filter").forEach(button => {
+  button.addEventListener("click", function() {
+    activeNotificationCategory = this.dataset.category;
+
+    document.querySelectorAll(".notification-filter").forEach(item => {
+      item.classList.remove("active");
+    });
+
+    this.classList.add("active");
+
+    renderLowStockNotifications();
+  });
+});
+    async function renderLowStockNotifications() {
+  const notificationsList = document.getElementById("notificationsList");
+  const notificationsBadge = document.getElementById("notificationsBadge");
+
+  if (!notificationsList) return;
+
+  notificationsList.textContent = "Loading notifications...";
+
+  // Refresh unread badge
+  const { count, error: countError } = await supabaseClient
+    .from("notifications")
+    .select("id", { count: "exact", head: true })
+    .eq("is_read", false);
+
+  if (countError) {
+    console.error("Could not count unread notifications:", countError);
+  } else if (notificationsBadge) {
+    notificationsBadge.textContent = count || 0;
+    notificationsBadge.style.display =
+      count > 0 ? "flex" : "none";
+  }
+
+  // Load notifications
+  let query = supabaseClient
+    .from("notifications")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (activeNotificationCategory !== "all") {
+    query = query.eq("category", activeNotificationCategory);
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    notificationsList.textContent = "Could not load notifications.";
+    console.error("Notification loading failed:", error);
+    return;
+  }
+
+  notificationsList.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    notificationsList.textContent = "No notifications yet.";
+    return;
+  }
+
+  data.forEach(notification => {
+    const item = document.createElement("div");
+
+    item.style.padding = "12px";
+    item.style.marginBottom = "10px";
+    item.style.border = "1px solid var(--border)";
+    item.style.borderRadius = "10px";
+    item.style.background = "var(--card)";
+    item.style.color = "var(--text)";
+    item.style.cursor = "pointer";
+
+    const heading = document.createElement("strong");
+    heading.textContent = notification.title || "Notification";
+
+    const message = document.createElement("p");
+    message.textContent = notification.message || "";
+    message.style.margin = "6px 0 0";
+    message.style.color = "var(--muted)";
+
+    item.appendChild(heading);
+    item.appendChild(message);
+
+    item.addEventListener("click", async function() {
+      if (notification.is_read) return;
+
+      const { error: readError } = await supabaseClient
+        .from("notifications")
+        .update({ is_read: true })
+        .eq("id", notification.id);
+
+      if (readError) {
+        console.error("Could not mark notification as read:", readError);
+        return;
+      }
+
+      renderLowStockNotifications();
+    });
+
+    notificationsList.appendChild(item);
+  });
+    }
+
+function render() {
+  const list = $("productList");
+  const searchTerm = $("productSearch").value.trim().toLowerCase();
+  const categoryValue = $("categoryFilter").value;
+  const stockSort = $("stockSort").value;
+  const stockFilter = $("stockFilter").value;
+
+  $("productCount").textContent =
+    new Set(products.map(p => p.productId || p.id)).size;
+  $("unitCount").textContent =
+    products.reduce((sum, p) => sum + Number(p.qty || 0), 0);
+  $("lowCount").textContent =
+    products.filter(p => Number(p.qty || 0) <= 5).length;
+
+  let filteredProducts = products.filter(p => {
+    const text = [p.name, p.category, p.size, p.colour]
+      .join(" ").toLowerCase();
+    if (searchTerm && !text.includes(searchTerm)) return false;
+    if (categoryValue && String(p.category || "").toLowerCase()
+        !== categoryValue.toLowerCase()) return false;
+    const isLow = Number(p.qty || 0) <= 5;
+    if (stockFilter === "low" && !isLow) return false;
+    if (stockFilter === "in" && isLow) return false;
+    return true;
+  });
+if (stockSort === "name-asc") {
+  filteredProducts.sort((a, b) =>
+    String(a.name || "").localeCompare(String(b.name || ""))
+  );
+} else if (stockSort === "qty-asc") {
+  filteredProducts.sort((a, b) =>
+    Number(a.qty || 0) - Number(b.qty || 0)
+  );
+} else if (stockSort === "qty-desc") {
+  filteredProducts.sort((a, b) =>
+    Number(b.qty || 0) - Number(a.qty || 0)
+  );
+}
+
+if (!filteredProducts.length) {
+  list.innerHTML = searchTerm
+    ? '<div class="empty">No products found.</div>'
+   : '<div class="empty">Your product list is empty.<br>Add your first clothing item to get started.</div>';
+} else {
+  list.innerHTML = filteredProducts.map(p => `
+    <div class="product">
+      <div>
+        <div class="product-name">${escapeHTML(p.name)}</div>
+        <div class="product-meta">${escapeHTML(p.category || "Uncategorized")}</div>
+        <div class="product-meta">${escapeHTML(p.size)}${p.colour ? " · " + escapeHTML(p.colour) : ""}</div>
+      </div>
+      <div class="stock ${p.qty <= 5 ? "low" : "ok"}">
+        ${p.qty} in stock${p.qty <= 5 ? "<br><small>Low stock</small>" : ""}
+      </div>
+      <button type="button" class="edit-product" data-product-id="${p.id}">Edit</button>
+      <button type="button" class="delete-product" data-product-id="${p.productId || p.id}">Delete</button>
+    </div>
+  `).join("");
+}
+
+      const select = $("saleProduct");
+      select.innerHTML = products.length
+        ? '<option value="">Select a product</option>' + products.map(p => `<option value="${p.id}">${escapeHTML(p.name)} (${escapeHTML(p.size)}${p.colour ? ", " + escapeHTML(p.colour) : ""}) · ${p.qty} left</option>`).join("")
+        : '<option value="">No products yet</option>';
+
+      $("activityList").innerHTML = activity.length
+        ? activity.map(a => `<div class="activity-item"><strong>${escapeHTML(a.message)}</strong><br>${escapeHTML(a.time)}</div>`).join("")
+        : "No activity yet. Add a product or record your first sale.";
+    }
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[char]));
+    }
+    let editingProduct = null;
+    function openModal() {
+  editingProduct = null;
+  $("productForm").reset();
+
+  $("productModalTitle").textContent = "Add a product";
+  $("productSubmitButton").textContent = "Save product";
+
+  $("modalBackdrop").classList.add("show");
+  $("productName").focus();
+}
+
+function closeModal() {
+  $("modalBackdrop").classList.remove("show");
+  $("productForm").reset();
+
+  editingProduct = null;
+  $("productModalTitle").textContent = "Add a product";
+  $("productSubmitButton").textContent = "Save product";
+}
+    $("stockSort").addEventListener("change", render);
+    $("stockFilter").addEventListener("change", render);
+    $("addProduct").addEventListener("click", openModal);
+    $("productSearch").addEventListener("input", render);
+    $("categoryFilter").addEventListener("change", render);
+    $("addProductTop").addEventListener("click", openModal);
+    $("cancelModal").addEventListener("click", closeModal);
+    $("saleProduct").addEventListener("change", () => {
+  const selectedId = $("saleProduct").value;
+
+  const product = products.find(
+    p => String(p.id) === selectedId
+  );
+
+  $("salePrice").value = product
+    ? product.price ?? ""
+    : "";
+});
+    $("productList").addEventListener("click", async e => {
+    
+  // DELETE PRODUCT
+  const deleteButton = e.target.closest(".delete-product");
+
+  if (deleteButton) {
+    const productId = deleteButton.dataset.productId;
+
+    const product = products.find(
+      p => String(p.productId || p.id) === productId
+    );
+
+    if (!product) return;
+
+    const confirmed = confirm(
+      `Are you sure you want to delete "${product.name}"?`
+    );
+
+    if (!confirmed) return;
+
+    const { data: { user }, error: userError } =
+      await supabaseClient.auth.getUser();
+
+    if (userError || !user) {
+      notify("Please log in again.");
+      return;
+    }
+
+    const { data: archivedProduct, error } =
+      await supabaseClient
+        .from("Product")
+        .update({ is_active: false })
+        .eq("id", productId)
+        .eq("user_id", user.id)
+        .select("id")
+        .maybeSingle();
+
+    if (error || !archivedProduct) {
+      notify("Product deletion failed: " + (error?.message || "Product was not found or could not be updated."));
+      return;
+    }
+
+    addActivity("Product deleted: " + product.name);
+
+    await loadProducts();
+
+    notify("Product deleted successfully!");
+    return;
+  }
+
+  // EDIT PRODUCT
+  const button = e.target.closest(".edit-product");
+  if (!button) return;
+
+  const product = products.find(
+    p => String(p.id) === button.dataset.productId
+  );
+
+  if (!product) return;
+
+  editingProduct = product;
+
+  $("productName").value = product.name;
+  $("productCategory").value = product.category || "";
+  $("productSize").value = product.size || "One size";
+  $("productColour").value = product.colour || "";
+  $("productCostPrice").value = product.costPrice ?? "";
+$("productSellingPrice").value = product.price ?? "";
+  $("productQty").value = product.qty;
+
+  $("productModalTitle").textContent = "Edit product";
+  $("productSubmitButton").textContent = "Update product";
+
+  $("modalBackdrop").classList.add("show");
+});
+    
+    $("productForm").addEventListener("submit", async e => {
+  e.preventDefault()
+
+   const name = $("productName").value.trim();
+const category = $("productCategory").value;
+const qty = Number($("productQty").value);
+const size = $("productSize").value;
+const colour = $("productColour").value.trim();
+
+const costPriceInput = $("productCostPrice").value;
+const sellingPriceInput = $("productSellingPrice").value;
+
+const costPrice = Number(costPriceInput);
+const sellingPrice = Number(sellingPriceInput);   
+
+  if (
+  !name ||
+  !category ||
+  !Number.isInteger(qty) ||
+  qty < 0 ||
+  costPriceInput === "" ||
+  sellingPriceInput === "" ||
+  !Number.isFinite(costPrice) ||
+  !Number.isFinite(sellingPrice) ||
+  costPrice < 0 ||
+  sellingPrice < 0
+) {
+  notify("Enter valid product details and prices.");
+  return;
+  }
+
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    notify("Please log in again.");
+    return;
+  }
+  // EDIT EXISTING PRODUCT
+  if (editingProduct) {
+
+    const isVariantRow = editingProduct.productId !== undefined;
+    const productId = isVariantRow ? editingProduct.productId : editingProduct.id;
+
+    const { data: updatedProduct, error: nameError } = await supabaseClient
+      .from("Product")
+      .update({
+  name: name,
+  category: category,
+  price: sellingPrice,
+  cost_price: costPrice
+})
+      .eq("id", productId)
+      .eq("user_id", user.id)
+      .select("id")
+      .maybeSingle();
+
+    if (nameError || !updatedProduct) {
+      notify("Product update failed: " + (nameError?.message || "No product was updated."));
+      return;
+    }
+
+    let updatedVariant;
+    let variantError;
+
+    if (isVariantRow) {
+      const result = await supabaseClient
+        .from("product_variants")
+        .update({
+          size: size || null,
+          colour: colour || null,
+          quantity: qty
+        })
+        .eq("id", editingProduct.id)
+        .select("id, quantity")
+        .maybeSingle();
+
+      updatedVariant = result.data;
+      variantError = result.error;
+
+    } else {
+      const result = await supabaseClient
+        .from("product_variants")
+        .insert({
+          product_id: productId,
+          size: size || null,
+          colour: colour || null,
+          quantity: qty,
+          low_stock_threshold: 5
+        })
+        .select("id, quantity")
+        .single();
+
+      updatedVariant = result.data;
+      variantError = result.error;
+    }
+
+    if (variantError || !updatedVariant) {
+      notify("Stock update failed: " + (variantError?.message || "No stock record was updated."));
+      return;
+    }
+
+    editingProduct.id = updatedVariant.id;
+    editingProduct.productId = productId;
+    editingProduct.name = name;
+    editingProduct.category = category;
+    editingProduct.price = sellingPrice;
+    editingProduct.costPrice = costPrice;
+    editingProduct.size = size;
+    editingProduct.colour = colour;
+    editingProduct.qty = updatedVariant.quantity;
+
+    addActivity("Product updated: " + name);
+    save();
+    render();
+    closeModal();
+    notify("Product updated successfully!");
+    return;
+    }
+  const { data: savedProduct, error: productError } =
+  await supabaseClient.from("Product").insert({
+    name: name,
+    category: category,
+    price: sellingPrice,
+    cost_price: costPrice,
+    user_id: user.id,
+    is_active: true
+  }).select("id").single();
+
+  if (productError) {
+    notify("Product saving failed: " + productError.message);
+    return;
+  }
+
+  const { data: savedVariant, error: variantError } =
+  await supabaseClient.from("product_variants").insert({
+    product_id: savedProduct.id,
+    size: size || null,
+    colour: colour || null,
+    quantity: qty,
+    low_stock_threshold: 5
+  }).select("id").single();
+
+if (variantError) {
+  notify("Product saved, but stock details failed: " + variantError.message);
+  return;
+}
+
+  const product = {
+  id: savedVariant.id,
+  productId: savedProduct.id,
+  name,
+  category,
+  size,
+  colour,
+  qty
+};
+
+  products.push(product);
+  addActivity("Product added: " + name);
+  save();
+  render();
+  closeModal();
+  notify("Product added successfully!");
+});
+
+    $("recordSale").addEventListener("click", async () => {
+  const id = $("saleProduct").value;
+  const qty = Number($("saleQty").value);
+  const priceInput = $("salePrice").value;
+  const unitPrice = Number(priceInput);
+
+  const product = products.find(p => String(p.id) === id);
+
+  if (!product) {
+    notify("Choose a product first.");
+    return;
+  }
+
+  if (!Number.isInteger(qty) || qty < 1) {
+    notify("Enter a valid quantity.");
+    return;
+  }
+
+  if (
+    priceInput === "" ||
+    !Number.isFinite(unitPrice) ||
+    unitPrice < 0
+  ) {
+    notify("Enter a valid selling price.");
+    return;
+  }
+
+  if (qty > Number(product.qty)) {
+    notify("You don't have that many units in stock.");
+    return;
+  }
+
+  const { data: saleId, error } = await supabaseClient.rpc(
+    "record_stockpilot_sale",
+    {
+      p_variant_id: product.id,
+      p_quantity: qty,
+      p_unit_price: unitPrice
+    }
+  );
+
+  if (error || !saleId) {
+    notify("Sale failed: " + (error?.message || "Could not save sale."));
+    return;
+  }
+
+      const { data: { user } } = await supabaseClient.auth.getUser();
+
+if (user) {
+  const { error: notificationError } = await supabaseClient
+    .from("notifications")
+    .insert({
+      user_id: user.id,
+      category: "sales",
+      title: "Sale recorded",
+      message: `${qty} × ${product.name} — ₦${(Number(qty) * Number(unitPrice)).toLocaleString("en-NG")}`
+    });
+
+  if (notificationError) {
+    console.error("Could not save sale notification:", notificationError);
+  }
+    }
+  product.qty = Number(product.qty) - qty;
+
+  addActivity("Sale recorded: " + qty + " × " + product.name);
+
+  save();
+  render();
+
+  $("saleQty").value = "";
+
+  notify("Sale recorded successfully!");
+});
+
+   loadProducts();
+    loadDashboardRevenue();
+    loadDashboardCOGS();
+    loadDashboardProfit();
+    loadSalesOverviewChart();
+    loadSalesByCategory();
+loadSales();
+    document.getElementById("filterSalesButton").addEventListener("click", () => {
+  loadSales();
+});
+document.getElementById("salesSearch").addEventListener("input", () => {
+  loadSales();
+});
+document.getElementById("clearSalesFilter").addEventListener("click", () => {
+  $("salesStartDate").value = "";
+  $("salesEndDate").value = "";
+  loadSales();
+});
+    document.getElementById('logoutBtn').addEventListener('click', async function () {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert('Logout failed: ' + error.message);
+    return;
+  }
+
+  window.location.href = 'login.html';
+});
+  const moreMenuBtn = document.getElementById("moreMenuBtn");
+const moreMenu = document.getElementById("moreMenu");
+const sideDrawer = document.getElementById("sideDrawer");
+const closeDrawer = document.getElementById("closeDrawer");
+
+moreMenuBtn.addEventListener("click", function() {
+  moreMenu.style.display = "block";
+
+  requestAnimationFrame(function() {
+    moreMenu.classList.add("drawer-open");
+  });
+});
+
+function closeSideDrawer() {
+  moreMenu.classList.remove("drawer-open");
+
+  setTimeout(function() {
+    moreMenu.style.display = "none";
+  }, 300);
+}
+
+closeDrawer.addEventListener("click", closeSideDrawer);
+
+moreMenu.addEventListener("click", function(event) {
+  if (!sideDrawer.contains(event.target)) {
+    closeSideDrawer();
+    document.body.appendChild(notificationsView);
+notificationsView.style.zIndex = "99999";
+  }
+});
+
+document.addEventListener("keydown", function(event) {
+  if (event.key === "Escape") {
+    closeSideDrawer();
+  }
+});
+    async function loadBusinessProfile() {
+  const {
+    data: { user },
+    error: userError
+  } = await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    notify("Please log in again.");
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("business_profiles")
+    .select("business_name, business_type, business_phone, business_state, business_city")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    notify("Could not load business profile: " + error.message);
+    return;
+  }
+
+  document.getElementById("businessNameInput").value = data?.business_name || "";
+  document.getElementById("businessTypeInput").value = data?.business_type || "";
+  document.getElementById("businessPhoneInput").value = data?.business_phone || "";
+  document.getElementById("businessStateInput").value = data?.business_state || "";
+  document.getElementById("businessCityInput").value = data?.business_city || "";
+
+  document.getElementById("profileBusinessName").textContent =
+    data?.business_name || "Not set";
+
+  document.getElementById("profileBusinessType").textContent =
+    data?.business_type || "Not set";
+
+  document.getElementById("profileBusinessPhone").textContent =
+    data?.business_phone || "Not set";
+
+  document.getElementById("profileBusinessLocation").textContent =
+    [data?.business_city, data?.business_state].filter(Boolean).join(", ") || "Not set";
+    }
+    async function saveBusinessProfile() {
+  const {
+    data: { user },
+    error: userError
+  } = await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    notify("Please log in again.");
+    return;
+  }
+
+  const profile = {
+    user_id: user.id,
+    business_name: document.getElementById("businessNameInput").value.trim(),
+    business_type: document.getElementById("businessTypeInput").value.trim(),
+    business_phone: document.getElementById("businessPhoneInput").value.trim(),
+    business_state: document.getElementById("businessStateInput").value,
+    business_city: document.getElementById("businessCityInput").value.trim(),
+    updated_at: new Date().toISOString()
+  };
+
+  const { error } = await supabaseClient
+    .from("business_profiles")
+    .upsert(profile, { onConflict: "user_id" });
+
+  if (error) {
+    notify("Business profile could not be saved: " + error.message);
+    return;
+  }
+
+  await loadBusinessProfile();
+
+  document.getElementById("businessProfileForm").style.display = "none";
+  document.getElementById("businessProfileSummary").style.display = "grid";
+
+  notify("Business profile saved successfully.");
+}
+
+const saveBusinessProfileButton =
+  document.getElementById("saveBusinessProfile");
+  document.getElementById("saveBusinessProfile");
+
+saveBusinessProfileButton.addEventListener("click", saveBusinessProfile);
+    const editBusinessProfileButton =
+  document.getElementById("editBusinessProfile");
+
+editBusinessProfileButton.addEventListener("click", function() {
+  document.getElementById("businessProfileSummary").style.display = "none";
+  document.getElementById("businessProfileForm").style.display = "block";
+});
+    const openSettings = document.getElementById("openSettings");
+const settingsView = document.getElementById("settingsView");
+const backFromSettings = document.getElementById("backFromSettings");
+  const settingsThemeToggle = document.getElementById("settingsThemeToggle");
+
+openSettings.addEventListener("click", function() {
+  closeSideDrawer();
+  settingsView.style.display = "block";
+  loadBusinessProfile();
+});
+
+backFromSettings.addEventListener("click", function() {
+  settingsView.style.display = "none";
+  moreMenu.style.display = "block";
+
+  requestAnimationFrame(function() {
+    moreMenu.classList.add("drawer-open");
+  });
+});
+    const openAccount = document.getElementById("openAccount");
+const accountView = document.getElementById("accountView");
+const backFromAccount = document.getElementById("backFromAccount");
+
+openAccount.addEventListener("click", function() {
+  closeSideDrawer();
+  accountView.style.display = "block";
+  loadAccountDetails();
+});
+
+backFromAccount.addEventListener("click", function() {
+  accountView.style.display = "none";
+  moreMenu.style.display = "block";
+
+  requestAnimationFrame(function() {
+    moreMenu.classList.add("drawer-open");
+  });
+});
+    const openPremium =
+  document.getElementById("openPremium");
+    openPremium.addEventListener("click", function() {
+  closeSideDrawer();
+  premiumView.style.display = "block";
+});
+
+const premiumView =
+  document.getElementById("premiumView");
+
+const backFromPremium =
+  document.getElementById("backFromPremium");
+
+    document.querySelectorAll(".premium-toggle").forEach(function(button) {
+  button.addEventListener("click", function() {
+    const details = button.closest(".premium-details");
+    const isOpen = details.classList.toggle("active");
+
+    button.querySelector(".premium-plus").textContent =
+      isOpen ? "−" : "+";
+  });
+});
+
+backFromPremium.addEventListener("click", function() {
+  premiumView.style.display = "none";
+  moreMenu.style.display = "block";
+
+  requestAnimationFrame(function() {
+    moreMenu.classList.add("drawer-open");
+  });
+});
+    const openNotifications =
+  document.getElementById("openNotifications");
+
+const notificationsView =
+  document.getElementById("notificationsView");
+
+const backFromNotifications =
+  document.getElementById("backFromNotifications");
+
+openNotifications.addEventListener("click", function() {
+  closeSideDrawer();
+  notificationsView.style.display = "block";
+});
+    
+  const markAllNotificationsRead =
+  document.getElementById("markAllNotificationsRead");
+
+markAllNotificationsRead.addEventListener("click", async function() {
+  markAllNotificationsRead.disabled = true;
+
+  const { error } = await supabaseClient
+    .from("notifications")
+    .update({ is_read: true })
+    .eq("is_read", false);
+
+  markAllNotificationsRead.disabled = false;
+
+  if (error) {
+    alert("Could not mark notifications as read.");
+    console.error(error);
+    return;
+  }
+
+  await renderLowStockNotifications();
+});
+
+backFromNotifications.addEventListener("click", function() {
+  notificationsView.style.display = "none";
+  moreMenu.style.display = "block";
+
+  requestAnimationFrame(function() {
+    moreMenu.classList.add("drawer-open");
+  });
+});
+    const openDataManagement =
+  document.getElementById("openDataManagement");
+
+const dataManagementView =
+  document.getElementById("dataManagementView");
+
+const backFromDataManagement =
+  document.getElementById("backFromDataManagement");
+
+openDataManagement.addEventListener("click", function() {
+  closeSideDrawer();
+  dataManagementView.style.display = "block";
+  loadDataOverview();
+});
+
+backFromDataManagement.addEventListener("click", function() {
+  dataManagementView.style.display = "none";
+  moreMenu.style.display = "block";
+
+  requestAnimationFrame(function() {
+    moreMenu.classList.add("drawer-open");
+  });
+});
+  </script>
+  <script>
+  const lightThemeOption = document.getElementById("lightThemeOption");
+const darkThemeOption = document.getElementById("darkThemeOption");
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem("stockpilot_theme", theme);
+
+  lightThemeOption.style.border =
+    theme === "light" ? "2px solid #7665d8" : "2px solid transparent";
+
+  darkThemeOption.style.border =
+    theme === "dark" ? "2px solid #7665d8" : "2px solid transparent";
+}
+
+const savedTheme = localStorage.getItem("stockpilot_theme") || "light";
+
+applyTheme(savedTheme);
+
+lightThemeOption.addEventListener("click", () => {
+  applyTheme("light");
+});
+
+darkThemeOption.addEventListener("click", () => {
+  applyTheme("dark");
+});
+  </script>
+</body>
+</html>
