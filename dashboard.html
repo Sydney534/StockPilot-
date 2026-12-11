@@ -1450,7 +1450,7 @@ opacity:1;
   ✓ Mark all as read
       </button>
   <div class="panel">
-    <h3>Inventory Alerts</h3>
+    <h3 id="notificationHeading">Inventory Alerts</h3>
     <div id="notificationsList">
       <p style="color:var(--muted);">
         No notifications yet.
@@ -2584,6 +2584,19 @@ if (lowStockThresholdInput) {
     async function renderLowStockNotifications() {
   const notificationsList = document.getElementById("notificationsList");
   const notificationsBadge = document.getElementById("notificationsBadge");
+      const notificationHeading = document.getElementById("notificationHeading");
+
+if (notificationHeading) {
+  const headings = {
+    all: "All Notifications",
+    inventory: "Inventory Alerts",
+    sales: "Sales Alerts",
+    account: "Account Alerts"
+  };
+
+  notificationHeading.textContent =
+    headings[activeNotificationCategory] || "All Notifications";
+    }
 
   if (!notificationsList) return;
 
@@ -2624,9 +2637,9 @@ if (lowStockThresholdInput) {
   notificationsList.innerHTML = "";
 
   if (!data || data.length === 0) {
-    notificationsList.textContent = "No notifications yet.";
-    return;
-  }
+  notificationsList.textContent = "No notification yet.";
+  return;
+    }
 
   data.forEach(notification => {
     const item = document.createElement("div");

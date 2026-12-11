@@ -199,10 +199,7 @@
 </head>
 
 <body>
-<button id="themeToggle" type="button"
-  style="position:fixed;top:20px;right:20px;background:#7665d8;color:white;padding:10px 16px;border:0;border-radius:8px;cursor:pointer;z-index:10;">
-  Dark mode
-</button>
+
   <div class="login-container">
 
     <div class="brand">
@@ -317,27 +314,7 @@ const supabaseClient = window.supabase.createClient(
 });
   </script>
 <script>
-  const themeToggle = document.getElementById("themeToggle");
-
-  function applyTheme(theme) {
-    document.documentElement.setAttribute("data-theme", theme);
-
-    themeToggle.textContent =
-      theme === "dark" ? "Light mode" : "Dark mode";
-
-    localStorage.setItem("stockpilot_theme", theme);
-  }
-
-  const savedTheme = localStorage.getItem("stockpilot_theme") || "light";
-
-  applyTheme(savedTheme);
-
-  themeToggle.addEventListener("click", () => {
-    const currentTheme =
-      document.documentElement.getAttribute("data-theme");
-
-    applyTheme(currentTheme === "dark" ? "light" : "dark");
-  });
+  document.documentElement.setAttribute("data-theme", "light");
 </script>
 </body>
 </html>
