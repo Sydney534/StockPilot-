@@ -218,6 +218,27 @@
         </div>
 
         <div class="form-group">
+          <label for="businessName">Shop or business name</label>
+          <input
+            type="text"
+            id="businessName"
+            placeholder="Enter your shop name"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Phone number</label>
+          <input
+            type="tel"
+            id="phone"
+            placeholder="e.g. 08012345678"
+            autocomplete="tel"
+            required
+          >
+        </div>
+
+        <div class="form-group">
           <label for="email">Email address</label>
           <input
             type="email"
@@ -318,8 +339,10 @@ const supabaseClient = window.supabase.createClient(
 document.getElementById('signupForm').addEventListener('submit', async function (event) {
   event.preventDefault();
 
-  const fullName = document.getElementById('fullname').value;
-  const email = document.getElementById('email').value;
+  const fullName = document.getElementById('fullname').value.trim();
+  const businessName = document.getElementById('businessName').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const email = document.getElementById('email').value.trim();
   const password = document.getElementById('password').value;
   const confirmPassword = document.getElementById('confirmPassword').value;
 
@@ -333,7 +356,9 @@ document.getElementById('signupForm').addEventListener('submit', async function 
     password: password,
     options: {
       data: {
-        full_name: fullName
+        full_name: fullName,
+        business_name: businessName,
+        phone: phone
       }
     }
   });
@@ -347,28 +372,6 @@ document.getElementById('signupForm').addEventListener('submit', async function 
 });
 
     </script>
-<script>
-  const themeToggle = document.getElementById("themeToggle");
 
-  function applyTheme(theme) {
-    document.documentElement.setAttribute("data-theme", theme);
-
-    themeToggle.textContent =
-      theme === "dark" ? "Light mode" : "Dark mode";
-
-    localStorage.setItem("stockpilot_theme", theme);
-  }
-
-  const savedTheme = localStorage.getItem("stockpilot_theme") || "light";
-
-  applyTheme(savedTheme);
-
-  themeToggle.addEventListener("click", () => {
-    const currentTheme =
-      document.documentElement.getAttribute("data-theme");
-
-    applyTheme(currentTheme === "dark" ? "light" : "dark");
-  });
-</script>
 </body>
 </html>
