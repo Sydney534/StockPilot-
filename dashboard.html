@@ -2181,6 +2181,19 @@ async function applyPlanFeatureAccess(plan) {
   stockPilotEffectivePlan = String(plan || "basic").toLowerCase();
   const isLimited = stockPilotEffectivePlan === "free";
   const hasBusinessFeatures = ["business", "professional"].includes(stockPilotEffectivePlan);
+  if (hasBusinessFeatures && stockPilotBusinessOwnerId) {
+    const { data: businessSettings, error: settingsError } = await supabaseClient
+      .from("business_profiles").select("low_stock_threshold")
+      .eq("user_id", stockPilotBusinessOwnerId).maybeSingle();
+    if (!settingsError && businessSettings) {
+      lowStockThreshold = Number(businessSettings.low_stock_threshold) || 5;
+      localStorage.setItem("stockpilot_low_stock_threshold", String(lowStockThreshold));
+    } else {
+      lowStockThreshold = Number(localStorage.getItem("stockpilot_low_stock_threshold")) || 5;
+    }
+  } else {
+    lowStockThreshold = 5;
+  }
 
   ["salesOverviewPanel", "salesByCategoryPanel"].forEach(id => {
     const panel = document.getElementById(id);
@@ -2222,10 +2235,6 @@ async function applyPlanFeatureAccess(plan) {
 
   // Custom low-stock thresholds are a Business feature.
   // Basic and limited accounts always use the default threshold of 5.
-  lowStockThreshold = hasBusinessFeatures
-    ? (Number(localStorage.getItem("stockpilot_low_stock_threshold")) || 5)
-    : 5;
-
   const thresholdInput = document.getElementById("lowStockThresholdInput");
   if (thresholdInput) {
     thresholdInput.disabled = !hasBusinessFeatures || !stockPilotIsBusinessOwner;
@@ -2409,7 +2418,7 @@ async function loadSubscriptionDetails() {
   size: variant.size || "",
   colour: variant.colour || "",
   qty: variant.quantity,
-lowStockThreshold: variant.low_stock_threshold ?? 5
+lowStockThreshold: ["business", "professional"].includes(stockPilotEffectivePlan) ? (variant.low_stock_threshold ?? 5) : 5
 });
       });
     }
@@ -3341,32 +3350,36 @@ if (lowStockThresholdInput) {
   lowStockThresholdInput.value = lowStockThreshold;
 }
     if (lowStockThresholdInput) {
-  lowStockThresholdInput.addEventListener("change", function() {
-    if (stockPilotEffectivePlan === "basic" || stockPilotEffectivePlan === "free") {
-      lowStockThresholdInput.value = "5";
-      alert("Custom low-stock thresholds are available on the Business plan.");
+  lowStockThresholdInput.addEventListener("change", async function() {
+    if (!["business", "professional"].includes(stockPilotEffectivePlan) || !stockPilotIsBusinessOwner) {
+      lowStockThresholdInput.value = String(lowStockThreshold);
+      alert("Only the business owner on Business or Professional can change the shared stock threshold.");
       return;
     }
     const newThreshold = Number(lowStockThresholdInput.value);
-
     if (
       lowStockThresholdInput.value === "" ||
       !Number.isInteger(newThreshold) ||
-      newThreshold < 1
+      newThreshold < 1 ||
+      newThreshold > 99999
     ) {
-      alert("Please enter a valid whole number of 0 or more.");
-      lowStockThresholdInput.value = lowStockThreshold;
+      alert("Enter a whole number between 1 and 99999.");
+      lowStockThresholdInput.value = String(lowStockThreshold);
       return;
     }
 
+    const { data, error } = await supabaseClient.rpc("set_my_business_low_stock_threshold", {
+      p_threshold:newThreshold
+    });
+    if (error || data !== true) {
+      alert(error?.message || "The shared stock threshold could not be saved.");
+      lowStockThresholdInput.value = String(lowStockThreshold);
+      return;
+    }
     lowStockThreshold = newThreshold;
-
-    localStorage.setItem(
-      "stockpilot_low_stock_threshold",
-      String(lowStockThreshold)
-    );
-
-    render();
+    localStorage.setItem("stockpilot_low_stock_threshold", String(newThreshold));
+    await loadProducts();
+    notify("Shared low-stock threshold updated.");
   });
     }
     let activeNotificationCategory = "all";
@@ -3782,7 +3795,7 @@ const sellingPrice = Number(sellingPriceInput);
       variantError = result.error;
     } else if (canManageInventory) {
       const result = await supabaseClient.from("product_variants")
-        .insert({ product_id:productId, size:size || null, colour:colour || null, quantity:qty, low_stock_threshold:5 })
+        .insert({ product_id:productId, size:size || null, colour:colour || null, quantity:qty, low_stock_threshold:lowStockThreshold || 5 })
         .select("id, quantity").single();
       updatedVariant = result.data;
       variantError = result.error;
@@ -3856,7 +3869,7 @@ const sellingPrice = Number(sellingPriceInput);
     size: size || null,
     colour: colour || null,
     quantity: qty,
-    low_stock_threshold: 5
+    low_stock_threshold: lowStockThreshold || 5
   }).select("id").single();
 
 if (variantError) {
