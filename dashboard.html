@@ -1358,14 +1358,18 @@ opacity:1;
           <label><input type="checkbox" id="staffPermSalesView" checked> View sales</label>
           <label><input type="checkbox" id="staffPermSalesManage"> Record sales</label>
           <label><input type="checkbox" id="staffPermReports"> View reports</label>
-          <div style="grid-column:1/-1;border-top:1px solid var(--border);padding-top:9px;margin-top:3px;font-weight:700;">Professional permissions</div>
-          <label><input type="checkbox" id="staffPermBranchesView"> View branches</label>
-          <label><input type="checkbox" id="staffPermBranchesManage"> Manage branches</label>
-          <label><input type="checkbox" id="staffPermSuppliersView"> View suppliers</label>
-          <label><input type="checkbox" id="staffPermSuppliersManage"> Manage suppliers</label>
-          <label><input type="checkbox" id="staffPermTransfersView"> View transfers</label>
-          <label><input type="checkbox" id="staffPermTransfersManage"> Manage transfers</label>
-          <label><input type="checkbox" id="staffPermAnalytics"> Advanced analytics</label>
+          <div id="professionalStaffPermissions" style="grid-column:1/-1;display:none;border-top:1px solid var(--border);padding-top:9px;margin-top:3px;">
+            <strong style="display:block;margin-bottom:8px;">Professional permissions</strong>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <label><input type="checkbox" id="staffPermBranchesView"> View branches</label>
+              <label><input type="checkbox" id="staffPermBranchesManage"> Manage branches</label>
+              <label><input type="checkbox" id="staffPermSuppliersView"> View suppliers</label>
+              <label><input type="checkbox" id="staffPermSuppliersManage"> Manage suppliers</label>
+              <label><input type="checkbox" id="staffPermTransfersView"> View transfers</label>
+              <label><input type="checkbox" id="staffPermTransfersManage"> Manage transfers</label>
+              <label><input type="checkbox" id="staffPermAnalytics"> Advanced analytics</label>
+            </div>
+          </div>
         </div>
       </div>
       <button type="button" id="cancelStaffEdit" class="secondary" style="display:none;width:100%;margin-bottom:8px;">Cancel editing</button>
@@ -2113,6 +2117,9 @@ async function loadBusinessStaffPanel() {
   if (!panel) return;
   const isBusinessTier = ["business","professional"].includes(stockPilotEffectivePlan);
   panel.style.display = isBusinessTier && stockPilotIsBusinessOwner ? "block" : "none";
+  const professionalPermissions = document.getElementById("professionalStaffPermissions");
+  if (professionalPermissions) professionalPermissions.style.display =
+    stockPilotEffectivePlan === "professional" ? "block" : "none";
   if (!isBusinessTier || !stockPilotIsBusinessOwner) return;
 
   const { data, error } = await supabaseClient
