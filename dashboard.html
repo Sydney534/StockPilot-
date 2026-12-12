@@ -4338,7 +4338,7 @@ function exportBusinessReportCSV() {
 document.getElementById("generateBusinessReport").addEventListener("click", loadBusinessReports);
 document.getElementById("exportBusinessReport").addEventListener("click", exportBusinessReportCSV);
 
-   async async function loadDashboardData() {
+   async function loadDashboardData() {
      await loadStockPilotBranches();
      loadProducts();
      loadDataOverview();
