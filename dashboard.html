@@ -1089,8 +1089,8 @@ opacity:1;
     </h1>
 
     <p style="font-size:14px;line-height:1.7;opacity:.9;margin:0;">
-      Choose a plan that fits your business and get
-      more control over your inventory.
+      Start with a 7-day Business trial. No payment card is needed.
+      Choose a plan that fits your business when you're ready.
     </p>
   </div>
 
@@ -1103,7 +1103,7 @@ opacity:1;
   <h2 style="margin:16px 0 5px;">Basic</h2>
 
   <div class="premium-price">
-    ₦3,000
+    ₦5,000
     <span style="font-size:14px;font-weight:400;">/ month</span>
   </div>
 
@@ -1142,7 +1142,7 @@ opacity:1;
   <h2 style="margin:16px 0 5px;">Business</h2>
 
   <div class="premium-price">
-    ₦6,000
+    ₦10,000
     <span style="font-size:14px;font-weight:400;">/ month</span>
   </div>
 
@@ -1181,7 +1181,7 @@ opacity:1;
   <h2 style="margin:16px 0 5px;">Professional</h2>
 
   <div class="premium-price">
-    ₦10,000
+    ₦18,000
     <span style="font-size:14px;font-weight:400;">/ month</span>
   </div>
 
@@ -1596,7 +1596,58 @@ const supabaseClient = window.supabase.createClient(
       month: "long",
       year: "numeric"
     });
+
+  await loadSubscriptionDetails();
     }
+
+async function loadSubscriptionDetails() {
+  const target = document.getElementById("accountSubscription");
+  if (!target) return;
+
+  const { data, error } = await supabaseClient.rpc("get_my_subscription_access");
+
+  if (error || !data || !data.length) {
+    target.textContent = "Subscription details will appear here once the subscription setup is activated.";
+    if (error) console.error("Could not load subscription:", error);
+    return;
+  }
+
+  const subscription = data[0];
+  const planNames = {
+    basic: "Basic",
+    business: "Business",
+    professional: "Professional"
+  };
+
+  if (subscription.subscription_status === "trialing") {
+    const endDate = subscription.trial_ends_at
+      ? new Date(subscription.trial_ends_at).toLocaleDateString("en-NG", {
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        })
+      : "not available";
+
+    target.textContent =
+      "7-day Business trial · " +
+      subscription.trial_days_remaining +
+      " day(s) remaining · Ends " +
+      endDate;
+    return;
+  }
+
+  if (subscription.subscription_status === "expired") {
+    target.textContent =
+      "Free trial ended · Your account is now on the Basic plan. Your business data remains safe.";
+    return;
+  }
+
+  target.textContent =
+    (planNames[subscription.effective_plan] || "Basic") +
+    " plan · " +
+    subscription.subscription_status;
+}
+
     async function loadProducts() {
   const { data: { user }, error: userError } =
     await supabaseClient.auth.getUser();
