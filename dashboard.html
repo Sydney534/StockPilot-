@@ -60,7 +60,13 @@
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--page); color: var(--navy); font-family: Arial, sans-serif; }
     html.dashboard-locked, body.dashboard-locked { overflow: hidden !important; }
-    #settingsView, #accountView, #premiumView, #notificationsView, #dataManagementView { touch-action: pan-y; overscroll-behavior: contain; }
+    #settingsView, #accountView, #premiumView, #notificationsView, #dataManagementView, #helpSupportView { touch-action: pan-y; overscroll-behavior: contain; }
+    .help-faq { padding:12px 0; border-top:1px solid var(--border); }
+    .help-faq:first-of-type { margin-top:8px; }
+    .help-faq summary { cursor:pointer; font-size:13px; font-weight:700; line-height:1.5; }
+    .help-faq p { color:var(--muted); font-size:12px; line-height:1.6; margin:9px 0 2px; }
+    .help-contact-card { border-color:rgba(118,101,216,.28); }
+    .help-whatsapp-button { display:flex; align-items:center; justify-content:center; min-height:46px; text-align:center; text-decoration:none; font-size:13px; }
     button, input, select { font: inherit; }
     button { cursor: pointer; }
     .topbar { background: var(--white); border-bottom: 1px solid var(--border); padding: 17px 22px; display: flex; align-items: center; justify-content: space-between; gap: 14px; position: sticky; top: 0; z-index: 5; }
@@ -717,7 +723,7 @@
       <button class="menu-item" type="button" id="openDataManagement">
   🗄️ Data Management
       </button>
-      <button class="menu-item" type="button">❓ Help & Support</button>
+      <button class="menu-item" type="button" id="openHelpSupport">❓ Help & Support</button>
     </div>
 
     <div style="margin-top:auto;padding-top:25px;">
@@ -1505,6 +1511,45 @@ opacity:1;
   </div>
 </div>
 
+</section>
+
+
+<section id="helpSupportView" style="display:none;position:fixed;inset:0;z-index:2100;background:var(--page);color:var(--navy);padding:20px;overflow-y:auto;">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:22px;">
+    <button id="backFromHelpSupport" type="button" class="back-button">← Back</button>
+    <h2 style="margin:0;font-size:20px;">❓ Help &amp; Support</h2>
+  </div>
+  <p style="color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 18px;">Find answers to common questions about using StockPilot.</p>
+  <div class="panel data-panel">
+    <h3>Getting started</h3>
+    <details class="help-faq"><summary>How do I add a product?</summary><p>Open Your Products and select Add Product. Enter the product name, category, cost price, selling price and opening stock details, then save.</p></details>
+    <details class="help-faq"><summary>How do product variants work?</summary><p>Use variants to track different sizes and colours of the same product. Each variant has its own stock quantity.</p></details>
+  </div>
+  <div class="panel data-panel">
+    <h3>Products &amp; inventory</h3>
+    <details class="help-faq"><summary>How do I find a product?</summary><p>Use the product search field, then narrow the list with the category and stock-level filters. You can change the sort order too.</p></details>
+    <details class="help-faq"><summary>What does a low-stock alert mean?</summary><p>StockPilot flags variants that have reached their low-stock threshold. The Basic plan uses a threshold of 5 units.</p></details>
+  </div>
+  <div class="panel data-panel">
+    <h3>Recording sales</h3>
+    <details class="help-faq"><summary>How do I record a sale?</summary><p>Open Quick Sale, choose the product variant, enter the quantity and selling price, then record the sale. StockPilot updates the available quantity.</p></details>
+    <details class="help-faq"><summary>What are Revenue, COGS and Gross Profit?</summary><p>Revenue is the total value of recorded sales. Cost of Goods Sold (COGS) is the cost of the items sold. Gross Profit is Revenue minus COGS.</p></details>
+  </div>
+  <div class="panel data-panel">
+    <h3>Plans &amp; billing</h3>
+    <details class="help-faq"><summary>Where can I view or change my plan?</summary><p>Open Upgrade to Premium from the dashboard drawer to compare plans and view available subscription options.</p></details>
+    <details class="help-faq"><summary>When will my subscription update after payment?</summary><p>StockPilot verifies payments with the payment provider before updating your subscription. If your plan does not update, contact support with your payment reference.</p></details>
+  </div>
+  <div class="panel data-panel">
+    <h3>Backups &amp; data</h3>
+    <details class="help-faq"><summary>How do I back up my business data?</summary><p>Open Data Management and select Create Backup or Export Data. Keep the downloaded file somewhere safe.</p></details>
+    <details class="help-faq"><summary>Can I recover archived records?</summary><p>Yes. Open Data Management and use the relevant restore option for archived sales or products.</p></details>
+  </div>
+  <div class="panel data-panel help-contact-card">
+    <h3>Still need help?</h3>
+    <p style="color:var(--muted);font-size:13px;line-height:1.6;">Contact the StockPilot support team on WhatsApp. Include a short description of the issue so we can help you faster.</p>
+    <a class="primary help-whatsapp-button" href="https://wa.me/2349012081200?text=Hello%20StockPilot%20Support%2C%20I%20need%20help%20with%20my%20account." target="_blank" rel="noopener noreferrer">Chat with StockPilot Support on WhatsApp</a>
+  </div>
 </section>
 
 <section id="dataManagementView" style="display:none;position:fixed;inset:0;z-index:2100;background:var(--page);color:var(--text);padding:20px;overflow-y:auto;">
@@ -3583,7 +3628,7 @@ function closeSideDrawer() {
 
   setTimeout(function() {
     moreMenu.style.display = "none";
-    const screenIds = ["settingsView", "accountView", "premiumView", "notificationsView", "dataManagementView"];
+    const screenIds = ["settingsView", "accountView", "premiumView", "notificationsView", "dataManagementView", "helpSupportView"];
     const anotherScreenIsOpen = screenIds.some(id => {
       const screen = document.getElementById(id);
       return screen && getComputedStyle(screen).display !== "none";
@@ -3831,6 +3876,25 @@ openDataManagement.addEventListener("click", function() {
 
 backFromDataManagement.addEventListener("click", function() {
   dataManagementView.style.display = "none";
+  moreMenu.style.display = "block";
+
+  requestAnimationFrame(function() {
+    moreMenu.classList.add("drawer-open");
+  });
+});
+
+const openHelpSupport = document.getElementById("openHelpSupport");
+const helpSupportView = document.getElementById("helpSupportView");
+const backFromHelpSupport = document.getElementById("backFromHelpSupport");
+
+openHelpSupport.addEventListener("click", function() {
+  closeSideDrawer();
+  helpSupportView.style.display = "block";
+  setDashboardScrollLocked(true);
+});
+
+backFromHelpSupport.addEventListener("click", function() {
+  helpSupportView.style.display = "none";
   moreMenu.style.display = "block";
 
   requestAnimationFrame(function() {
