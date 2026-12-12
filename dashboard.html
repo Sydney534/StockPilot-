@@ -796,6 +796,16 @@
       </div>
       <button type="button" class="primary" id="addProductTop">+ Add product</button>
     </section>
+    <section id="branchControls" class="panel" style="display:none;margin:0 0 16px;padding:13px 16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:170px;">
+          <label for="activeBranchSelect" style="display:block;font-size:12px;font-weight:700;margin-bottom:6px;">Current branch</label>
+          <select id="activeBranchSelect" style="width:100%;min-height:42px;border:1px solid var(--border);border-radius:9px;padding:9px;background:var(--white);color:var(--navy);"></select>
+        </div>
+        <button type="button" class="small-btn" id="addBranchButton" style="display:none;min-height:42px;">+ Add branch</button>
+      </div>
+      <p class="notice" style="margin:8px 0 0;">Stock and sales shown on this dashboard belong to the selected branch.</p>
+    </section>
 
     <section class="stats">
       <article class="stat"><div class="stat-label">Products</div><div class="stat-value" id="productCount">0</div><div class="stat-hint">Different product types</div></article>
@@ -2011,6 +2021,8 @@ async function loadProductUsage(effectivePlan) {
 
 let stockPilotEffectivePlan = "basic";
 let stockPilotBusinessOwnerId = null;
+let stockPilotBranches = [];
+let stockPilotActiveBranchId = null;
 let stockPilotIsBusinessOwner = true;
 let stockPilotStaffPermissions = {
   products_view: true, products_manage: true, inventory_manage: true,
@@ -2431,7 +2443,120 @@ async function loadSubscriptionDetails() {
 
   await loadProductUsage(subscription.effective_plan || "basic");
 }
-    async function loadProducts() {
+    
+async function loadStockPilotBranches() {
+  const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+  if (userError || !user) return;
+
+  const ownerId = stockPilotBusinessOwnerId || user.id;
+  let { data: branches, error } = await supabaseClient
+    .from("business_branches")
+    .select("id,name,city,state,is_default")
+    .eq("owner_user_id", ownerId)
+    .order("is_default", { ascending:false })
+    .order("created_at", { ascending:true });
+
+  if (error) {
+    console.error("Branch loading failed:", error);
+    notify("Branches could not be loaded: " + error.message);
+    return;
+  }
+
+  if (!branches || !branches.length) {
+    const { data: created, error: createError } = await supabaseClient
+      .from("business_branches")
+      .insert({ owner_user_id:ownerId, name:"Main Branch", is_default:true })
+      .select("id,name,city,state,is_default")
+      .single();
+    if (createError) {
+      notify("Your default branch could not be created: " + createError.message);
+      return;
+    }
+    branches = [created];
+  }
+
+  stockPilotBranches = branches || [];
+  if (!stockPilotBranches.some(branch => branch.id === stockPilotActiveBranchId)) {
+    stockPilotActiveBranchId = (stockPilotBranches.find(branch => branch.is_default) || stockPilotBranches[0]).id;
+  }
+
+  const controls = document.getElementById("branchControls");
+  const selector = document.getElementById("activeBranchSelect");
+  const addButton = document.getElementById("addBranchButton");
+  if (controls) controls.style.display = stockPilotEffectivePlan === "professional" ? "block" : "none";
+  if (selector) {
+    selector.replaceChildren();
+    stockPilotBranches.forEach(branch => {
+      const option = document.createElement("option");
+      option.value = branch.id;
+      option.textContent = branch.name + (branch.city ? " · " + branch.city : "");
+      selector.appendChild(option);
+    });
+    selector.value = stockPilotActiveBranchId;
+  }
+  if (addButton) addButton.style.display =
+    stockPilotEffectivePlan === "professional" && stockPilotIsBusinessOwner ? "inline-flex" : "none";
+}
+
+async function createStockPilotBranch() {
+  if (stockPilotEffectivePlan !== "professional" || !stockPilotIsBusinessOwner) {
+    notify("Branch management is available to the Professional account owner.");
+    return;
+  }
+  const name = window.prompt("Enter a branch name, for example Abuja Branch:");
+  if (!name || !name.trim()) return;
+  const city = window.prompt("Enter the branch city:");
+  if (!city || !city.trim()) return;
+
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  if (!user) return;
+  const ownerId = stockPilotBusinessOwnerId || user.id;
+  const { data: branch, error: branchError } = await supabaseClient
+    .from("business_branches")
+    .insert({ owner_user_id:ownerId, name:name.trim(), city:city.trim(), is_default:false })
+    .select("id")
+    .single();
+  if (branchError) {
+    notify("Branch could not be created: " + branchError.message);
+    return;
+  }
+
+  const { data: sourceVariants, error: sourceError } = await supabaseClient
+    .from("product_variants")
+    .select("product_id,size,colour,low_stock_threshold,sku")
+    .eq("branch_id", stockPilotActiveBranchId);
+  if (sourceError) {
+    await supabaseClient.from("business_branches").delete().eq("id", branch.id);
+    notify("Could not prepare stock for the new branch: " + sourceError.message);
+    return;
+  }
+
+  const copies = (sourceVariants || []).map(variant => ({
+    ...variant,
+    branch_id:branch.id,
+    quantity:0
+  }));
+  if (copies.length) {
+    const { error: copyError } = await supabaseClient.from("product_variants").insert(copies);
+    if (copyError) {
+      await supabaseClient.from("business_branches").delete().eq("id", branch.id);
+      notify("Branch was not completed because its product list could not be copied: " + copyError.message);
+      return;
+    }
+  }
+
+  stockPilotActiveBranchId = branch.id;
+  await loadDashboardData();
+  notify("Branch created. Its starting stock quantities are zero.");
+}
+
+document.getElementById("activeBranchSelect")?.addEventListener("change", async event => {
+  stockPilotActiveBranchId = event.target.value;
+  await loadDashboardData();
+});
+document.getElementById("addBranchButton")?.addEventListener("click", createStockPilotBranch);
+
+async function loadProducts() {
   const { data: { user }, error: userError } =
     await supabaseClient.auth.getUser();
 
@@ -2463,7 +2588,7 @@ async function loadSubscriptionDetails() {
   const { data: variants, error: variantError } =
     await supabaseClient
       .from("product_variants")
-      .select("id, product_id, size, colour, quantity, low_stock_threshold")
+      .select("id, product_id, size, colour, quantity, low_stock_threshold, branch_id")
       .in("product_id", productIds);
 
   if (variantError) {
@@ -2471,10 +2596,47 @@ async function loadSubscriptionDetails() {
     return;
   }
 
+  let branchVariants = (variants || []).filter(
+    variant => variant.branch_id === stockPilotActiveBranchId
+  );
+  const productsMissingHere = savedProducts.filter(product =>
+    !branchVariants.some(variant => variant.product_id === product.id)
+  );
+  const missingIds = new Set(productsMissingHere.map(product => product.id));
+  const variantTemplates = new Map();
+  (variants || []).forEach(variant => {
+    if (missingIds.has(variant.product_id)) {
+      const key = [variant.product_id,variant.size || "",variant.colour || ""].join("|");
+      if (!variantTemplates.has(key)) variantTemplates.set(key, variant);
+    }
+  });
+  const branchCopies = Array.from(variantTemplates.values()).map(variant => ({
+    product_id:variant.product_id,
+    size:variant.size,
+    colour:variant.colour,
+    low_stock_threshold:variant.low_stock_threshold,
+    sku:variant.sku,
+    quantity:0,
+    branch_id:stockPilotActiveBranchId
+  }));
+  if (branchCopies.length) {
+    const { error: copyError } = await supabaseClient.from("product_variants").insert(branchCopies);
+    if (copyError) {
+      notify("Some products are not yet set up in this branch: " + copyError.message);
+    } else {
+      const { data: refreshed, error: refreshError } = await supabaseClient
+        .from("product_variants")
+        .select("id,product_id,size,colour,quantity,low_stock_threshold,branch_id")
+        .in("product_id",productIds)
+        .eq("branch_id",stockPilotActiveBranchId);
+      if (!refreshError) branchVariants = refreshed || [];
+    }
+  }
+
   products = [];
 
   savedProducts.forEach(product => {
-    const productVariants = (variants || []).filter(
+    const productVariants = branchVariants.filter(
       variant => variant.product_id === product.id
     );
 
@@ -2538,7 +2700,8 @@ render();
       await supabaseClient
         .from("product_variants")
         .select("id")
-        .in("product_id", productIds);
+        .in("product_id", productIds)
+        .eq("branch_id", stockPilotActiveBranchId);
 
     if (variantError) {
       console.error(variantError);
@@ -2553,6 +2716,7 @@ render();
       .from("sales")
       .select("id", { count: "exact", head: true })
       .eq("user_id", stockPilotBusinessOwnerId || user.id)
+      .eq("branch_id", stockPilotActiveBranchId)
       .is("archived_at", null);
 
   if (salesError) {
@@ -2773,6 +2937,7 @@ async function loadSales() {
     .from("sales")
     .select("id, product_name, size, colour, quantity, unit_price, total_amount, created_at")
     .eq("user_id", stockPilotBusinessOwnerId || user.id)
+    .eq("branch_id", stockPilotActiveBranchId)
       .is("archived_at", null);
 
   const startDate = $("salesStartDate").value;
@@ -2935,6 +3100,7 @@ async function loadDashboardRevenue() {
       .from("sales")
       .select("total_amount")
       .eq("user_id", stockPilotBusinessOwnerId || user.id)
+      .eq("branch_id", stockPilotActiveBranchId)
       .is("archived_at", null);
 
   if (salesError) {
@@ -2962,6 +3128,7 @@ async function loadDashboardRevenue() {
       .from("sales")
       .select("cost_price, quantity")
       .eq("user_id", stockPilotBusinessOwnerId || user.id)
+      .eq("branch_id", stockPilotActiveBranchId)
       .is("archived_at", null);
 
   if (salesError) {
@@ -2989,6 +3156,7 @@ async function loadDashboardRevenue() {
       .from("sales")
       .select("total_amount, cost_price, quantity")
       .eq("user_id", stockPilotBusinessOwnerId || user.id)
+      .eq("branch_id", stockPilotActiveBranchId)
       .is("archived_at", null);
 
   if (salesError) {
@@ -3033,6 +3201,7 @@ async function loadSalesByCategory() {
       .from("sales")
       .select("product_id, total_amount")
       .eq("user_id", stockPilotBusinessOwnerId || user.id)
+      .eq("branch_id", stockPilotActiveBranchId)
       .is("archived_at", null);
 
   if (salesError) {
@@ -3138,6 +3307,7 @@ async function loadSalesByCategory() {
       .from("sales")
       .select("total_amount, cost_price, quantity, created_at")
       .eq("user_id", stockPilotBusinessOwnerId || user.id)
+      .eq("branch_id", stockPilotActiveBranchId)
       .is("archived_at", null)
       .gte("created_at", startDate.toISOString());
 
@@ -3952,7 +4122,8 @@ const sellingPrice = Number(sellingPriceInput);
     size: size || null,
     colour: colour || null,
     quantity: qty,
-    low_stock_threshold: lowStockThreshold || 5
+    low_stock_threshold: lowStockThreshold || 5,
+    branch_id: stockPilotActiveBranchId
   }).select("id").single();
 
 if (variantError) {
@@ -4078,6 +4249,7 @@ async function loadBusinessReports() {
     let query = supabaseClient.from("sales")
       .select("product_name, quantity, unit_price, total_amount, cost_price, created_at")
       .eq("user_id", stockPilotBusinessOwnerId || user.id)
+      .eq("branch_id", stockPilotActiveBranchId)
       .is("archived_at", null)
       .order("created_at", { ascending:false });
     if (startDate) query = query.gte("created_at", new Date(startDate + "T00:00:00").toISOString());
@@ -4165,7 +4337,8 @@ function exportBusinessReportCSV() {
 document.getElementById("generateBusinessReport").addEventListener("click", loadBusinessReports);
 document.getElementById("exportBusinessReport").addEventListener("click", exportBusinessReportCSV);
 
-   function loadDashboardData() {
+   async function loadDashboardData() {
+     await loadStockPilotBranches();
      loadProducts();
      loadDataOverview();
      loadDashboardRevenue();
