@@ -13,6 +13,20 @@ const PLAN_AMOUNTS_KOBO: Record<string, number> = {
   professional: 1800000,
 };
 
+function readKey(raw: string | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith("{")) return trimmed;
+  try {
+    const parsed = JSON.parse(trimmed);
+    if (typeof parsed.default === "string") return parsed.default;
+    const first = Object.values(parsed).find(value => typeof value === "string");
+    return typeof first === "string" ? first : null;
+  } catch {
+    return null;
+  }
+}
+
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -21,18 +35,10 @@ function json(body: unknown, status = 200) {
 }
 
 function getSecretKey(): string | null {
-  const raw = Deno.env.get("SUPABASE_SECRET_KEYS");
-  if (raw) {
-    try {
-      const keys = JSON.parse(raw);
-      if (keys.default) return keys.default;
-      const first = Object.values(keys)[0];
-      if (typeof first === "string") return first;
-    } catch {
-      // Fall through to the legacy environment variable.
-    }
-  }
-  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  return readKey(Deno.env.get("SUPABASE_SECRET_KEYS")) ||
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ||
+    Deno.env.get("SUPABASE_SECRET_KEY") ||
+    null;
 }
 
 Deno.serve(async (req: Request) => {
@@ -44,7 +50,9 @@ Deno.serve(async (req: Request) => {
   if (!token) return json({ error: "Sign in before starting checkout." }, 401);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const publishableKeys = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
+  const publishableKeys = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ||
+    Deno.env.get("SUPABASE_ANON_KEY") ||
+    Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
   const paystackSecret = Deno.env.get("PAYSTACK_SECRET_KEY");
   const serviceKey = getSecretKey();
 
@@ -57,11 +65,8 @@ Deno.serve(async (req: Request) => {
     return json({ error: "This checkout build only accepts Paystack test credentials." }, 503);
   }
 
-  let publishableKey: string;
-  try {
-    const parsed = JSON.parse(publishableKeys);
-    publishableKey = parsed.default || Object.values(parsed)[0] as string;
-  } catch {
+  const publishableKey = readKey(publishableKeys);
+  if (!publishableKey) {
     return json({ error: "Supabase publishable key configuration is invalid." }, 503);
   }
   if (!publishableKey) return json({ error: "Supabase publishable key is missing." }, 503);
