@@ -4096,7 +4096,7 @@ document.getElementById("subscriptionGateTryAgain").addEventListener("click", as
 });
 
 document.getElementById("subscriptionGateLogout").addEventListener("click", async function() {
-  const { error } = await supabaseClient.auth.signOut();
+  const { error } = await supabaseClient.auth.signOut({ scope: "local" });
   if (error) {
     alert("Logout failed: " + error.message);
     return;
