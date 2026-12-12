@@ -80,9 +80,22 @@ begin
   )
   on conflict (user_id) do nothing;
 
+  -- Seed the existing business profile from the details collected at signup.
+  insert into public.business_profiles (
+    user_id,
+    business_name,
+    business_phone
+  )
+  values (
+    new.id,
+    nullif(trim(new.raw_user_meta_data ->> 'business_name'), ''),
+    nullif(trim(new.raw_user_meta_data ->> 'phone'), '')
+  )
+  on conflict (user_id) do nothing;
+
   return new;
 end;
-$$;
+$;
 
 drop trigger if exists on_auth_user_created_stockpilot_trial on auth.users;
 create trigger on_auth_user_created_stockpilot_trial
