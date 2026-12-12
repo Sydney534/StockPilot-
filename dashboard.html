@@ -3724,59 +3724,47 @@ const sellingPrice = Number(sellingPriceInput);
     const isVariantRow = editingProduct.productId !== undefined;
     const productId = isVariantRow ? editingProduct.productId : editingProduct.id;
 
-    const { data: updatedProduct, error: nameError } = await supabaseClient
-      .from("Product")
-      .update({
-  name: name,
-  category: category,
-  price: sellingPrice,
-  cost_price: costPrice
-})
-      .eq("id", productId)
-      .eq("user_id", stockPilotBusinessOwnerId || user.id)
-      .select("id")
-      .maybeSingle();
-
-    if (nameError || !updatedProduct) {
-      notify("Product update failed: " + (nameError?.message || "No product was updated."));
+    const canManageProducts = stockPilotStaffPermissions.products_manage;
+    const canManageInventory = canManageProducts || stockPilotStaffPermissions.inventory_manage;
+    if (!canManageProducts && (
+      name !== editingProduct.name ||
+      category !== editingProduct.category ||
+      sellingPrice !== Number(editingProduct.price) ||
+      costPrice !== Number(editingProduct.costPrice)
+    )) {
+      notify("Your staff permissions allow stock updates, but not product detail changes.");
       return;
     }
 
-    let updatedVariant;
-    let variantError;
-
-    if (isVariantRow) {
-      const result = await supabaseClient
-        .from("product_variants")
-        .update({
-          size: size || null,
-          colour: colour || null,
-          quantity: qty
-        })
-        .eq("id", editingProduct.id)
-        .select("id, quantity")
+    if (canManageProducts) {
+      const { data: updatedProduct, error: nameError } = await supabaseClient
+        .from("Product")
+        .update({ name, category, price:sellingPrice, cost_price:costPrice })
+        .eq("id", productId)
+        .eq("user_id", stockPilotBusinessOwnerId || user.id)
+        .select("id")
         .maybeSingle();
+      if (nameError || !updatedProduct) {
+        notify("Product update failed: " + (nameError?.message || "No product was updated."));
+        return;
+      }
+    }
 
+    let updatedVariant = { id:editingProduct.id, quantity:editingProduct.qty };
+    let variantError = null;
+    if (canManageInventory && isVariantRow) {
+      const result = await supabaseClient.from("product_variants")
+        .update({ size:size || null, colour:colour || null, quantity:qty })
+        .eq("id", editingProduct.id).select("id, quantity").maybeSingle();
       updatedVariant = result.data;
       variantError = result.error;
-
-    } else {
-      const result = await supabaseClient
-        .from("product_variants")
-        .insert({
-          product_id: productId,
-          size: size || null,
-          colour: colour || null,
-          quantity: qty,
-          low_stock_threshold: 5
-        })
-        .select("id, quantity")
-        .single();
-
+    } else if (canManageInventory) {
+      const result = await supabaseClient.from("product_variants")
+        .insert({ product_id:productId, size:size || null, colour:colour || null, quantity:qty, low_stock_threshold:5 })
+        .select("id, quantity").single();
       updatedVariant = result.data;
       variantError = result.error;
     }
-
     if (variantError || !updatedVariant) {
       notify("Stock update failed: " + (variantError?.message || "No stock record was updated."));
       return;
@@ -3784,13 +3772,17 @@ const sellingPrice = Number(sellingPriceInput);
 
     editingProduct.id = updatedVariant.id;
     editingProduct.productId = productId;
-    editingProduct.name = name;
-    editingProduct.category = category;
-    editingProduct.price = sellingPrice;
-    editingProduct.costPrice = costPrice;
-    editingProduct.size = size;
-    editingProduct.colour = colour;
-    editingProduct.qty = updatedVariant.quantity;
+    if (canManageProducts) {
+      editingProduct.name = name;
+      editingProduct.category = category;
+      editingProduct.price = sellingPrice;
+      editingProduct.costPrice = costPrice;
+    }
+    if (canManageInventory) {
+      editingProduct.size = size;
+      editingProduct.colour = colour;
+      editingProduct.qty = updatedVariant.quantity;
+    }
 
     addActivity("Product updated: " + name);
     save();
@@ -3964,24 +3956,31 @@ async function loadBusinessReports() {
     return;
   }
 
-  let query = supabaseClient
-    .from("sales")
-    .select("product_name, quantity, unit_price, total_amount, cost_price, created_at")
-    .eq("user_id", stockPilotBusinessOwnerId || user.id)
-    .is("archived_at", null)
-    .order("created_at", { ascending: false });
+  const buildReportQuery = () => {
+    let query = supabaseClient.from("sales")
+      .select("product_name, quantity, unit_price, total_amount, cost_price, created_at")
+      .eq("user_id", stockPilotBusinessOwnerId || user.id)
+      .is("archived_at", null)
+      .order("created_at", { ascending:false });
+    if (startDate) query = query.gte("created_at", new Date(startDate + "T00:00:00").toISOString());
+    if (endDate) query = query.lte("created_at", new Date(endDate + "T23:59:59.999").toISOString());
+    return query;
+  };
 
-  if (startDate) query = query.gte("created_at", new Date(startDate + "T00:00:00").toISOString());
-  if (endDate) query = query.lte("created_at", new Date(endDate + "T23:59:59.999").toISOString());
-
-  const { data, error } = await query;
-  if (error) {
-    console.error("Business report failed:", error);
-    if (results) results.textContent = "Could not generate this report. Please try again.";
-    return;
+  const data = [];
+  let offset = 0;
+  while (true) {
+    const { data: page, error } = await buildReportQuery().range(offset, offset + 999);
+    if (error) {
+      console.error("Business report failed:", error);
+      if (results) results.textContent = "Could not generate this report. Please try again.";
+      return;
+    }
+    data.push(...(page || []));
+    if (!page || page.length < 1000) break;
+    offset += 1000;
   }
-
-  currentBusinessReportRows = data || [];
+  currentBusinessReportRows = data;
   const totals = currentBusinessReportRows.reduce((sum, sale) => {
     const quantity = Number(sale.quantity || 0);
     sum.units += quantity;
