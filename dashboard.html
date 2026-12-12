@@ -2830,7 +2830,7 @@ async function loadStockPilotTransferHistory() {
   if (!list) return;
   const { data, error } = await supabaseClient
     .from("stock_transfers")
-    .select("id,product_id,source_branch_id,destination_branch_id,quantity,notes,created_at")
+    .select("id,product_name,source_branch_id,destination_branch_id,quantity,notes,created_at")
     .eq("owner_user_id",stockPilotBusinessOwnerId)
     .order("created_at",{ascending:false})
     .limit(20);
@@ -2846,16 +2846,12 @@ async function loadStockPilotTransferHistory() {
     list.appendChild(empty);
     return;
   }
-  const productIds = [...new Set(data.map(row => row.product_id))];
-  const { data: productRows } = await supabaseClient.from("Product")
-    .select("id,name").in("id",productIds);
-  const productNames = new Map((productRows || []).map(row => [row.id,row.name]));
   const branchNames = new Map(stockPilotBranches.map(branch => [branch.id,branch.name]));
   data.forEach(transfer => {
     const row = document.createElement("div");
     row.style.cssText = "padding:10px 0;border-top:1px solid var(--border);";
     const title = document.createElement("strong");
-    title.textContent = (productNames.get(transfer.product_id) || "Product") + " · " + transfer.quantity + " units";
+    title.textContent = (transfer.product_name || "Product") + " · " + transfer.quantity + " units";
     const detail = document.createElement("p");
     detail.className = "notice";
     detail.style.margin = "4px 0 0";
