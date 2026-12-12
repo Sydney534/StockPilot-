@@ -635,6 +635,7 @@
       border-color: #393052;
       color: #b9adff;
     }
+  .staff-permission-grid input[type="checkbox"] { width:auto; margin:0 5px 0 0; vertical-align:middle; }
   body.staff-readonly-products .product-actions { display:none !important; }
   body.staff-no-product-delete .delete-product { display:none !important; }
   body.staff-no-sales-view #salesHistory { display:none !important; }
@@ -1308,7 +1309,7 @@ opacity:1;
       </div>
       <div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin:10px 0;">
         <strong style="font-size:13px;">Permissions</strong>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;font-size:12px;">
+        <div class="staff-permission-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;font-size:12px;">
           <label><input type="checkbox" id="staffPermProductsView" checked> View products</label>
           <label><input type="checkbox" id="staffPermProductsManage"> Manage products</label>
           <label><input type="checkbox" id="staffPermInventory"> Manage stock</label>
@@ -2120,6 +2121,7 @@ function setStaffPermissionPreset(role) {
 document.getElementById("staffInviteRole").addEventListener("change", event => {
   setStaffPermissionPreset(event.target.value);
 });
+setStaffPermissionPreset("manager");
 document.getElementById("staffInviteForm").addEventListener("submit", async event => {
   event.preventDefault();
   const button = document.getElementById("sendStaffInvite");
@@ -2152,6 +2154,10 @@ document.getElementById("staffInviteForm").addEventListener("submit", async even
   }
   message.textContent = data?.message || "Invitation created.";
   document.getElementById("staffInviteEmail").value = "";
+  const dataManagementButton = document.getElementById("openDataManagement");
+  if (dataManagementButton) dataManagementButton.style.display = stockPilotIsBusinessOwner ? "" : "none";
+  const settingsButton = document.getElementById("openSettings");
+  if (settingsButton) settingsButton.style.display = stockPilotIsBusinessOwner ? "" : "none";
   await loadBusinessStaffPanel();
 });
 document.getElementById("businessStaffList").addEventListener("click", async event => {
