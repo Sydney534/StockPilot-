@@ -71,6 +71,11 @@
     .sub { margin: 0; color: var(--muted); line-height: 1.5; }
     .primary { border: 0; background: var(--purple); color: white; padding: 13px 17px; border-radius: 11px; font-weight: 700; }
     .primary:active { transform: scale(.98); }
+    .data-panel { margin-top:18px; }
+    .data-actions { display:flex; flex-direction:column; gap:14px; margin-top:16px; }
+    .data-actions button { width:100%; min-height:46px; white-space:normal; }
+    .data-help { color:var(--muted); font-size:12px; line-height:1.5; margin:12px 0 0; }
+
     .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
     .stat, .panel { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
     .stat-label { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
@@ -1215,178 +1220,64 @@ opacity:1;
 
 </section>
 
-<section id="dataManagementView" style="
-  display:none;
-  position:fixed;
-  inset:0;
-  z-index:2100;
-  background:var(--page);
-  color:var(--text);
-  padding:24px;
-  overflow-y:auto;
-">
-
-  <div style="
-    display:flex;
-    align-items:center;
-    gap:15px;
-    margin-bottom:25px;
-  ">
-    <button id="backFromDataManagement"
-      type="button" class="back-button">
-      ← Back
-    </button>
-
-    <h2 style="margin:0;font-size:20px;">
-      🗄️ Data Management
-    </h2>
+<section id="dataManagementView" style="display:none;position:fixed;inset:0;z-index:2100;background:var(--page);color:var(--text);padding:20px;overflow-y:auto;">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:22px;">
+    <button id="backFromDataManagement" type="button" class="back-button">← Back</button>
+    <h2 style="margin:0;font-size:20px;">🗄️ Data Management</h2>
   </div>
-
-  <p style="color:var(--muted);font-size:14px;line-height:1.6;">
-    Manage, protect and control your StockPilot business data.
-  </p>
-
-  <!-- DATA OVERVIEW -->
-  <div class="panel" style="margin-top:20px;">
+  <p style="color:var(--muted);font-size:14px;line-height:1.6;">Manage, protect and recover your StockPilot business data. Records are archived rather than permanently deleted.</p>
+  <div class="panel data-panel">
     <h3>Data Overview</h3>
-
-    <p>Products: <strong id="dataProductCount">0</strong></p>
+    <p>Active products: <strong id="dataProductCount">0</strong></p>
     <p>Variants: <strong id="dataVariantCount">0</strong></p>
-    <p>Sales records: <strong id="dataSalesCount">0</strong></p>
+    <p>Active sales: <strong id="dataSalesCount">0</strong></p>
     <p>Last backup: <strong id="dataLastBackup">No backup yet</strong></p>
   </div>
-
-  <div class="panel" style="margin-top:18px;">
-  <h3>Backup & Restore</h3>
-
-  <p>Create a downloadable backup of your business records.</p>
-
-  <button class="primary" id="createBackup">
-    Create Backup
-  </button>
-
-  <input
-    type="file"
-    id="backupFileInput"
-    accept=".json,application/json"
-    style="display:none;"
-  >
-
-  <button class="primary" id="restoreBackup">
-    Restore Backup
-  </button>
+  <div class="panel data-panel">
+    <h3>Backup & Restore</h3>
+    <p>Download a copy of your products, stock, sales and business profile. Keep the file somewhere safe.</p>
+    <div class="data-actions">
+      <button class="primary" id="createBackup" type="button">Create Backup</button>
+      <button class="primary" id="restoreBackup" type="button">Restore Backup</button>
+    </div>
+    <input type="file" id="backupFileInput" accept=".json,application/json" style="display:none;">
+    <p class="data-help">Restore accepts StockPilot backups created by this account. Existing records with matching IDs are updated; missing records are added.</p>
   </div>
-
-  <!-- EXPORT AND IMPORT -->
-  <div class="panel" style="margin-top:18px;">
+  <div class="panel data-panel">
     <h3>Export & Import</h3>
-
-    <p>Move your business records in and out of StockPilot.</p>
-
-    <button class="primary" id="exportData">
-      Export Data
-    </button>
-
-    <button class="primary" id="importData">
-      Import Data
-    </button>
-  </div>
-
-  <!-- SELECTIVE DELETION -->
-  <div class="panel" style="margin-top:18px;">
-    <h3>Clear Selected Data</h3>
-
-    <p>Remove specific business records.</p>
-
-    <button class="primary" id="clearSalesHistory">
-      Clear Sales History
-    </button>
-
-    <button class="primary" id="clearProducts">
-      Delete All Products
-    </button>
-
-    <button class="primary" id="clearNotifications">
-      Clear Notifications
-    </button>
-  </div>
-
-  <!-- FULL RESET -->
-  <div class="panel" style="margin-top:18px;">
-    <h3 style="color:#dc4545;">Danger Zone</h3>
-
-    <p>Reset all business data while keeping your StockPilot login.</p>
-
-    <button id="resetBusinessData" style="
-      width:100%;
-      padding:14px;
-      border:0;
-      border-radius:10px;
-      background:#dc4545;
-      color:white;
-      font-weight:700;
-      cursor:pointer;
-    ">
-      Reset All Business Data
-    </button>
-  </div>
-
-  <!-- ACTIVITY LOG -->
-  <div class="panel" style="margin-top:18px;">
-    <h3>Activity Log</h3>
-
-    <div id="dataActivityLog">
-      <p style="color:var(--muted);">
-        No data management activity yet.
-      </p>
+    <p>Export creates the same complete backup file. Import uses that file to restore records.</p>
+    <div class="data-actions">
+      <button class="primary" id="exportData" type="button">Export Data</button>
+      <button class="primary" id="importData" type="button">Import Data</button>
     </div>
   </div>
-
-  </>
-  <div id="backupSuccessView" style="
-  display:none;
-  position:fixed;
-  inset:0;
-  z-index:3000;
-  background:rgba(0,0,0,0.55);
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-">
-  <div style="
-    width:100%;
-    max-width:380px;
-    background:var(--page);
-    color:var(--text);
-    border-radius:20px;
-    padding:24px;
-    box-shadow:0 10px 40px rgba(0,0,0,0.25);
-  ">
-    <h2>✓ Backup ready!</h2>
-    <p style="color:var(--muted);">
-      Your business data is ready to save.
-    </p>
-
-    <p>Products: <strong id="backupProductCount">0</strong></p>
-    <p>Variants: <strong id="backupVariantCount">0</strong></p>
-    <p>Sales records: <strong id="backupSalesCount">0</strong></p>
-
-    <button id="saveBackupToDevice" class="primary"
-      style="width:100%;margin-top:15px;">
-      Save Backup to Device
-    </button>
-    <button id="closeBackupSuccess" type="button" style="
-  width:100%;
-  margin-top:10px;
-  padding:12px;
-  border:1px solid var(--muted);
-  border-radius:10px;
-  background:transparent;
-  color:var(--text);
-">
-  Close
-    </button>
+  <div class="panel data-panel">
+    <h3>Archive Business Records</h3>
+    <p>Archived records are hidden from normal dashboard totals but remain in your account and can be restored.</p>
+    <div class="data-actions">
+      <button class="primary" id="clearSalesHistory" type="button">Archive All Sales</button>
+      <button class="primary" id="clearProducts" type="button">Archive All Products</button>
+      <button class="primary" id="clearNotifications" type="button">Mark Notifications Read</button>
+    </div>
   </div>
+  <div class="panel data-panel">
+    <h3>Recover Archived Records</h3>
+    <p>Restore previously archived sales and products.</p>
+    <div class="data-actions">
+      <button class="primary" id="restoreArchivedSales" type="button">Restore Archived Sales</button>
+      <button class="primary" id="restoreArchivedProducts" type="button">Restore Archived Products</button>
+    </div>
+  </div>
+  <div class="panel data-panel">
+    <h3 style="color:#dc4545;">Danger Zone</h3>
+    <p>This archives all products and sales. It does not delete your login or business profile. You can restore the records later.</p>
+    <div class="data-actions">
+      <button id="resetBusinessData" type="button" style="width:100%;padding:14px;border:0;border-radius:10px;background:#dc4545;color:white;font-weight:700;">Archive All Business Data</button>
+    </div>
+  </div>
+  <div class="panel data-panel">
+    <h3>Activity Log</h3>
+    <div id="dataActivityLog"><p style="color:var(--muted);">Data management actions will be shown here.</p></div>
   </div>
 </section>
     <section id="notificationsView" style="
@@ -1728,144 +1619,6 @@ lowStockThreshold: variant.low_stock_threshold ?? 5
 await renderLowStockNotifications();
 render();
     }
-    document.getElementById("createBackup").addEventListener("click", async function() {
-  const { data: { user }, error: userError } =
-    await supabaseClient.auth.getUser();
-
-  if (userError || !user) {
-    notify("Please log in again.");
-    return;
-  }
-
-  const { data: savedProducts, error: productError } =
-    await supabaseClient
-      .from("Product")
-      .select("*")
-      .eq("user_id", user.id);
-
-  if (productError) {
-    notify("Backup failed: " + productError.message);
-    return;
-  }
-
-  const productIds = (savedProducts || []).map(p => p.id);
-
-  let variants = [];
-
-  if (productIds.length > 0) {
-    const { data, error } = await supabaseClient
-      .from("product_variants")
-      .select("*")
-      .in("product_id", productIds);
-
-    if (error) {
-      notify("Backup failed: " + error.message);
-      return;
-    }
-
-    variants = data || [];
-  }
-
-  const { data: sales, error: salesError } =
-    await supabaseClient
-      .from("sales")
-      .select("*")
-      .eq("user_id", user.id);
-
-  if (salesError) {
-    notify("Backup failed: " + salesError.message);
-    return;
-  }
-
-  const { data: profile, error: profileError } =
-    await supabaseClient
-      .from("business_profiles")
-      .select("*")
-      .eq("user_id", user.id);
-
-  if (profileError) {
-    notify("Backup failed: " + profileError.message);
-    return;
-  }
-
-  const backup = {
-    app: "StockPilot",
-    version: 1,
-    createdAt: new Date().toISOString(),
-    products: savedProducts || [],
-    variants,
-    sales: sales || [],
-    businessProfiles: profile || []
-  };
-
-  const backupText = JSON.stringify(backup, null, 2);
-      document.getElementById("saveBackupToDevice").onclick = async function() {
-  const backupFile = new File(
-    [backupText],
-    "StockPilot-Backup-" + new Date().toISOString().slice(0, 10) + ".json",
-    { type: "application/json" }
-  );
-
-  try {
-    if (!navigator.share || !navigator.canShare ||
-        !navigator.canShare({ files: [backupFile] })) {
-      notify("Please open StockPilot in Chrome to save your backup.");
-      return;
-    }
-
-    await navigator.share({
-      files: [backupFile],
-      title: "StockPilot Backup"
-    });
-
-    document.getElementById("backupSuccessView").style.display = "none";
-    notify("Backup saved or shared successfully!");
-  } catch (error) {
-    if (error.name !== "AbortError") {
-      notify("Unable to save backup. Please try again.");
-    }
-  }
-};
-
-const backupArea = document.createElement("textarea");
-backupArea.value = backupText;
-backupArea.style.cssText =
-  "position:fixed;inset:10px;width:90%;height:80%;z-index:99999;background:white;color:black;padding:10px;";
-
-document.body.appendChild(backupArea);
-backupArea.focus();
-backupArea.select();
-
-const copied = document.execCommand("copy");
-
-backupArea.remove();
-
-if (copied) {
-  document.getElementById("backupProductCount").textContent =
-  backup.products.length;
-
-document.getElementById("backupVariantCount").textContent =
-  backup.variants.length;
-
-document.getElementById("backupSalesCount").textContent =
-  backup.sales.length;
-
-document.getElementById("backupSuccessView").style.display = "flex";
-  notify("Backup copied. Save it somewhere safe.");
-} else {
-  notify("Backup created, but automatic copying failed.");
-    }
-  localStorage.setItem("stockpilot_last_backup", backup.createdAt);
-
-  document.getElementById("dataLastBackup").textContent =
-    new Date(backup.createdAt).toLocaleString("en-NG");
-
-  notify("Backup created successfully!");
-});
-    document.getElementById("closeBackupSuccess")
-  .addEventListener("click", function() {
-    document.getElementById("backupSuccessView").style.display = "none";
-  });
   async function loadDataOverview() {
   const { data: { user }, error: userError } =
     await supabaseClient.auth.getUser();
@@ -1876,7 +1629,8 @@ document.getElementById("backupSuccessView").style.display = "flex";
     await supabaseClient
       .from("Product")
       .select("id")
-      .eq("user_id", user.id);
+      .eq("user_id", user.id)
+      .eq("is_active", true);
 
   if (productError) {
     console.error(productError);
@@ -1906,7 +1660,8 @@ document.getElementById("backupSuccessView").style.display = "flex";
     await supabaseClient
       .from("sales")
       .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id);
+      .eq("user_id", user.id)
+      .is("archived_at", null);
 
   if (salesError) {
     console.error(salesError);
@@ -1922,6 +1677,185 @@ document.getElementById("backupSuccessView").style.display = "flex";
   document.getElementById("dataSalesCount").textContent =
     salesCount || 0;
     }
+
+    async function getCurrentStockPilotUser() {
+      const { data: { user }, error } = await supabaseClient.auth.getUser();
+      if (error || !user) throw new Error("Please log in again.");
+      return user;
+    }
+
+    async function buildStockPilotBackup() {
+      const user = await getCurrentStockPilotUser();
+      const [productsResult, variantsResult, salesResult, profileResult] = await Promise.all([
+        supabaseClient.from("Product").select("*").eq("user_id", user.id),
+        supabaseClient.from("product_variants").select("*").in("product_id",
+          (await supabaseClient.from("Product").select("id").eq("user_id", user.id)).data?.map(p => p.id) || []),
+        supabaseClient.from("sales").select("*").eq("user_id", user.id),
+        supabaseClient.from("business_profiles").select("*").eq("user_id", user.id)
+      ]);
+      for (const result of [productsResult, variantsResult, salesResult, profileResult]) {
+        if (result.error) throw result.error;
+      }
+      return {
+        app: "StockPilot",
+        schemaVersion: 2,
+        ownerId: user.id,
+        createdAt: new Date().toISOString(),
+        products: productsResult.data || [],
+        variants: variantsResult.data || [],
+        sales: salesResult.data || [],
+        businessProfiles: profileResult.data || []
+      };
+    }
+
+    function downloadStockPilotBackup(backup) {
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "StockPilot-Backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      localStorage.setItem("stockpilot_last_backup", backup.createdAt);
+      const lastBackup = document.getElementById("dataLastBackup");
+      if (lastBackup) lastBackup.textContent = new Date(backup.createdAt).toLocaleString("en-NG");
+      notify("Backup downloaded. Keep it somewhere safe.");
+    }
+
+    async function restoreStockPilotBackup(file) {
+      const user = await getCurrentStockPilotUser();
+      const backup = JSON.parse(await file.text());
+      if (!backup || backup.app !== "StockPilot" || backup.ownerId !== user.id ||
+          !Array.isArray(backup.products) || !Array.isArray(backup.variants) ||
+          !Array.isArray(backup.sales) || !Array.isArray(backup.businessProfiles)) {
+        throw new Error("This is not a valid backup for the currently signed-in StockPilot account.");
+      }
+      if (!confirm("Restore this backup? Matching records may be updated. New records will be added. This cannot be undone from this screen.")) return;
+
+      if (backup.products.length) {
+        const rows = backup.products.map(p => ({ ...p, user_id: user.id }));
+        const result = await supabaseClient.from("Product").upsert(rows, { onConflict: "id" });
+        if (result.error) throw result.error;
+      }
+      if (backup.variants.length) {
+        const result = await supabaseClient.from("product_variants").upsert(backup.variants, { onConflict: "id" });
+        if (result.error) throw result.error;
+      }
+      if (backup.sales.length) {
+        const rows = backup.sales.map(s => ({ ...s, user_id: user.id }));
+        const result = await supabaseClient.from("sales").upsert(rows, { onConflict: "id" });
+        if (result.error) throw result.error;
+      }
+      if (backup.businessProfiles.length) {
+        const profile = { ...backup.businessProfiles[0], user_id: user.id };
+        const result = await supabaseClient.from("business_profiles").upsert(profile, { onConflict: "user_id" });
+        if (result.error) throw result.error;
+      }
+      await loadProducts();
+      await loadDataOverview();
+      await loadSales();
+      await loadDashboardRevenue();
+      await loadDashboardCOGS();
+      await loadDashboardProfit();
+      notify("Backup restored successfully.");
+    }
+
+    async function archiveAllSales() {
+      const user = await getCurrentStockPilotUser();
+      if (!confirm("Archive all sales records? They will disappear from reports but can be restored.")) return;
+      const { error } = await supabaseClient.from("sales")
+        .update({ archived_at: new Date().toISOString() })
+        .eq("user_id", user.id).is("archived_at", null);
+      if (error) throw error;
+      await refreshAfterDataAction("All sales have been archived.");
+    }
+
+    async function archiveAllProducts() {
+      const user = await getCurrentStockPilotUser();
+      if (!confirm("Archive all products? Their stock and sales records will be kept.")) return;
+      const { error } = await supabaseClient.from("Product")
+        .update({ is_active: false }).eq("user_id", user.id).eq("is_active", true);
+      if (error) throw error;
+      await refreshAfterDataAction("All products have been archived.");
+    }
+
+    async function restoreArchivedSales() {
+      const user = await getCurrentStockPilotUser();
+      const { error } = await supabaseClient.from("sales")
+        .update({ archived_at: null }).eq("user_id", user.id).not("archived_at", "is", null);
+      if (error) throw error;
+      await refreshAfterDataAction("Archived sales have been restored.");
+    }
+
+    async function restoreArchivedProducts() {
+      const user = await getCurrentStockPilotUser();
+      const { error } = await supabaseClient.from("Product")
+        .update({ is_active: true }).eq("user_id", user.id).eq("is_active", false);
+      if (error) throw error;
+      await refreshAfterDataAction("Archived products have been restored.");
+    }
+
+    async function refreshAfterDataAction(message) {
+      await loadProducts();
+      await loadDataOverview();
+      await loadSales();
+      await loadDashboardRevenue();
+      await loadDashboardCOGS();
+      await loadDashboardProfit();
+      await loadSalesOverviewChart();
+      await loadSalesByCategory();
+      notify(message);
+    }
+
+    function bindDataManagementActions() {
+      const on = (id, handler) => {
+        const element = document.getElementById(id);
+        if (element) element.addEventListener("click", async () => {
+          try { await handler(); }
+          catch (error) { console.error(error); notify("Action failed: " + (error.message || "Please try again.")); }
+        });
+      };
+      on("createBackup", async () => downloadStockPilotBackup(await buildStockPilotBackup()));
+      on("exportData", async () => downloadStockPilotBackup(await buildStockPilotBackup()));
+      on("restoreBackup", async () => document.getElementById("backupFileInput").click());
+      on("importData", async () => document.getElementById("backupFileInput").click());
+      on("clearSalesHistory", archiveAllSales);
+      on("clearProducts", archiveAllProducts);
+      on("restoreArchivedSales", restoreArchivedSales);
+      on("restoreArchivedProducts", restoreArchivedProducts);
+      on("clearNotifications", async () => {
+        const user = await getCurrentStockPilotUser();
+        const { error } = await supabaseClient.from("notifications")
+          .update({ is_read: true }).eq("user_id", user.id).eq("is_read", false);
+        if (error) throw error;
+        await renderLowStockNotifications();
+        notify("Notifications marked as read.");
+      });
+      on("resetBusinessData", async () => {
+        const user = await getCurrentStockPilotUser();
+        if (!confirm("Archive every product and sale? Your login, business profile and recoverable records will remain.")) return;
+        const salesResult = await supabaseClient.from("sales")
+          .update({ archived_at: new Date().toISOString() })
+          .eq("user_id", user.id).is("archived_at", null);
+        if (salesResult.error) throw salesResult.error;
+        const productResult = await supabaseClient.from("Product")
+          .update({ is_active: false }).eq("user_id", user.id).eq("is_active", true);
+        if (productResult.error) throw productResult.error;
+        await refreshAfterDataAction("Business records archived. Use the recovery buttons to restore them.");
+      });
+      const fileInput = document.getElementById("backupFileInput");
+      if (fileInput) fileInput.addEventListener("change", async () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        try { await restoreStockPilotBackup(file); }
+        catch (error) { console.error(error); notify("Restore failed: " + (error.message || "Invalid backup.")); }
+        finally { fileInput.value = ""; }
+      });
+    }
+    bindDataManagementActions();
+
     function formatStockPilotDate(dateValue) {
   const selectedFormat =
     localStorage.getItem("stockpilot_date_format") || "en-NG";
@@ -1940,7 +1874,8 @@ async function loadSales() {
     let query = supabaseClient
     .from("sales")
     .select("id, product_name, size, colour, quantity, unit_price, total_amount, created_at")
-    .eq("user_id", user.id);
+    .eq("user_id", user.id)
+      .is("archived_at", null);
 
   const startDate = $("salesStartDate").value;
   const endDate = $("salesEndDate").value;
@@ -2101,7 +2036,8 @@ async function loadDashboardRevenue() {
     await supabaseClient
       .from("sales")
       .select("total_amount")
-      .eq("user_id", user.id);
+      .eq("user_id", user.id)
+      .is("archived_at", null);
 
   if (salesError) {
     notify("Could not load dashboard revenue.");
@@ -2127,7 +2063,8 @@ async function loadDashboardRevenue() {
     await supabaseClient
       .from("sales")
       .select("cost_price, quantity")
-      .eq("user_id", user.id);
+      .eq("user_id", user.id)
+      .is("archived_at", null);
 
   if (salesError) {
     notify("Could not load cost of goods sold.");
@@ -2153,7 +2090,8 @@ async function loadDashboardRevenue() {
     await supabaseClient
       .from("sales")
       .select("total_amount, cost_price, quantity")
-      .eq("user_id", user.id);
+      .eq("user_id", user.id)
+      .is("archived_at", null);
 
   if (salesError) {
     notify("Could not load gross profit.");
@@ -2196,7 +2134,8 @@ async function loadSalesByCategory() {
     await supabaseClient
       .from("sales")
       .select("product_id, total_amount")
-      .eq("user_id", user.id);
+      .eq("user_id", user.id)
+      .is("archived_at", null);
 
   if (salesError) {
     chart.textContent = "Could not load category analytics.";
@@ -2301,6 +2240,7 @@ async function loadSalesByCategory() {
       .from("sales")
       .select("total_amount, cost_price, quantity, created_at")
       .eq("user_id", user.id)
+      .is("archived_at", null);
       .gte("created_at", startDate.toISOString());
 
   const chart = $("salesOverviewChart");
