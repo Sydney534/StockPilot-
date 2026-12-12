@@ -3868,7 +3868,7 @@ document.getElementById("clearSalesFilter").addEventListener("click", () => {
 });
 
 document.getElementById('logoutBtn').addEventListener('click', async function () {
-  const { error } = await supabaseClient.auth.signOut();
+  const { error } = await supabaseClient.auth.signOut({ scope: "local" });
 
   if (error) {
     alert('Logout failed: ' + error.message);
