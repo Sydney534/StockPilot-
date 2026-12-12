@@ -2554,7 +2554,7 @@ async function loadStockPilotBranches() {
   const controls = document.getElementById("branchControls");
   const selector = document.getElementById("activeBranchSelect");
   const addButton = document.getElementById("addBranchButton");
-  const canViewBranches = stockPilotIsBusinessOwner || stockPilotStaffPermissions.branches_view;
+  const canViewBranches = stockPilotIsBusinessOwner || stockPilotStaffPermissions.branches_view || stockPilotStaffPermissions.branches_manage;
   if (controls) controls.style.display = stockPilotEffectivePlan === "professional" && canViewBranches ? "block" : "none";
   if (selector) {
     selector.replaceChildren();
