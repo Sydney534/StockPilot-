@@ -546,6 +546,11 @@
     <p>Loading category analytics...</p>
   </div>
    </section>
+    <section id="advancedAnalyticsUpgrade" class="panel" style="display:none;border:1px solid #7665d8;background:var(--white);">
+      <h3 style="margin:0 0 8px;color:#7665d8;">Advanced business insights</h3>
+      <p style="margin:0;color:var(--muted);font-size:14px;line-height:1.6;">Sales trends, category performance and detailed cost/profit analytics are available on the Business plan.</p>
+      <button type="button" class="small-btn" style="margin-top:14px;" onclick="document.getElementById('openPremium').click()">View plans</button>
+    </section>
     <div class="content-grid">
       <section class="panel">
         <div class="panel-head"><h2>Your products</h2><button type="button" class="small-btn" id="addProduct">+ Add product</button></div>
@@ -1568,6 +1573,42 @@ async function loadProductUsage(effectivePlan) {
   barTarget.style.background = percentage >= 90 ? "#d97706" : "#7665d8";
 }
 
+let stockPilotEffectivePlan = "basic";
+
+async function applyPlanFeatureAccess(plan) {
+  stockPilotEffectivePlan = String(plan || "basic").toLowerCase();
+  const isBasic = stockPilotEffectivePlan === "basic";
+  ["salesOverviewPanel", "salesByCategoryPanel", "cogsSummary", "profitSummary"].forEach(id => {
+    const panel = document.getElementById(id);
+    if (panel) panel.style.display = isBasic ? "none" : "";
+  });
+  const upgradeCard = document.getElementById("advancedAnalyticsUpgrade");
+  if (upgradeCard) upgradeCard.style.display = isBasic ? "block" : "none";
+
+  const thresholdInput = document.getElementById("lowStockThresholdInput");
+  if (thresholdInput) {
+    thresholdInput.disabled = isBasic;
+    thresholdInput.value = isBasic ? "5" : (localStorage.getItem("stockpilot_low_stock_threshold") || "5");
+    thresholdInput.title = isBasic
+      ? "Custom low-stock thresholds are available on the Business plan."
+      : "Set your preferred low-stock threshold.";
+  }
+  if (isBasic) {
+    localStorage.setItem("stockpilot_low_stock_threshold", "5");
+    lowStockThreshold = 5;
+  }
+}
+
+async function initializePlanFeatureAccess() {
+  const { data, error } = await supabaseClient.rpc("get_my_subscription_access");
+  if (error) {
+    console.error("Could not verify plan features:", error);
+    await applyPlanFeatureAccess("basic");
+    return;
+  }
+  await applyPlanFeatureAccess(data && data[0] ? data[0].effective_plan : "basic");
+}
+
 async function loadSubscriptionDetails() {
   const target = document.getElementById("accountSubscriptionStatus");
   if (!target) return;
@@ -1578,10 +1619,12 @@ async function loadSubscriptionDetails() {
     target.textContent = "Subscription details will appear here once the subscription setup is activated.";
     if (error) console.error("Could not load subscription:", error);
     await loadProductUsage("basic");
+    await applyPlanFeatureAccess("basic");
     return;
   }
 
   const subscription = data[0];
+  await applyPlanFeatureAccess(subscription.effective_plan || "basic");
   const planNames = {
     basic: "Basic",
     business: "Business",
@@ -2611,6 +2654,11 @@ if (lowStockThresholdInput) {
 }
     if (lowStockThresholdInput) {
   lowStockThresholdInput.addEventListener("change", function() {
+    if (stockPilotEffectivePlan === "basic") {
+      lowStockThresholdInput.value = "5";
+      alert("Custom low-stock thresholds are available on the Business plan.");
+      return;
+    }
     const newThreshold = Number(lowStockThresholdInput.value);
 
     if (
@@ -3189,6 +3237,7 @@ if (user) {
   notify("Sale recorded successfully!");
 });
 
+   initializePlanFeatureAccess();
    loadProducts();
     loadDashboardRevenue();
     loadDashboardCOGS();
