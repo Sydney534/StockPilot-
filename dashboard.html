@@ -817,6 +817,7 @@
           <div class="field"><label for="supplierContact">Contact person</label><input id="supplierContact" maxlength="120" placeholder="Contact name (optional)"></div>
           <div class="field"><label for="supplierPhone">Phone number</label><input id="supplierPhone" maxlength="40" placeholder="Phone number (optional)"></div>
           <div class="field"><label for="supplierEmail">Email</label><input id="supplierEmail" type="email" maxlength="160" placeholder="Email (optional)"></div>
+          <div class="field"><label for="supplierAddress">Address</label><input id="supplierAddress" maxlength="240" placeholder="Supplier address (optional)"></div>
           <div class="field"><label for="supplierNotes">Notes</label><textarea id="supplierNotes" rows="2" maxlength="1000" placeholder="Products supplied, payment terms, or other notes"></textarea></div>
           <button type="submit" class="primary" id="saveSupplierButton">Add supplier</button>
           <p id="supplierMessage" class="notice" aria-live="polite"></p>
@@ -2670,7 +2671,7 @@ async function loadStockPilotSuppliers() {
   if (!list) return;
   const { data, error } = await supabaseClient
     .from("business_suppliers")
-    .select("id,name,contact_name,email,phone,notes")
+    .select("id,name,contact_name,email,phone,address,notes")
     .eq("owner_user_id", stockPilotBusinessOwnerId)
     .order("name", { ascending:true });
   list.replaceChildren();
@@ -2695,7 +2696,7 @@ async function loadStockPilotSuppliers() {
     const meta = document.createElement("p");
     meta.className = "notice";
     meta.style.margin = "5px 0 0";
-    meta.textContent = [supplier.contact_name,supplier.phone,supplier.email].filter(Boolean).join(" · ") || "No contact details";
+    meta.textContent = [supplier.contact_name,supplier.phone,supplier.email,supplier.address].filter(Boolean).join(" · ") || "No contact details";
     details.append(name,meta);
     if (supplier.notes) {
       const notes = document.createElement("p");
@@ -2739,6 +2740,7 @@ document.getElementById("supplierForm")?.addEventListener("submit", async event 
     contact_name:document.getElementById("supplierContact").value.trim() || null,
     phone:document.getElementById("supplierPhone").value.trim() || null,
     email:document.getElementById("supplierEmail").value.trim() || null,
+    address:document.getElementById("supplierAddress").value.trim() || null,
     notes:document.getElementById("supplierNotes").value.trim() || null
   };
   const result = editingStockPilotSupplierId
@@ -2760,7 +2762,7 @@ document.getElementById("supplierList")?.addEventListener("click", async event =
   const editButton = event.target.closest("button[data-supplier-edit]");
   if (editButton) {
     const { data, error } = await supabaseClient.from("business_suppliers")
-      .select("id,name,contact_name,email,phone,notes")
+      .select("id,name,contact_name,email,phone,address,notes")
       .eq("id",editButton.dataset.supplierEdit)
       .eq("owner_user_id",stockPilotBusinessOwnerId).single();
     if (error || !data) { notify("Supplier details could not be loaded."); return; }
@@ -2769,6 +2771,7 @@ document.getElementById("supplierList")?.addEventListener("click", async event =
     document.getElementById("supplierContact").value = data.contact_name || "";
     document.getElementById("supplierPhone").value = data.phone || "";
     document.getElementById("supplierEmail").value = data.email || "";
+    document.getElementById("supplierAddress").value = data.address || "";
     document.getElementById("supplierNotes").value = data.notes || "";
     document.getElementById("saveSupplierButton").textContent = "Save supplier changes";
     document.getElementById("supplierMessage").textContent = "Editing " + data.name;
