@@ -723,7 +723,7 @@
       <button class="menu-item" type="button" id="openDataManagement">
   🗄️ Data Management
       </button>
-      <button class="menu-item" type="button" id="openHelpSupport">❓ Help & Support</button>
+      <button class="menu-item" type="button" id="openHelpSupport" onclick="window.openStockPilotHelp && window.openStockPilotHelp()">❓ Help & Support</button>
     </div>
 
     <div style="margin-top:auto;padding-top:25px;">
@@ -1516,7 +1516,7 @@ opacity:1;
 
 <section id="helpSupportView" style="display:none;position:fixed;inset:0;z-index:2100;background:var(--page);color:var(--navy);padding:20px;overflow-y:auto;">
   <div style="display:flex;align-items:center;gap:14px;margin-bottom:22px;">
-    <button id="backFromHelpSupport" type="button" class="back-button">← Back</button>
+    <button id="backFromHelpSupport" type="button" class="back-button" onclick="window.closeStockPilotHelp && window.closeStockPilotHelp()">← Back</button>
     <h2 style="margin:0;font-size:20px;">❓ Help &amp; Support</h2>
   </div>
   <p style="color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 18px;">Find answers to common questions about using StockPilot.</p>
@@ -1551,6 +1551,41 @@ opacity:1;
     <a class="primary help-whatsapp-button" href="https://wa.me/2349012081200?text=Hello%20StockPilot%20Support%2C%20I%20need%20help%20with%20my%20account." target="_blank" rel="noopener noreferrer">Chat with StockPilot Support on WhatsApp</a>
   </div>
 </section>
+
+<script>
+  // Standalone Help Centre navigation: independent of dashboard initialization.
+  window.openStockPilotHelp = function() {
+    var help = document.getElementById("helpSupportView");
+    var menu = document.getElementById("moreMenu");
+    if (!help) return;
+    document.body.appendChild(help);
+    if (menu) {
+      menu.classList.remove("drawer-open");
+      menu.style.display = "none";
+    }
+    help.style.display = "block";
+    help.style.position = "fixed";
+    help.style.inset = "0";
+    help.style.zIndex = "999999";
+    help.style.overflowY = "auto";
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+  };
+
+  window.closeStockPilotHelp = function() {
+    var help = document.getElementById("helpSupportView");
+    var menu = document.getElementById("moreMenu");
+    if (help) help.style.display = "none";
+    document.documentElement.style.overflow = "";
+    document.body.style.overflow = "";
+    if (menu) {
+      menu.style.display = "block";
+      requestAnimationFrame(function() {
+        menu.classList.add("drawer-open");
+      });
+    }
+  };
+</script>
 
 <section id="dataManagementView" style="display:none;position:fixed;inset:0;z-index:2100;background:var(--page);color:var(--text);padding:20px;overflow-y:auto;">
   <div style="display:flex;align-items:center;gap:14px;margin-bottom:22px;">
