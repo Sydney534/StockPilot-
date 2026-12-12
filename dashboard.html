@@ -935,12 +935,28 @@ opacity:1;
 
   <div class="panel" style="margin-top:18px;">
     <h3>Subscription</h3>
-    <p id="accountSubscription">
-  No active subscription<br>
-  <span style="color:var(--muted);font-size:14px;">
-    Choose a plan to unlock premium features.
-  </span>
+    <p id="accountSubscriptionStatus">
+      Loading subscription...
     </p>
+
+    <div id="productUsageCard" style="
+      margin-top:18px;
+      padding:16px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:var(--page);
+    ">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <strong>Product usage</strong>
+        <span id="productUsageCount" style="font-weight:800;color:#7665d8;">Loading...</span>
+      </div>
+      <div style="height:9px;background:var(--border);border-radius:20px;overflow:hidden;margin:12px 0 8px;">
+        <div id="productUsageBar" style="height:100%;width:0%;background:#7665d8;border-radius:20px;transition:width .35s ease;"></div>
+      </div>
+      <p id="productUsageHint" style="margin:0;color:var(--muted);font-size:13px;line-height:1.5;">
+        Checking your active products...
+      </p>
+    </div>
   </div>
 
     </section>
@@ -1491,8 +1507,61 @@ const supabaseClient = window.supabase.createClient(
   await loadSubscriptionDetails();
     }
 
+async function loadProductUsage(effectivePlan) {
+  const countTarget = document.getElementById("productUsageCount");
+  const hintTarget = document.getElementById("productUsageHint");
+  const barTarget = document.getElementById("productUsageBar");
+  if (!countTarget || !hintTarget || !barTarget) return;
+
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    countTarget.textContent = "Unavailable";
+    hintTarget.textContent = "Log in again to view your product usage.";
+    return;
+  }
+
+  const { count, error } = await supabaseClient
+    .from("Product")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .eq("is_active", true);
+
+  if (error) {
+    console.error("Could not load product usage:", error);
+    countTarget.textContent = "Unavailable";
+    hintTarget.textContent = "Product usage could not be loaded. Please try again.";
+    return;
+  }
+
+  const activeCount = count || 0;
+  const plan = (effectivePlan || "basic").toLowerCase();
+  if (plan !== "basic") {
+    countTarget.textContent = activeCount + " active";
+    hintTarget.textContent = plan === "professional"
+      ? "Professional plan · Unlimited active products."
+      : "Active products currently in your Business plan.";
+    barTarget.style.width = "0%";
+    barTarget.style.background = "#7665d8";
+    return;
+  }
+
+  const safeLimit = 50;
+  const percentage = Math.min(100, Math.round((activeCount / safeLimit) * 100));
+  const remaining = Math.max(0, safeLimit - activeCount);
+
+  countTarget.textContent = activeCount + " / " + safeLimit;
+  hintTarget.textContent = remaining === 0
+    ? "You've reached your active product limit. Upgrade or archive a product to add another."
+    : remaining + " active product" + (remaining === 1 ? "" : "s") + " remaining on your " + (plan === "business" ? "Business" : "Basic") + " plan.";
+
+  barTarget.style.width = percentage + "%";
+  barTarget.style.background = percentage >= 90 ? "#d97706" : "#7665d8";
+}
+
 async function loadSubscriptionDetails() {
-  const target = document.getElementById("accountSubscription");
+  const target = document.getElementById("accountSubscriptionStatus");
   if (!target) return;
 
   const { data, error } = await supabaseClient.rpc("get_my_subscription_access");
@@ -1500,6 +1569,7 @@ async function loadSubscriptionDetails() {
   if (error || !data || !data.length) {
     target.textContent = "Subscription details will appear here once the subscription setup is activated.";
     if (error) console.error("Could not load subscription:", error);
+    await loadProductUsage("basic");
     return;
   }
 
@@ -1524,21 +1594,18 @@ async function loadSubscriptionDetails() {
       subscription.trial_days_remaining +
       " day(s) remaining · Ends " +
       endDate;
-    return;
-  }
-
-  if (subscription.subscription_status === "expired") {
+  } else if (subscription.subscription_status === "expired") {
     target.textContent =
       "Free trial ended · Your account is now on the Basic plan. Your business data remains safe.";
-    return;
+  } else {
+    target.textContent =
+      (planNames[subscription.effective_plan] || "Basic") +
+      " plan · " +
+      subscription.subscription_status;
   }
 
-  target.textContent =
-    (planNames[subscription.effective_plan] || "Basic") +
-    " plan · " +
-    subscription.subscription_status;
+  await loadProductUsage(subscription.effective_plan || "basic");
 }
-
     async function loadProducts() {
   const { data: { user }, error: userError } =
     await supabaseClient.auth.getUser();
