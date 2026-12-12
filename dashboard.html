@@ -1901,17 +1901,15 @@ async function loadProductUsage(effectivePlan) {
   const activeCount = count || 0;
   const plan = (effectivePlan || "basic").toLowerCase();
 
-  if (plan === "professional" || plan === "business") {
+  if (plan === "professional") {
     countTarget.textContent = activeCount + " active";
-    hintTarget.textContent = plan === "professional"
-      ? "Professional plan · Unlimited active products."
-      : "Active products currently in your Business plan.";
+    hintTarget.textContent = "Professional plan · Unlimited active products.";
     barTarget.style.width = "0%";
     barTarget.style.background = "#7665d8";
     return;
   }
 
-  const safeLimit = plan === "free" ? 15 : 50;
+  const safeLimit = plan === "business" ? 500 : (plan === "free" ? 15 : 50);
   const percentage = Math.min(100, Math.round((activeCount / safeLimit) * 100));
   const remaining = Math.max(0, safeLimit - activeCount);
 
@@ -3544,6 +3542,8 @@ const sellingPrice = Number(sellingPriceInput);
       notify("Your current access includes up to 15 active products. Upgrade to Basic to add more.");
     } else if (stockPilotEffectivePlan === "basic") {
       notify("Basic includes up to 50 active products. Upgrade to Business to add more.");
+    } else if (stockPilotEffectivePlan === "business") {
+      notify("Business includes up to 500 active products. Upgrade to Professional for unlimited products.");
     } else {
       notify("Your current plan has reached its product limit.");
     }
