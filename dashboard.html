@@ -2295,6 +2295,10 @@ async function applyPlanFeatureAccess(plan) {
   if (dataManagementButton) dataManagementButton.style.display = stockPilotIsBusinessOwner ? "" : "none";
   const settingsButton = document.getElementById("openSettings");
   if (settingsButton) settingsButton.style.display = stockPilotIsBusinessOwner ? "" : "none";
+  const premiumButton = document.getElementById("openPremium");
+  if (premiumButton) premiumButton.style.display = stockPilotIsBusinessOwner ? "" : "none";
+  const choosePlanButton = document.getElementById("subscriptionGateChoosePlan");
+  if (choosePlanButton) choosePlanButton.style.display = stockPilotIsBusinessOwner ? "" : "none";
   const salesMetricIds = ["salesCount","dashboardRevenue","dashboardCOGS","dashboardProfit"];
   salesMetricIds.forEach(id => {
     const target = document.getElementById(id);
