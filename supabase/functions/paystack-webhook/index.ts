@@ -13,14 +13,16 @@ function getServiceKey(): string | null {
   if (raw) {
     try {
       const keys = JSON.parse(raw);
-      if (keys.default) return keys.default;
-      const first = Object.values(keys)[0];
+      if (typeof keys.default === "string") return keys.default;
+      const first = Object.values(keys).find(value => typeof value === "string");
       if (typeof first === "string") return first;
     } catch {
-      // Fall through.
+      // Fall through to standard Supabase Edge Function environment variables.
     }
   }
-  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ||
+    Deno.env.get("SUPABASE_SECRET_KEY") ||
+    null;
 }
 
 function toHex(bytes: ArrayBuffer): string {
