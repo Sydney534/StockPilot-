@@ -635,6 +635,9 @@
       border-color: #393052;
       color: #b9adff;
     }
+  body.staff-readonly-products .product-actions { display:none !important; }
+  body.staff-readonly-products #addProductTop,
+  body.staff-readonly-products #addProduct { display:none !important; }
   </style>
 </head>
 <body>
@@ -1283,6 +1286,46 @@ opacity:1;
     <button id="signOutAllDevicesBtn" type="button" style="width:100%;padding:12px;background:transparent;color:var(--text);border:1px solid var(--border);border-radius:9px;font-weight:600;margin-top:10px;">Sign out of all devices</button>
   </div>
 
+
+  <div class="panel" id="businessStaffPanel" style="display:none;margin-top:18px;">
+    <h3>Staff accounts</h3>
+    <p style="color:var(--muted);font-size:13px;line-height:1.5;">Invite up to 3 people to help manage this business. Each person signs in with their own email and only receives the permissions you choose.</p>
+    <form id="staffInviteForm" style="margin-top:14px;">
+      <div class="field">
+        <label for="staffInviteEmail">Staff email address</label>
+        <input id="staffInviteEmail" type="email" autocomplete="email" placeholder="staff@example.com" required>
+      </div>
+      <div class="field">
+        <label for="staffInviteRole">Role preset</label>
+        <select id="staffInviteRole">
+          <option value="manager">Manager — products, stock and sales</option>
+          <option value="sales">Sales — products and sales</option>
+          <option value="inventory">Inventory — products and stock</option>
+          <option value="custom">Custom permissions</option>
+        </select>
+      </div>
+      <div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin:10px 0;">
+        <strong style="font-size:13px;">Permissions</strong>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;font-size:12px;">
+          <label><input type="checkbox" id="staffPermProductsView" checked> View products</label>
+          <label><input type="checkbox" id="staffPermProductsManage"> Manage products</label>
+          <label><input type="checkbox" id="staffPermInventory"> Manage stock</label>
+          <label><input type="checkbox" id="staffPermSalesView" checked> View sales</label>
+          <label><input type="checkbox" id="staffPermSalesManage"> Record sales</label>
+          <label><input type="checkbox" id="staffPermReports"> View reports</label>
+        </div>
+      </div>
+      <button type="submit" class="primary" id="sendStaffInvite" style="width:100%;">Send staff invitation</button>
+    </form>
+    <p id="staffInviteMessage" class="notice" aria-live="polite"></p>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;">
+      <strong>Team members</strong><span id="staffAccountCount" class="notice">0 / 3</span>
+    </div>
+    <div id="businessStaffList" style="margin-top:10px;">
+      <p class="notice">Loading staff accounts...</p>
+    </div>
+  </div>
+
   <div class="panel" style="margin-top:18px;">
     <h3>Subscription</h3>
     <p id="accountSubscriptionStatus">
@@ -1927,7 +1970,7 @@ async function loadProductUsage(effectivePlan) {
   const { count, error } = await supabaseClient
     .from("Product")
     .select("id", { count: "exact", head: true })
-    .eq("user_id", user.id)
+    .eq("user_id", stockPilotBusinessOwnerId || user.id)
     .eq("is_active", true);
 
   if (error) {
@@ -1961,7 +2004,171 @@ async function loadProductUsage(effectivePlan) {
   barTarget.style.background = percentage >= 90 ? "#d97706" : "#7665d8";
 }
 
+
 let stockPilotEffectivePlan = "basic";
+let stockPilotBusinessOwnerId = null;
+let stockPilotIsBusinessOwner = true;
+let stockPilotStaffPermissions = {
+  products_view: true, products_manage: true, inventory_manage: true,
+  sales_view: true, sales_manage: true, reports_view: true
+};
+
+async function refreshBusinessContext() {
+  const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+  if (userError || !user) return false;
+  const { data: accepted, error: acceptError } = await supabaseClient.rpc("accept_business_staff_invitation");
+  if (acceptError) console.warn("Staff invitation acceptance check:", acceptError.message);
+  const { data: ownerId, error } = await supabaseClient.rpc("get_my_business_owner_id");
+  if (error || !ownerId) {
+    stockPilotBusinessOwnerId = user.id;
+    stockPilotIsBusinessOwner = true;
+  } else {
+    stockPilotBusinessOwnerId = ownerId;
+    stockPilotIsBusinessOwner = ownerId === user.id;
+  }
+  return true;
+}
+
+async function loadStaffPermissions() {
+  if (stockPilotIsBusinessOwner) {
+    stockPilotStaffPermissions = {
+      products_view:true, products_manage:true, inventory_manage:true,
+      sales_view:true, sales_manage:true, reports_view:true
+    };
+    return;
+  }
+  const keys = ["products_view","products_manage","inventory_manage","sales_view","sales_manage","reports_view"];
+  const values = await Promise.all(keys.map(async key => {
+    const { data, error } = await supabaseClient.rpc("has_business_staff_permission", { p_permission:key });
+    return [key, !error && data === true];
+  }));
+  stockPilotStaffPermissions = Object.fromEntries(values);
+}
+
+async function loadBusinessStaffPanel() {
+  const panel = document.getElementById("businessStaffPanel");
+  if (!panel) return;
+  const isBusinessTier = ["business","professional"].includes(stockPilotEffectivePlan);
+  panel.style.display = isBusinessTier && stockPilotIsBusinessOwner ? "block" : "none";
+  if (!isBusinessTier || !stockPilotIsBusinessOwner) return;
+
+  const { data, error } = await supabaseClient
+    .from("business_staff")
+    .select("id,email,role,status,permissions,created_at")
+    .eq("owner_user_id", stockPilotBusinessOwnerId)
+    .order("created_at", { ascending:false });
+  const list = document.getElementById("businessStaffList");
+  const count = document.getElementById("staffAccountCount");
+  if (error) {
+    list.textContent = "Staff accounts could not be loaded.";
+    console.error("Staff list error:", error);
+    return;
+  }
+  const activeRows = (data || []).filter(row => row.status !== "revoked");
+  count.textContent = activeRows.length + " / 3";
+  list.replaceChildren();
+  if (!activeRows.length) {
+    const empty = document.createElement("p");
+    empty.className = "notice";
+    empty.textContent = "No staff accounts yet.";
+    list.appendChild(empty);
+    return;
+  }
+  activeRows.forEach(member => {
+    const card = document.createElement("div");
+    card.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border);";
+    const details = document.createElement("div");
+    details.style.minWidth = "0";
+    const email = document.createElement("strong");
+    email.style.cssText = "display:block;font-size:13px;overflow-wrap:anywhere;";
+    email.textContent = member.email;
+    const meta = document.createElement("span");
+    meta.style.cssText = "display:block;color:var(--muted);font-size:11px;margin-top:5px;";
+    meta.textContent = (member.role || "custom") + " · " + (member.status === "active" ? "Active" : "Invitation pending");
+    details.append(email, meta);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "secondary";
+    remove.textContent = "Remove";
+    remove.dataset.staffId = member.id;
+    remove.style.cssText = "padding:8px 10px;font-size:11px;flex:0 0 auto;";
+    card.append(details, remove);
+    list.appendChild(card);
+  });
+}
+
+function setStaffPermissionPreset(role) {
+  const presets = {
+    manager:{products_view:true,products_manage:true,inventory_manage:true,sales_view:true,sales_manage:true,reports_view:true},
+    sales:{products_view:true,products_manage:false,inventory_manage:false,sales_view:true,sales_manage:true,reports_view:true},
+    inventory:{products_view:true,products_manage:false,inventory_manage:true,sales_view:false,sales_manage:false,reports_view:false}
+  };
+  const values = presets[role];
+  if (!values) return;
+  const ids = {
+    products_view:"staffPermProductsView", products_manage:"staffPermProductsManage",
+    inventory_manage:"staffPermInventory", sales_view:"staffPermSalesView",
+    sales_manage:"staffPermSalesManage", reports_view:"staffPermReports"
+  };
+  Object.entries(ids).forEach(([key,id]) => {
+    document.getElementById(id).checked = values[key];
+  });
+}
+
+document.getElementById("staffInviteRole").addEventListener("change", event => {
+  setStaffPermissionPreset(event.target.value);
+});
+document.getElementById("staffInviteForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = document.getElementById("sendStaffInvite");
+  const message = document.getElementById("staffInviteMessage");
+  const email = document.getElementById("staffInviteEmail").value.trim().toLowerCase();
+  const role = document.getElementById("staffInviteRole").value;
+  const permissions = {
+    products_view:document.getElementById("staffPermProductsView").checked,
+    products_manage:document.getElementById("staffPermProductsManage").checked,
+    inventory_manage:document.getElementById("staffPermInventory").checked,
+    sales_view:document.getElementById("staffPermSalesView").checked,
+    sales_manage:document.getElementById("staffPermSalesManage").checked,
+    reports_view:document.getElementById("staffPermReports").checked
+  };
+  if (!permissions.products_view) {
+    message.textContent = "Staff must be allowed to view products.";
+    return;
+  }
+  button.disabled = true;
+  button.textContent = "Sending invitation...";
+  message.textContent = "";
+  const { data, error } = await supabaseClient.functions.invoke("business-staff", {
+    body:{ action:"invite", email, role, permissions }
+  });
+  button.disabled = false;
+  button.textContent = "Send staff invitation";
+  if (error || data?.error) {
+    message.textContent = data?.error || error?.message || "Invitation failed. Please try again.";
+    return;
+  }
+  message.textContent = data?.message || "Invitation created.";
+  document.getElementById("staffInviteEmail").value = "";
+  await loadBusinessStaffPanel();
+});
+document.getElementById("businessStaffList").addEventListener("click", async event => {
+  const button = event.target.closest("button[data-staff-id]");
+  if (!button) return;
+  if (!confirm("Remove this staff account? They will immediately lose access to this business.")) return;
+  button.disabled = true;
+  const { error } = await supabaseClient.from("business_staff")
+    .update({status:"revoked"}).eq("id",button.dataset.staffId)
+    .eq("owner_user_id",stockPilotBusinessOwnerId);
+  if (error) {
+    button.disabled = false;
+    notify("Could not remove staff access: " + error.message);
+    return;
+  }
+  notify("Staff access removed.");
+  await loadBusinessStaffPanel();
+});
+
 
 async function applyPlanFeatureAccess(plan) {
   stockPilotEffectivePlan = String(plan || "basic").toLowerCase();
@@ -1975,8 +2182,25 @@ async function applyPlanFeatureAccess(plan) {
   const upgradeCard = document.getElementById("advancedAnalyticsUpgrade");
   if (upgradeCard) upgradeCard.style.display = isLimited ? "block" : "none";
 
+  await loadStaffPermissions();
   const businessReportsPanel = document.getElementById("businessReportsPanel");
-  if (businessReportsPanel) businessReportsPanel.style.display = hasBusinessFeatures ? "block" : "none";
+  if (businessReportsPanel) businessReportsPanel.style.display =
+    hasBusinessFeatures && stockPilotStaffPermissions.reports_view ? "block" : "none";
+  const salesHistorySection = document.getElementById("salesHistory")?.closest("section");
+  if (salesHistorySection) salesHistorySection.style.display = stockPilotStaffPermissions.sales_view ? "" : "none";
+  const salesOverviewPanel = document.getElementById("salesOverviewPanel");
+  if (salesOverviewPanel && !stockPilotIsBusinessOwner && !stockPilotStaffPermissions.reports_view) salesOverviewPanel.style.display = "none";
+  const salesCategoryPanel = document.getElementById("salesByCategoryPanel");
+  if (salesCategoryPanel && !stockPilotIsBusinessOwner && !stockPilotStaffPermissions.reports_view) salesCategoryPanel.style.display = "none";
+  const addProductButtons = ["addProductTop","addProduct"];
+  addProductButtons.forEach(id => {
+    const button = document.getElementById(id);
+    if (button) button.style.display = stockPilotStaffPermissions.products_manage ? "" : "none";
+  });
+  const quickSaleButton = document.getElementById("recordSale");
+  if (quickSaleButton) quickSaleButton.closest(".panel").style.display = stockPilotStaffPermissions.sales_manage ? "" : "none";
+  document.body.classList.toggle("staff-readonly-products", !stockPilotStaffPermissions.products_manage && !stockPilotStaffPermissions.inventory_manage);
+  await loadBusinessStaffPanel();
 
   // Custom low-stock thresholds are a Business feature.
   // Basic and limited accounts always use the default threshold of 5.
@@ -2011,6 +2235,7 @@ function hideSubscriptionGate() {
 }
 
 async function initializePlanFeatureAccess() {
+  await refreshBusinessContext();
   const { data, error } = await supabaseClient.rpc("get_my_subscription_access");
 
   if (error) {
@@ -2109,7 +2334,7 @@ async function loadSubscriptionDetails() {
     await supabaseClient
       .from("Product")
       .select("id, name, category, price, cost_price, is_active")
-      .eq("user_id", user.id)
+      .eq("user_id", stockPilotBusinessOwnerId || user.id)
       .eq("is_active", true);
 
   if (productError) {
@@ -2172,7 +2397,7 @@ lowStockThreshold: variant.low_stock_threshold ?? 5
     }
   });
 
-   await syncLowStockNotifications(user.id);
+   await syncLowStockNotifications(stockPilotBusinessOwnerId || user.id);
 await renderLowStockNotifications();
 render();
     }
@@ -2186,7 +2411,7 @@ render();
     await supabaseClient
       .from("Product")
       .select("id")
-      .eq("user_id", user.id)
+      .eq("user_id", stockPilotBusinessOwnerId || user.id)
       .eq("is_active", true);
 
   if (productError) {
@@ -2217,7 +2442,7 @@ render();
     await supabaseClient
       .from("sales")
       .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id)
+      .eq("user_id", stockPilotBusinessOwnerId || user.id)
       .is("archived_at", null);
 
   if (salesError) {
@@ -2250,11 +2475,11 @@ render();
     async function buildStockPilotBackup() {
       const user = await getCurrentStockPilotUser();
       const [productsResult, variantsResult, salesResult, profileResult] = await Promise.all([
-        supabaseClient.from("Product").select("*").eq("user_id", user.id),
+        supabaseClient.from("Product").select("*").eq("user_id", stockPilotBusinessOwnerId || user.id),
         supabaseClient.from("product_variants").select("*").in("product_id",
-          (await supabaseClient.from("Product").select("id").eq("user_id", user.id)).data?.map(p => p.id) || []),
-        supabaseClient.from("sales").select("*").eq("user_id", user.id),
-        supabaseClient.from("business_profiles").select("*").eq("user_id", user.id)
+          (await supabaseClient.from("Product").select("id").eq("user_id", stockPilotBusinessOwnerId || user.id)).data?.map(p => p.id) || []),
+        supabaseClient.from("sales").select("*").eq("user_id", stockPilotBusinessOwnerId || user.id),
+        supabaseClient.from("business_profiles").select("*").eq("user_id", stockPilotBusinessOwnerId || user.id)
       ]);
       for (const result of [productsResult, variantsResult, salesResult, profileResult]) {
         if (result.error) throw result.error;
@@ -2262,7 +2487,7 @@ render();
       return {
         app: "StockPilot",
         schemaVersion: 2,
-        ownerId: user.id,
+        ownerId: stockPilotBusinessOwnerId || user.id,
         createdAt: new Date().toISOString(),
         products: productsResult.data || [],
         variants: variantsResult.data || [],
@@ -2290,7 +2515,7 @@ render();
     async function restoreStockPilotBackup(file) {
       const user = await getCurrentStockPilotUser();
       const backup = JSON.parse(await file.text());
-      if (!backup || backup.app !== "StockPilot" || backup.ownerId !== user.id ||
+      if (!backup || backup.app !== "StockPilot" || backup.ownerId !== (stockPilotBusinessOwnerId || user.id) ||
           !Array.isArray(backup.products) || !Array.isArray(backup.variants) ||
           !Array.isArray(backup.sales) || !Array.isArray(backup.businessProfiles)) {
         throw new Error("This is not a valid backup for the currently signed-in StockPilot account.");
@@ -2298,7 +2523,7 @@ render();
       if (!confirm("Restore this backup? Matching records may be updated. New records will be added. This cannot be undone from this screen.")) return;
 
       if (backup.products.length) {
-        const rows = backup.products.map(p => ({ ...p, user_id: user.id }));
+        const rows = backup.products.map(p => ({ ...p, user_id: stockPilotBusinessOwnerId || user.id }));
         const result = await supabaseClient.from("Product").upsert(rows, { onConflict: "id" });
         if (result.error) throw result.error;
       }
@@ -2307,12 +2532,12 @@ render();
         if (result.error) throw result.error;
       }
       if (backup.sales.length) {
-        const rows = backup.sales.map(s => ({ ...s, user_id: user.id }));
+        const rows = backup.sales.map(s => ({ ...s, user_id: stockPilotBusinessOwnerId || user.id }));
         const result = await supabaseClient.from("sales").upsert(rows, { onConflict: "id" });
         if (result.error) throw result.error;
       }
       if (backup.businessProfiles.length) {
-        const profile = { ...backup.businessProfiles[0], user_id: user.id };
+        const profile = { ...backup.businessProfiles[0], user_id: stockPilotBusinessOwnerId || user.id };
         const result = await supabaseClient.from("business_profiles").upsert(profile, { onConflict: "user_id" });
         if (result.error) throw result.error;
       }
@@ -2330,7 +2555,7 @@ render();
       if (!confirm("Archive all sales records? They will disappear from reports but can be restored.")) return;
       const { error } = await supabaseClient.from("sales")
         .update({ archived_at: new Date().toISOString() })
-        .eq("user_id", user.id).is("archived_at", null);
+        .eq("user_id", stockPilotBusinessOwnerId || user.id).is("archived_at", null);
       if (error) throw error;
       await refreshAfterDataAction("All sales have been archived.");
     }
@@ -2339,7 +2564,7 @@ render();
       const user = await getCurrentStockPilotUser();
       if (!confirm("Archive all products? Their stock and sales records will be kept.")) return;
       const { error } = await supabaseClient.from("Product")
-        .update({ is_active: false }).eq("user_id", user.id).eq("is_active", true);
+        .update({ is_active: false }).eq("user_id", stockPilotBusinessOwnerId || user.id).eq("is_active", true);
       if (error) throw error;
       await refreshAfterDataAction("All products have been archived.");
     }
@@ -2347,7 +2572,7 @@ render();
     async function restoreArchivedSales() {
       const user = await getCurrentStockPilotUser();
       const { error } = await supabaseClient.from("sales")
-        .update({ archived_at: null }).eq("user_id", user.id).not("archived_at", "is", null);
+        .update({ archived_at: null }).eq("user_id", stockPilotBusinessOwnerId || user.id).not("archived_at", "is", null);
       if (error) throw error;
       await refreshAfterDataAction("Archived sales have been restored.");
     }
@@ -2355,7 +2580,7 @@ render();
     async function restoreArchivedProducts() {
       const user = await getCurrentStockPilotUser();
       const { error } = await supabaseClient.from("Product")
-        .update({ is_active: true }).eq("user_id", user.id).eq("is_active", false);
+        .update({ is_active: true }).eq("user_id", stockPilotBusinessOwnerId || user.id).eq("is_active", false);
       if (error) throw error;
       await refreshAfterDataAction("Archived products have been restored.");
     }
@@ -2391,7 +2616,7 @@ render();
       on("clearNotifications", async () => {
         const user = await getCurrentStockPilotUser();
         const { error } = await supabaseClient.from("notifications")
-          .update({ is_read: true }).eq("user_id", user.id).eq("is_read", false);
+          .update({ is_read: true }).eq("user_id", stockPilotBusinessOwnerId || user.id).eq("is_read", false);
         if (error) throw error;
         await renderLowStockNotifications();
         notify("Notifications marked as read.");
@@ -2401,10 +2626,10 @@ render();
         if (!confirm("Archive every product and sale? Your login, business profile and recoverable records will remain.")) return;
         const salesResult = await supabaseClient.from("sales")
           .update({ archived_at: new Date().toISOString() })
-          .eq("user_id", user.id).is("archived_at", null);
+          .eq("user_id", stockPilotBusinessOwnerId || user.id).is("archived_at", null);
         if (salesResult.error) throw salesResult.error;
         const productResult = await supabaseClient.from("Product")
-          .update({ is_active: false }).eq("user_id", user.id).eq("is_active", true);
+          .update({ is_active: false }).eq("user_id", stockPilotBusinessOwnerId || user.id).eq("is_active", true);
         if (productResult.error) throw productResult.error;
         await refreshAfterDataAction("Business records archived. Use the recovery buttons to restore them.");
       });
@@ -2437,7 +2662,7 @@ async function loadSales() {
     let query = supabaseClient
     .from("sales")
     .select("id, product_name, size, colour, quantity, unit_price, total_amount, created_at")
-    .eq("user_id", user.id)
+    .eq("user_id", stockPilotBusinessOwnerId || user.id)
       .is("archived_at", null);
 
   const startDate = $("salesStartDate").value;
@@ -2599,7 +2824,7 @@ async function loadDashboardRevenue() {
     await supabaseClient
       .from("sales")
       .select("total_amount")
-      .eq("user_id", user.id)
+      .eq("user_id", stockPilotBusinessOwnerId || user.id)
       .is("archived_at", null);
 
   if (salesError) {
@@ -2626,7 +2851,7 @@ async function loadDashboardRevenue() {
     await supabaseClient
       .from("sales")
       .select("cost_price, quantity")
-      .eq("user_id", user.id)
+      .eq("user_id", stockPilotBusinessOwnerId || user.id)
       .is("archived_at", null);
 
   if (salesError) {
@@ -2653,7 +2878,7 @@ async function loadDashboardRevenue() {
     await supabaseClient
       .from("sales")
       .select("total_amount, cost_price, quantity")
-      .eq("user_id", user.id)
+      .eq("user_id", stockPilotBusinessOwnerId || user.id)
       .is("archived_at", null);
 
   if (salesError) {
@@ -2697,7 +2922,7 @@ async function loadSalesByCategory() {
     await supabaseClient
       .from("sales")
       .select("product_id, total_amount")
-      .eq("user_id", user.id)
+      .eq("user_id", stockPilotBusinessOwnerId || user.id)
       .is("archived_at", null);
 
   if (salesError) {
@@ -2709,7 +2934,7 @@ async function loadSalesByCategory() {
     await supabaseClient
       .from("Product")
       .select("id, category")
-      .eq("user_id", user.id)
+      .eq("user_id", stockPilotBusinessOwnerId || user.id)
       .eq("is_active", true);
 
   if (productsError) {
@@ -2802,7 +3027,7 @@ async function loadSalesByCategory() {
     await supabaseClient
       .from("sales")
       .select("total_amount, cost_price, quantity, created_at")
-      .eq("user_id", user.id)
+      .eq("user_id", stockPilotBusinessOwnerId || user.id)
       .is("archived_at", null)
       .gte("created_at", startDate.toISOString());
 
@@ -3412,7 +3637,7 @@ function closeModal() {
         .from("Product")
         .update({ is_active: false })
         .eq("id", productId)
-        .eq("user_id", user.id)
+        .eq("user_id", stockPilotBusinessOwnerId || user.id)
         .select("id")
         .maybeSingle();
 
@@ -3508,7 +3733,7 @@ const sellingPrice = Number(sellingPriceInput);
   cost_price: costPrice
 })
       .eq("id", productId)
-      .eq("user_id", user.id)
+      .eq("user_id", stockPilotBusinessOwnerId || user.id)
       .select("id")
       .maybeSingle();
 
@@ -3602,7 +3827,7 @@ const sellingPrice = Number(sellingPriceInput);
     category: category,
     price: sellingPrice,
     cost_price: costPrice,
-    user_id: user.id,
+    user_id: stockPilotBusinessOwnerId || user.id,
     is_active: true
   }).select("id").single();
 
@@ -3695,7 +3920,7 @@ if (user) {
   const { error: notificationError } = await supabaseClient
     .from("notifications")
     .insert({
-      user_id: user.id,
+      user_id: stockPilotBusinessOwnerId || user.id,
       category: "sales",
       title: "Sale recorded",
       message: `${qty} × ${product.name} — ₦${(Number(qty) * Number(unitPrice)).toLocaleString("en-NG")}`
@@ -3742,7 +3967,7 @@ async function loadBusinessReports() {
   let query = supabaseClient
     .from("sales")
     .select("product_name, quantity, unit_price, total_amount, cost_price, created_at")
-    .eq("user_id", user.id)
+    .eq("user_id", stockPilotBusinessOwnerId || user.id)
     .is("archived_at", null)
     .order("created_at", { ascending: false });
 
@@ -3977,7 +4202,7 @@ document.addEventListener("keydown", function(event) {
   }
 
   const profile = {
-    user_id: user.id,
+    user_id: stockPilotBusinessOwnerId || user.id,
     business_name: document.getElementById("businessNameInput").value.trim(),
     business_type: document.getElementById("businessTypeInput").value.trim(),
     business_phone: document.getElementById("businessPhoneInput").value.trim(),
@@ -4022,6 +4247,10 @@ const backFromSettings = document.getElementById("backFromSettings");
 
 openSettings.addEventListener("click", function() {
   closeSideDrawer();
+  if (!stockPilotIsBusinessOwner) {
+    notify("Business profile settings are available to the account owner.");
+    return;
+  }
   settingsView.style.display = "block";
   setDashboardScrollLocked(true);
   loadBusinessProfile();
