@@ -85,6 +85,44 @@
     .stat-hint { color: var(--muted); font-size: 12px; margin-top: 7px; }
     .content-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; align-items: start; }
     .panel { margin-bottom: 16px; }
+    /* Compact dashboard metric cards */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      padding: 13px;
+      border-radius: 13px;
+      min-width: 0;
+    }
+    .stat-label { font-size: 11px; margin-bottom: 6px; line-height: 1.3; }
+    .stat-value { font-size: clamp(19px, 2.5vw, 24px); line-height: 1.15; overflow-wrap: anywhere; }
+    .stat-hint { font-size: 10px; margin-top: 5px; line-height: 1.35; }
+    .financial-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .financial-summary-grid > .panel {
+      padding: 13px;
+      margin: 0 0 4px;
+      border-radius: 13px;
+      min-width: 0;
+    }
+    .financial-summary-grid .stat-value { font-size: clamp(17px, 2.2vw, 23px); }
+    @media (max-width: 720px) {
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 11px; }
+      .financial-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .financial-summary-grid > .panel:last-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 380px) {
+      .stat, .financial-summary-grid > .panel { padding: 11px; }
+      .stat-value { font-size: 20px; }
+      .financial-summary-grid .stat-value { font-size: 18px; }
+    }
     .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 15px; }
     h2 { font-size: 18px; margin: 0; }
     .small-btn { background: var(--purple-light); color: var(--purple); border: 0; border-radius: 9px; padding: 9px 12px; font-weight: 700; }
@@ -705,20 +743,22 @@
       <article class="stat"><div class="stat-label">Sales recorded</div><div class="stat-value" id="salesCount">0</div><div class="stat-hint">Number of sales entries</div></article>
       <article class="stat"><div class="stat-label">Low-stock items</div><div class="stat-value" id="lowCount">0</div><div class="stat-hint">5 units or fewer</div></article>
     </section>
-    <section class="panel" id="revenueSummary">
-  <div class="stat-label">Total Revenue</div>
-  <div class="stat-value" id="dashboardRevenue">₦0</div>
-  <div class="stat-hint">Revenue from all recorded sales</div>
-    </section>
-    <section class="panel" id="cogsSummary">
-  <div class="stat-label">Cost of Goods Sold</div>
-  <div class="stat-value" id="dashboardCOGS">₦0</div>
-  <div class="stat-hint">Total cost of products sold</div>
-    </section>
-    <section class="panel" id="profitSummary">
-  <div class="stat-label">Gross Profit</div>
-  <div class="stat-value" id="dashboardProfit">₦0</div>
-  <div class="stat-hint">Revenue minus cost of goods sold</div>
+    <section class="financial-summary-grid" aria-label="Financial summary">
+      <article class="panel" id="revenueSummary">
+        <div class="stat-label">Total Revenue</div>
+        <div class="stat-value" id="dashboardRevenue">₦0</div>
+        <div class="stat-hint">Revenue from recorded sales</div>
+      </article>
+      <article class="panel" id="cogsSummary">
+        <div class="stat-label">Cost of Goods Sold</div>
+        <div class="stat-value" id="dashboardCOGS">₦0</div>
+        <div class="stat-hint">Total cost of products sold</div>
+      </article>
+      <article class="panel" id="profitSummary">
+        <div class="stat-label">Gross Profit</div>
+        <div class="stat-value" id="dashboardProfit">₦0</div>
+        <div class="stat-hint">Revenue minus cost of goods sold</div>
+      </article>
     </section>
     <section class="panel" id="salesOverviewPanel">
   <div class="panel-header">
@@ -2012,6 +2052,12 @@ render();
 
   document.getElementById("dataSalesCount").textContent =
     salesCount || 0;
+
+  // Keep the dashboard KPI in sync with the same active-sales count.
+  const dashboardSalesCount = document.getElementById("salesCount");
+  if (dashboardSalesCount) {
+    dashboardSalesCount.textContent = salesCount || 0;
+  }
     }
 
     async function getCurrentStockPilotUser() {
