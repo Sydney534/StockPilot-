@@ -94,16 +94,28 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Webhook service is not configured for test mode." }, 503);
   }
 
-  if (event.event !== "charge.success") {
-    return json({ received: true, ignored: true });
-  }
-
   const reference = String(event.data?.reference || "");
   if (!reference) return json({ error: "Missing payment reference." }, 400);
 
   const admin = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+
+  if (event.event === "charge.failed") {
+    const { error } = await admin.from("payment_transactions")
+      .update({ status: "failed" })
+      .eq("reference", reference)
+      .eq("status", "pending");
+    if (error) {
+      console.error("Could not mark failed payment:", error.message);
+      return json({ error: "Could not update failed payment." }, 500);
+    }
+    return json({ received: true, failed: true });
+  }
+
+  if (event.event !== "charge.success") {
+    return json({ received: true, ignored: true });
+  }
 
   const { data: payment, error: paymentError } = await admin
     .from("payment_transactions")
@@ -124,7 +136,6 @@ Deno.serve(async (req: Request) => {
   );
   const verification = await verificationResponse.json().catch(() => null);
   const transaction = verification?.data;
-
   const metadata = transaction?.metadata || {};
   const valid =
     verificationResponse.ok &&
