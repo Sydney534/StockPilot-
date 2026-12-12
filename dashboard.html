@@ -3887,15 +3887,28 @@ const openHelpSupport = document.getElementById("openHelpSupport");
 const helpSupportView = document.getElementById("helpSupportView");
 const backFromHelpSupport = document.getElementById("backFromHelpSupport");
 
-openHelpSupport.addEventListener("click", function() {
-  closeSideDrawer();
+// Keep the Help Centre outside transformed dashboard/drawer containers.
+// This makes its fixed full-screen layer independent of the drawer layout.
+document.body.appendChild(helpSupportView);
+
+openHelpSupport.addEventListener("click", function(event) {
+  event.preventDefault();
+  event.stopPropagation();
+
+  moreMenu.classList.remove("drawer-open");
+  moreMenu.style.display = "none";
   helpSupportView.style.display = "block";
+  helpSupportView.scrollTop = 0;
   setDashboardScrollLocked(true);
 });
 
-backFromHelpSupport.addEventListener("click", function() {
+backFromHelpSupport.addEventListener("click", function(event) {
+  event.preventDefault();
+  event.stopPropagation();
+
   helpSupportView.style.display = "none";
   moreMenu.style.display = "block";
+  setDashboardScrollLocked(true);
 
   requestAnimationFrame(function() {
     moreMenu.classList.add("drawer-open");
