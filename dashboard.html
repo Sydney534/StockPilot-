@@ -1537,18 +1537,17 @@ async function loadProductUsage(effectivePlan) {
 
   const activeCount = count || 0;
   const plan = (effectivePlan || "basic").toLowerCase();
-  const limits = { basic: 50, business: 500 };
-  const limit = limits[plan];
-
-  if (plan === "professional") {
+  if (plan !== "basic") {
     countTarget.textContent = activeCount + " active";
-    hintTarget.textContent = "Professional plan · Unlimited active products.";
+    hintTarget.textContent = plan === "professional"
+      ? "Professional plan · Unlimited active products."
+      : "Active products currently in your Business plan.";
     barTarget.style.width = "0%";
     barTarget.style.background = "#7665d8";
     return;
   }
 
-  const safeLimit = limit || 50;
+  const safeLimit = 50;
   const percentage = Math.min(100, Math.round((activeCount / safeLimit) * 100));
   const remaining = Math.max(0, safeLimit - activeCount);
 
