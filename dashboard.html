@@ -228,6 +228,40 @@
       .top-note { display: none; }
     }
     @media (max-width: 380px) { .stat { padding: 14px; } .stat-value { font-size: 23px; } }
+
+    /* Compact product header and prevent dashboard-wide horizontal scrolling */
+    html, body { max-width: 100%; overflow-x: hidden; }
+    .layout, .content-grid, .content-grid > *, .panel { min-width: 0; }
+    .content-grid { width: 100%; }
+    .content-grid > section.panel { padding: 14px; }
+    .content-grid > section.panel .panel-head {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      min-width: 0;
+    }
+    .content-grid > section.panel .panel-head h2 {
+      font-size: 16px;
+      line-height: 1.2;
+      min-width: 0;
+      white-space: nowrap;
+    }
+    .content-grid > section.panel .panel-head .small-btn {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    @media (max-width: 380px) {
+      .content-grid > section.panel { padding: 12px; }
+      .content-grid > section.panel .panel-head h2 { font-size: 15px; }
+      .content-grid > section.panel .panel-head .small-btn { padding: 7px 8px; font-size: 11px; }
+    }
+
     /* StockPilot Product Action Buttons */
 
 .edit-product,
