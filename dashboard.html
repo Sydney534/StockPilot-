@@ -2075,6 +2075,7 @@ let stockPilotStaffPermissions = {
 };
 let currentBusinessStaffMembers = [];
 let editingBusinessStaffId = null;
+let editingStockPilotSupplierId = null;
 
 async function refreshBusinessContext() {
   const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
@@ -2644,6 +2645,12 @@ async function loadProfessionalTools() {
   const canViewTransfers = stockPilotIsBusinessOwner ||
     stockPilotStaffPermissions.transfers_view || stockPilotStaffPermissions.transfers_manage;
   const canManageTransfers = stockPilotIsBusinessOwner || stockPilotStaffPermissions.transfers_manage;
+  const analyticsPanel = document.getElementById("salesOverviewPanel");
+  const categoryPanel = document.getElementById("salesByCategoryPanel");
+  if (!stockPilotIsBusinessOwner && isProfessional) {
+    if (analyticsPanel) analyticsPanel.style.display = stockPilotStaffPermissions.analytics_view ? "block" : "none";
+    if (categoryPanel) categoryPanel.style.display = stockPilotStaffPermissions.analytics_view ? "block" : "none";
+  }
 
   supplierPanel.style.display = canViewSuppliers || canManageSuppliers ? "block" : "none";
   transferPanel.style.display = canViewTransfers || canManageTransfers ? "block" : "none";
@@ -2698,13 +2705,22 @@ async function loadStockPilotSuppliers() {
     }
     card.appendChild(details);
     if (stockPilotIsBusinessOwner || stockPilotStaffPermissions.suppliers_manage) {
+      const actions = document.createElement("div");
+      actions.style.cssText = "display:flex;gap:6px;flex-shrink:0;";
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "secondary";
+      edit.textContent = "Edit";
+      edit.dataset.supplierEdit = supplier.id;
+      edit.style.cssText = "padding:7px 9px;font-size:12px;";
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "secondary";
       remove.textContent = "Remove";
       remove.dataset.supplierId = supplier.id;
-      remove.style.cssText = "padding:7px 10px;font-size:12px;flex-shrink:0;";
-      card.appendChild(remove);
+      remove.style.cssText = "padding:7px 9px;font-size:12px;";
+      actions.append(edit,remove);
+      card.appendChild(actions);
     }
     list.appendChild(card);
   });
@@ -2718,22 +2734,47 @@ document.getElementById("supplierForm")?.addEventListener("submit", async event 
   if (!name) { message.textContent = "Enter a supplier name."; return; }
   button.disabled = true;
   message.textContent = "Saving supplier...";
-  const { error } = await supabaseClient.from("business_suppliers").insert({
-    owner_user_id:stockPilotBusinessOwnerId,
+  const supplierData = {
     name,
     contact_name:document.getElementById("supplierContact").value.trim() || null,
     phone:document.getElementById("supplierPhone").value.trim() || null,
     email:document.getElementById("supplierEmail").value.trim() || null,
     notes:document.getElementById("supplierNotes").value.trim() || null
-  });
+  };
+  const result = editingStockPilotSupplierId
+    ? await supabaseClient.from("business_suppliers").update(supplierData)
+        .eq("id",editingStockPilotSupplierId).eq("owner_user_id",stockPilotBusinessOwnerId)
+    : await supabaseClient.from("business_suppliers").insert({
+        ...supplierData, owner_user_id:stockPilotBusinessOwnerId
+      });
   button.disabled = false;
-  if (error) { message.textContent = "Supplier could not be saved: " + error.message; return; }
+  if (result.error) { message.textContent = "Supplier could not be saved: " + result.error.message; return; }
+  editingStockPilotSupplierId = null;
   event.target.reset();
+  button.textContent = "Add supplier";
   message.textContent = "Supplier saved.";
   await loadStockPilotSuppliers();
 });
 
 document.getElementById("supplierList")?.addEventListener("click", async event => {
+  const editButton = event.target.closest("button[data-supplier-edit]");
+  if (editButton) {
+    const { data, error } = await supabaseClient.from("business_suppliers")
+      .select("id,name,contact_name,email,phone,notes")
+      .eq("id",editButton.dataset.supplierEdit)
+      .eq("owner_user_id",stockPilotBusinessOwnerId).single();
+    if (error || !data) { notify("Supplier details could not be loaded."); return; }
+    editingStockPilotSupplierId = data.id;
+    document.getElementById("supplierName").value = data.name || "";
+    document.getElementById("supplierContact").value = data.contact_name || "";
+    document.getElementById("supplierPhone").value = data.phone || "";
+    document.getElementById("supplierEmail").value = data.email || "";
+    document.getElementById("supplierNotes").value = data.notes || "";
+    document.getElementById("saveSupplierButton").textContent = "Save supplier changes";
+    document.getElementById("supplierMessage").textContent = "Editing " + data.name;
+    document.getElementById("supplierName").scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
   const button = event.target.closest("button[data-supplier-id]");
   if (!button) return;
   if (!confirm("Remove this supplier from StockPilot?")) return;
@@ -2985,6 +3026,7 @@ lowStockThreshold: ["business", "professional"].includes(stockPilotEffectivePlan
    await syncLowStockNotifications(stockPilotBusinessOwnerId || user.id);
 await renderLowStockNotifications();
 render();
+populateStockTransferForm();
     }
   async function loadDataOverview() {
   const { data: { user }, error: userError } =
