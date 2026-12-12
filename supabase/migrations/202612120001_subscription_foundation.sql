@@ -1,6 +1,6 @@
 -- StockPilot subscription foundation
--- New accounts receive a 7-day Business trial. Existing accounts are kept on Basic.
--- Run this migration in the Supabase SQL Editor.
+-- New accounts receive a 7-day Business trial. Existing accounts remain on Basic.
+-- Plan prices: Basic NGN 5,000; Business NGN 10,000; Professional NGN 18,000.
 
 create table if not exists public.subscription_plans (
   plan_key text primary key check (plan_key in ('basic', 'business', 'professional')),
@@ -34,7 +34,7 @@ create table if not exists public.account_subscriptions (
   )
 );
 
--- Preserve existing customers on Basic; do not silently start their trial clock.
+-- Existing accounts are kept on Basic; their data is not altered.
 insert into public.account_subscriptions (user_id, plan_key, subscription_status)
 select id, 'basic', 'active'
 from auth.users
@@ -44,48 +44,36 @@ create or replace function public.set_subscription_updated_at()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $fn$
 begin
   new.updated_at = now();
   return new;
 end;
-$$;
+$fn$;
 
 drop trigger if exists account_subscriptions_updated_at on public.account_subscriptions;
 create trigger account_subscriptions_updated_at
 before update on public.account_subscriptions
 for each row execute function public.set_subscription_updated_at();
 
--- This trigger runs only when Supabase Auth creates a new account.
+-- The Auth trigger is the only path that creates trial subscriptions.
 create or replace function public.create_stockpilot_trial()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $fn$
 begin
   insert into public.account_subscriptions (
-    user_id,
-    plan_key,
-    subscription_status,
-    trial_started_at,
-    trial_ends_at
+    user_id, plan_key, subscription_status, trial_started_at, trial_ends_at
   )
   values (
-    new.id,
-    'business',
-    'trialing',
-    now(),
-    now() + interval '7 days'
+    new.id, 'business', 'trialing', now(), now() + interval '7 days'
   )
   on conflict (user_id) do nothing;
 
-  -- Seed the existing business profile from the details collected at signup.
-  insert into public.business_profiles (
-    user_id,
-    business_name,
-    business_phone
-  )
+  -- Save the business details collected during signup.
+  insert into public.business_profiles (user_id, business_name, business_phone)
   values (
     new.id,
     nullif(trim(new.raw_user_meta_data ->> 'business_name'), ''),
@@ -95,7 +83,7 @@ begin
 
   return new;
 end;
-$;
+$fn$;
 
 drop trigger if exists on_auth_user_created_stockpilot_trial on auth.users;
 create trigger on_auth_user_created_stockpilot_trial
@@ -105,28 +93,24 @@ for each row execute function public.create_stockpilot_trial();
 alter table public.subscription_plans enable row level security;
 alter table public.account_subscriptions enable row level security;
 
--- Plan prices are public read-only information.
 drop policy if exists "Anyone can read subscription plans" on public.subscription_plans;
 create policy "Anyone can read subscription plans"
 on public.subscription_plans
-for select
-to anon, authenticated
+for select to anon, authenticated
 using (true);
 
--- Customers can read only their own subscription. No browser-side writes.
 drop policy if exists "Users can read their own subscription" on public.account_subscriptions;
 create policy "Users can read their own subscription"
 on public.account_subscriptions
-for select
-to authenticated
-using (auth.uid() = user_id);
+for select to authenticated
+using ((select auth.uid()) = user_id);
 
-revoke insert, update, delete on public.account_subscriptions from anon, authenticated;
+revoke all on public.account_subscriptions from anon, authenticated;
 grant select on public.account_subscriptions to authenticated;
+revoke all on public.subscription_plans from anon, authenticated;
 grant select on public.subscription_plans to anon, authenticated;
 
--- Returns the effective plan. An expired trial automatically falls back to Basic,
--- without deleting or changing the stored trial record or customer data.
+-- Expired trials are evaluated as Basic without deleting the trial record or business data.
 create or replace function public.get_my_subscription_access()
 returns table (
   plan_key text,
@@ -138,9 +122,9 @@ returns table (
 )
 language sql
 stable
-security definer
+security invoker
 set search_path = ''
-as $
+as $fn$
   select
     s.plan_key,
     case
@@ -160,15 +144,15 @@ as $
       else 0
     end as trial_days_remaining,
     p.monthly_price_ngn
-  from public.account_subscriptions s
-  join public.subscription_plans p on p.plan_key = s.plan_key
-  where s.user_id = auth.uid()
+  from public.account_subscriptions as s
+  join public.subscription_plans as p on p.plan_key = s.plan_key
+  where s.user_id = (select auth.uid())
   limit 1;
-$$;
+$fn$;
 
 revoke all on function public.get_my_subscription_access() from public, anon;
 grant execute on function public.get_my_subscription_access() to authenticated;
 
--- Trigger functions are invoked by their triggers, not directly through the API.
+-- Trigger functions are not callable directly through the Data API.
 revoke all on function public.create_stockpilot_trial() from public, anon, authenticated;
 revoke all on function public.set_subscription_updated_at() from public, anon, authenticated;
