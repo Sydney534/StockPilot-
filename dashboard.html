@@ -78,6 +78,13 @@
     .data-actions button { width:100%; min-height:46px; white-space:normal; }
     .data-help { color:var(--muted); font-size:12px; line-height:1.5; margin:12px 0 0; }
 
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+    .stat, .panel { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .stat-label { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+    .stat-value { font-size: 27px; font-weight: 800; }
+    .stat-hint { color: var(--muted); font-size: 12px; margin-top: 7px; }
+    .content-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; align-items: start; }
+    .panel { margin-bottom: 16px; }
     /* Compact dashboard metric cards */
     .stats {
       display: grid;
@@ -116,14 +123,6 @@
       .stat-value { font-size: 20px; }
       .financial-summary-grid .stat-value { font-size: 18px; }
     }
-
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
-    .stat, .panel { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
-    .stat-label { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
-    .stat-value { font-size: 27px; font-weight: 800; }
-    .stat-hint { color: var(--muted); font-size: 12px; margin-top: 7px; }
-    .content-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; align-items: start; }
-    .panel { margin-bottom: 16px; }
     .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 15px; }
     h2 { font-size: 18px; margin: 0; }
     .small-btn { background: var(--purple-light); color: var(--purple); border: 0; border-radius: 9px; padding: 9px 12px; font-weight: 700; }
