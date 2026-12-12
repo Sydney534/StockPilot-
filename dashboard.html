@@ -2106,7 +2106,10 @@ function setStaffPermissionPreset(role) {
     sales:{products_view:true,products_manage:false,inventory_manage:false,sales_view:true,sales_manage:true,reports_view:true},
     inventory:{products_view:true,products_manage:false,inventory_manage:true,sales_view:false,sales_manage:false,reports_view:false}
   };
-  const values = presets[role];
+  const values = presets[role] || (role === "custom" ? {
+    products_view:true, products_manage:false, inventory_manage:false,
+    sales_view:true, sales_manage:false, reports_view:false
+  } : null);
   if (!values) return;
   const ids = {
     products_view:"staffPermProductsView", products_manage:"staffPermProductsManage",
