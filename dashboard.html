@@ -636,6 +636,8 @@
       color: #b9adff;
     }
   body.staff-readonly-products .product-actions { display:none !important; }
+  body.staff-no-product-delete .delete-product { display:none !important; }
+  body.staff-no-sales-view #salesHistory { display:none !important; }
   body.staff-readonly-products #addProductTop,
   body.staff-readonly-products #addProduct { display:none !important; }
   </style>
@@ -2200,6 +2202,13 @@ async function applyPlanFeatureAccess(plan) {
   const quickSaleButton = document.getElementById("recordSale");
   if (quickSaleButton) quickSaleButton.closest(".panel").style.display = stockPilotStaffPermissions.sales_manage ? "" : "none";
   document.body.classList.toggle("staff-readonly-products", !stockPilotStaffPermissions.products_manage && !stockPilotStaffPermissions.inventory_manage);
+  document.body.classList.toggle("staff-no-product-delete", !stockPilotStaffPermissions.products_manage);
+  document.body.classList.toggle("staff-no-sales-view", !stockPilotStaffPermissions.sales_view);
+  const salesMetricIds = ["salesCount","dashboardRevenue","dashboardCOGS","dashboardProfit"];
+  salesMetricIds.forEach(id => {
+    const target = document.getElementById(id);
+    if (target) target.closest(".stat")?.style.setProperty("display", stockPilotStaffPermissions.sales_view ? "" : "none");
+  });
   await loadBusinessStaffPanel();
 
   // Custom low-stock thresholds are a Business feature.
@@ -3610,6 +3619,10 @@ function closeModal() {
   const deleteButton = e.target.closest(".delete-product");
 
   if (deleteButton) {
+    if (!stockPilotStaffPermissions.products_manage) {
+      notify("Your staff permissions do not allow deleting products.");
+      return;
+    }
     const productId = deleteButton.dataset.productId;
 
     const product = products.find(
@@ -4402,6 +4415,10 @@ const backFromDataManagement =
 
 openDataManagement.addEventListener("click", function() {
   closeSideDrawer();
+  if (!stockPilotIsBusinessOwner) {
+    notify("Data backup and restore are available to the account owner only.");
+    return;
+  }
   dataManagementView.style.display = "block";
   setDashboardScrollLocked(true);
   loadDataOverview();
