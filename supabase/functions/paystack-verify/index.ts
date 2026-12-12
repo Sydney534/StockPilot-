@@ -43,7 +43,9 @@ Deno.serve(async (req: Request) => {
   if (!token) return json({ error: "Sign in to verify this payment." }, 401);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const publishableRaw = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ||\n    Deno.env.get("SUPABASE_ANON_KEY") ||\n    Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
+  const publishableRaw = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ||
+    Deno.env.get("SUPABASE_ANON_KEY") ||
+    Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
   const serviceKey = getServiceKey();
   const paystackSecret = Deno.env.get("PAYSTACK_SECRET_KEY");
 
