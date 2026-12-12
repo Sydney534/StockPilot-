@@ -477,6 +477,43 @@
       .product-meta, .stock { font-size: 10px; }
       .edit-product, .delete-product { padding: 7px 8px; }
     }
+
+    /* Product list preview and See All control */
+    .products-list-footer {
+      margin-top: 13px;
+      display: grid;
+      gap: 8px;
+    }
+    .products-list-count {
+      color: var(--muted);
+      font-size: 11px;
+      text-align: center;
+    }
+    .products-view-all {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 43px;
+      padding: 10px 14px;
+      border: 1px solid rgba(118, 101, 216, 0.18);
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--purple-light), rgba(118, 101, 216, 0.10));
+      color: var(--purple);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .1px;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .products-view-all:active { transform: scale(.985); }
+    .products-view-all:hover { box-shadow: 0 5px 14px rgba(118, 101, 216, .12); }
+    .products-view-all .view-all-arrow { font-size: 16px; line-height: 1; }
+    [data-theme="dark"] .products-view-all {
+      background: linear-gradient(135deg, #1a1630, #211b3d);
+      border-color: #393052;
+      color: #b9adff;
+    }
   </style>
 </head>
 <body>
@@ -666,6 +703,7 @@
 </select>
         </div>
         <div class="product-list" id="productList"></div>
+        <div class="products-list-footer" id="productsListFooter" aria-live="polite"></div>
       </section>
       <aside>
         <section class="panel">
@@ -2887,8 +2925,11 @@ if (notificationHeading) {
   });
     }
 
+let showAllProducts = false;
+
 function render() {
   const list = $("productList");
+  const footer = $("productsListFooter");
   const searchTerm = $("productSearch").value.trim().toLowerCase();
   const categoryValue = $("categoryFilter").value;
   const stockSort = $("stockSort").value;
@@ -2926,12 +2967,17 @@ if (stockSort === "name-asc") {
   );
 }
 
+const visibleProducts = showAllProducts
+  ? filteredProducts
+  : filteredProducts.slice(0, 5);
+
 if (!filteredProducts.length) {
   list.innerHTML = searchTerm
     ? '<div class="empty">No products found.</div>'
    : '<div class="empty">Your product list is empty.<br>Add your first clothing item to get started.</div>';
+  if (footer) footer.innerHTML = "";
 } else {
-  list.innerHTML = filteredProducts.map(p => `
+  list.innerHTML = visibleProducts.map(p => `
     <div class="product">
       <div class="product-info">
         <div class="product-name">${escapeHTML(p.name)}</div>
@@ -2947,6 +2993,18 @@ if (!filteredProducts.length) {
       </div>
     </div>
   `).join("");
+
+  if (footer) {
+    const total = filteredProducts.length;
+    const shown = visibleProducts.length;
+    footer.innerHTML = total > 5 ? `
+      <div class="products-list-count">Showing ${shown} of ${total} matching products</div>
+      <button type="button" class="products-view-all" id="toggleAllProducts" aria-expanded="${showAllProducts}">
+        <span>${showAllProducts ? "Show fewer products" : "See all " + total + " products"}</span>
+        <span class="view-all-arrow" aria-hidden="true">${showAllProducts ? "↑" : "→"}</span>
+      </button>
+    ` : "";
+  }
 }
 
       const select = $("saleProduct");
@@ -2981,11 +3039,16 @@ function closeModal() {
   $("productModalTitle").textContent = "Add a product";
   $("productSubmitButton").textContent = "Save product";
 }
-    $("stockSort").addEventListener("change", render);
-    $("stockFilter").addEventListener("change", render);
+    $("stockSort").addEventListener("change", () => { showAllProducts = false; render(); });
+    $("stockFilter").addEventListener("change", () => { showAllProducts = false; render(); });
     $("addProduct").addEventListener("click", openModal);
-    $("productSearch").addEventListener("input", render);
-    $("categoryFilter").addEventListener("change", render);
+    $("productSearch").addEventListener("input", () => { showAllProducts = false; render(); });
+    $("categoryFilter").addEventListener("change", () => { showAllProducts = false; render(); });
+    $("productsListFooter").addEventListener("click", event => {
+      if (!event.target.closest("#toggleAllProducts")) return;
+      showAllProducts = !showAllProducts;
+      render();
+    });
     $("addProductTop").addEventListener("click", openModal);
     $("cancelModal").addEventListener("click", closeModal);
     $("saleProduct").addEventListener("change", () => {
