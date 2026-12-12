@@ -4128,7 +4128,11 @@ function exportBusinessReportCSV() {
   }
 
   const headers = ["Date", "Product", "Quantity", "Unit price", "Unit cost", "Revenue", "Cost of goods", "Gross profit"];
-  const escapeCSV = value => '"' + String(value ?? "").replace(/"/g, '""') + '"';
+  const escapeCSV = value => {
+    let text = String(value ?? "");
+    if (/^[=+@\\-\\t\\r]/.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g, '""') + '"';
+  };
   const rows = currentBusinessReportRows.map(sale => {
     const quantity = Number(sale.quantity || 0);
     const revenue = Number(sale.total_amount || 0);
