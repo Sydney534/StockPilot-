@@ -368,7 +368,12 @@ document.getElementById('signupForm').addEventListener('submit', async function 
     return;
   }
 
-  alert('Account created successfully! Please check your email for confirmation.');
+  if (data.session) {
+    window.location.href = 'dashboard.html';
+    return;
+  }
+
+  alert('Account created successfully! Please check your email to confirm your account before signing in.');
 });
 
     </script>
