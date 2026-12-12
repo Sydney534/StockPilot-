@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#252047">
+  <title>Accept Staff Invitation | StockPilot</title>
+  <style>
+    *{box-sizing:border-box;font-family:Arial,sans-serif}
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px;background:#f7f6fc;color:#252047}
+    .wrap{width:100%;max-width:420px}
+    .brand{text-align:center;font-size:29px;font-weight:800;letter-spacing:-1px;margin-bottom:28px}
+    .brand span{color:#7665d8}
+    .card{background:#fff;border:1px solid #e9e7f1;border-radius:18px;padding:27px 23px;box-shadow:0 12px 35px #2520470d}
+    h1{font-size:22px;margin:0 0 9px}
+    p{font-size:13px;line-height:1.6;color:#77758a;margin:0 0 22px}
+    label{display:block;font-size:13px;font-weight:700;margin:14px 0 7px}
+    input{width:100%;padding:13px;border:1px solid #e2dfed;border-radius:9px;font-size:14px;outline-color:#7665d8}
+    button{width:100%;padding:14px;border:0;border-radius:9px;background:#7665d8;color:#fff;font-size:14px;font-weight:700;margin-top:18px}
+    button:disabled{opacity:.6}
+    #status{margin-top:14px;font-size:12px;line-height:1.5}
+    a{color:#7665d8;text-decoration:none;font-weight:700}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="brand">Stock<span>Pilot</span></div>
+    <section class="card">
+      <h1>Accept your staff invitation</h1>
+      <p>Create a password for your StockPilot staff account. Once saved, you'll be taken to the business dashboard.</p>
+      <form id="acceptInviteForm" style="display:none;">
+        <label for="newPassword">Create password</label>
+        <input id="newPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters">
+        <label for="confirmPassword">Confirm password</label>
+        <input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Enter it again">
+        <button id="savePasswordButton" type="submit">Set password and continue</button>
+      </form>
+      <p id="status" aria-live="polite">Checking your invitation link...</p>
+      <p id="loginLink" style="display:none;margin-top:18px;">Already accepted your invitation? <a href="login.html">Sign in</a></p>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = "https://sujhxrprtbjiojksjlfn.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_aghquMRZOAvpiJJK_Z6pUg_7GHRorKd";
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    const form = document.getElementById("acceptInviteForm");
+    const status = document.getElementById("status");
+    const button = document.getElementById("savePasswordButton");
+
+    (async function initializeInvitation() {
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error || !data.session) {
+        status.textContent = "This invitation link is invalid or has expired. Ask the business owner to send a new invitation, or sign in if you already accepted it.";
+        document.getElementById("loginLink").style.display = "block";
+        return;
+      }
+      form.style.display = "block";
+      status.textContent = "Your invitation is ready. Choose a password to activate your staff account.";
+    })();
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const password = document.getElementById("newPassword").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+      if (password.length < 8) {
+        status.textContent = "Use a password with at least 8 characters.";
+        return;
+      }
+      if (password !== confirmPassword) {
+        status.textContent = "The passwords do not match.";
+        return;
+      }
+      button.disabled = true;
+      button.textContent = "Saving password...";
+      const { error } = await supabaseClient.auth.updateUser({ password });
+      if (error) {
+        status.textContent = "Password could not be saved: " + error.message;
+        button.disabled = false;
+        button.textContent = "Set password and continue";
+        return;
+      }
+      status.textContent = "Password saved. Opening your business dashboard...";
+      window.location.replace("dashboard.html");
+    });
+  </script>
+</body>
+</html>
