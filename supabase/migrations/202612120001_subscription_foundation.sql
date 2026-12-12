@@ -43,8 +43,8 @@ on conflict (user_id) do nothing;
 create or replace function public.set_subscription_updated_at()
 returns trigger
 language plpgsql
-set search_path = public
-as $$
+set search_path = ''
+as $
 begin
   new.updated_at = now();
   return new;
@@ -61,8 +61,8 @@ create or replace function public.create_stockpilot_trial()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
-as $$
+set search_path = ''
+as $
 begin
   insert into public.account_subscriptions (
     user_id,
@@ -139,8 +139,8 @@ returns table (
 language sql
 stable
 security definer
-set search_path = public
-as $$
+set search_path = ''
+as $
   select
     s.plan_key,
     case
@@ -166,5 +166,9 @@ as $$
   limit 1;
 $$;
 
-revoke all on function public.get_my_subscription_access() from public;
+revoke all on function public.get_my_subscription_access() from public, anon;
 grant execute on function public.get_my_subscription_access() to authenticated;
+
+-- Trigger functions are invoked by their triggers, not directly through the API.
+revoke all on function public.create_stockpilot_trial() from public, anon, authenticated;
+revoke all on function public.set_subscription_updated_at() from public, anon, authenticated;
