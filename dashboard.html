@@ -478,6 +478,83 @@
       .edit-product, .delete-product { padding: 7px 8px; }
     }
 
+    /* Spacious product search and filter layout */
+    .product-controls {
+      display: grid;
+      gap: 16px;
+      width: 100%;
+      margin: 16px 0 18px;
+      padding: 15px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--page);
+    }
+    .product-search-field,
+    .product-filter-field {
+      display: grid;
+      gap: 7px;
+      min-width: 0;
+    }
+    .product-search-field label,
+    .product-filter-field label {
+      margin: 0;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .35px;
+      text-transform: uppercase;
+    }
+    .product-search-field input,
+    .product-filter-field select {
+      width: 100%;
+      min-width: 0;
+      min-height: 45px;
+      margin: 0;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--white);
+      color: var(--navy);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .product-search-field input:focus,
+    .product-filter-field select:focus {
+      border-color: var(--purple);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(118, 101, 216, .11);
+    }
+    .product-filter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px 12px;
+    }
+    .product-stock-filter {
+      grid-column: 1 / -1;
+    }
+    [data-theme="dark"] .product-controls {
+      background: #080808;
+      border-color: var(--border);
+    }
+    @media (max-width: 430px) {
+      .product-controls {
+        gap: 14px;
+        padding: 13px;
+        margin: 14px 0 16px;
+      }
+      .product-filter-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+      }
+      .product-stock-filter {
+        grid-column: auto;
+      }
+      .product-search-field input,
+      .product-filter-field select {
+        min-height: 46px;
+      }
+    }
+
     /* Product list preview and See All control */
     .products-list-footer {
       margin-top: 13px;
@@ -672,35 +749,48 @@
     <div class="content-grid">
       <section class="panel">
         <div class="panel-head"><h2>Your products</h2><button type="button" class="small-btn" id="addProduct">+ Add product</button></div>
-        <div class="search-container">
-  <input
-    type="search"
-    id="productSearch"
-    placeholder="Search products by name, size or colour..."
-  >
-          <select id="categoryFilter">
-  <option value="">All categories</option>
-  <option value="Shirts">Shirts</option>
-  <option value="Trousers">Trousers</option>
-  <option value="Dresses">Dresses</option>
-  <option value="Skirts">Skirts</option>
-  <option value="Shoes">Shoes</option>
-  <option value="Accessories">Accessories</option>
-  <option value="Jackets">Jackets</option>
-  <option value="Other">Other</option>
-          </select>
-          <select id="stockSort">
-  <option value="default">Default order</option>
-  <option value="name-asc">Name: A to Z</option>
-  <option value="qty-asc">Lowest stock first</option>
-  <option value="qty-desc">Highest stock first</option>
-</select>
-
-<select id="stockFilter">
-  <option value="">All stock levels</option>
-  <option value="low">Low stock (5 or fewer)</option>
-  <option value="in">In stock (above 5)</option>
-</select>
+        <div class="product-controls">
+          <div class="product-search-field">
+            <label for="productSearch">Search products</label>
+            <input
+              type="search"
+              id="productSearch"
+              placeholder="Search by name, size or colour..."
+            >
+          </div>
+          <div class="product-filter-grid">
+            <div class="product-filter-field">
+              <label for="categoryFilter">Category</label>
+              <select id="categoryFilter">
+                <option value="">All categories</option>
+                <option value="Shirts">Shirts</option>
+                <option value="Trousers">Trousers</option>
+                <option value="Dresses">Dresses</option>
+                <option value="Skirts">Skirts</option>
+                <option value="Shoes">Shoes</option>
+                <option value="Accessories">Accessories</option>
+                <option value="Jackets">Jackets</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="product-filter-field">
+              <label for="stockSort">Sort products</label>
+              <select id="stockSort">
+                <option value="default">Default order</option>
+                <option value="name-asc">Name: A to Z</option>
+                <option value="qty-asc">Lowest stock first</option>
+                <option value="qty-desc">Highest stock first</option>
+              </select>
+            </div>
+            <div class="product-filter-field product-stock-filter">
+              <label for="stockFilter">Stock level</label>
+              <select id="stockFilter">
+                <option value="">All stock levels</option>
+                <option value="low">Low stock (5 or fewer)</option>
+                <option value="in">In stock (above 5)</option>
+              </select>
+            </div>
+          </div>
         </div>
         <div class="product-list" id="productList"></div>
         <div class="products-list-footer" id="productsListFooter" aria-live="polite"></div>
