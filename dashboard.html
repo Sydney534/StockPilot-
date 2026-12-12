@@ -2346,6 +2346,11 @@ async function initializePlanFeatureAccess() {
   }
 
   const subscription = data[0];
+  if (!stockPilotIsBusinessOwner &&
+      !["business", "professional"].includes(String(subscription.effective_plan || "").toLowerCase())) {
+    showSubscriptionGate("Staff access is available only while the business has an active Business or Professional plan. Contact the business owner.");
+    return false;
+  }
   const accessIsValid =
     subscription.subscription_status === "trialing" ||
     subscription.subscription_status === "active" ||
