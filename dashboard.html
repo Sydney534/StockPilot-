@@ -3522,6 +3522,7 @@ if (user) {
 
   save();
   render();
+  await loadDataOverview();
 
   $("saleQty").value = "";
 
@@ -3530,6 +3531,7 @@ if (user) {
 
    initializePlanFeatureAccess();
    loadProducts();
+   loadDataOverview();
     loadDashboardRevenue();
     loadDashboardCOGS();
     loadDashboardProfit();
