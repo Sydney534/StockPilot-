@@ -1884,7 +1884,7 @@ const supabaseClient = window.supabase.createClient(
   if (insertError) {
     console.error("Could not create inventory alerts:", insertError);
   }
-    }async async function loadAccountDetails() {
+    }async function loadAccountDetails() {
   const { data: { user }, error } =
     await supabaseClient.auth.getUser();
 
