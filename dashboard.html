@@ -1582,7 +1582,7 @@ let stockPilotEffectivePlan = "basic";
 async function applyPlanFeatureAccess(plan) {
   stockPilotEffectivePlan = String(plan || "basic").toLowerCase();
   const isBasic = stockPilotEffectivePlan === "basic";
-  ["salesOverviewPanel", "salesByCategoryPanel", "cogsSummary", "profitSummary"].forEach(id => {
+  ["salesOverviewPanel", "salesByCategoryPanel"].forEach(id => {
     const panel = document.getElementById(id);
     if (panel) panel.style.display = isBasic ? "none" : "";
   });
