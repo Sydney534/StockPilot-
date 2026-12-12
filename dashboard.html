@@ -1927,6 +1927,8 @@ let stockPilotEffectivePlan = "basic";
 async function applyPlanFeatureAccess(plan) {
   stockPilotEffectivePlan = String(plan || "basic").toLowerCase();
   const isLimited = stockPilotEffectivePlan === "free";
+  const hasBusinessFeatures = ["business", "professional"].includes(stockPilotEffectivePlan);
+
   ["salesOverviewPanel", "salesByCategoryPanel"].forEach(id => {
     const panel = document.getElementById(id);
     if (panel) panel.style.display = isLimited ? "none" : "";
@@ -1934,17 +1936,19 @@ async function applyPlanFeatureAccess(plan) {
   const upgradeCard = document.getElementById("advancedAnalyticsUpgrade");
   if (upgradeCard) upgradeCard.style.display = isLimited ? "block" : "none";
 
+  // Custom low-stock thresholds are a Business feature.
+  // Basic and limited accounts always use the default threshold of 5.
+  lowStockThreshold = hasBusinessFeatures
+    ? (Number(localStorage.getItem("stockpilot_low_stock_threshold")) || 5)
+    : 5;
+
   const thresholdInput = document.getElementById("lowStockThresholdInput");
   if (thresholdInput) {
-    thresholdInput.disabled = isLimited;
-    thresholdInput.value = isLimited ? "5" : (localStorage.getItem("stockpilot_low_stock_threshold") || "5");
-    thresholdInput.title = isLimited
-      ? "Custom low-stock thresholds are available on the Business plan."
-      : "Set your preferred low-stock threshold.";
-  }
-  if (isLimited) {
-    localStorage.setItem("stockpilot_low_stock_threshold", "5");
-    lowStockThreshold = 5;
+    thresholdInput.disabled = !hasBusinessFeatures;
+    thresholdInput.value = String(lowStockThreshold);
+    thresholdInput.title = hasBusinessFeatures
+      ? "Set your preferred low-stock threshold."
+      : "Custom low-stock thresholds are available on the Business and Professional plans.";
   }
 }
 
