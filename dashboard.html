@@ -1277,6 +1277,13 @@ opacity:1;
   </div>
 
   <div class="panel" style="margin-top:18px;">
+    <h3>Security</h3>
+    <p style="color:var(--muted);font-size:13px;line-height:1.5;">Update your password or sign out of every device connected to this account.</p>
+    <a href="reset-password.html" style="display:block;text-align:center;text-decoration:none;width:100%;box-sizing:border-box;padding:12px;background:#7665d8;color:white;border-radius:9px;font-weight:600;margin-top:12px;">Change password</a>
+    <button id="signOutAllDevicesBtn" type="button" style="width:100%;padding:12px;background:transparent;color:var(--text);border:1px solid var(--border);border-radius:9px;font-weight:600;margin-top:10px;">Sign out of all devices</button>
+  </div>
+
+  <div class="panel" style="margin-top:18px;">
     <h3>Subscription</h3>
     <p id="accountSubscriptionStatus">
       Loading subscription...
@@ -1877,7 +1884,7 @@ const supabaseClient = window.supabase.createClient(
   if (insertError) {
     console.error("Could not create inventory alerts:", insertError);
   }
-    }async function loadAccountDetails() {
+    }async async function loadAccountDetails() {
   const { data: { user }, error } =
     await supabaseClient.auth.getUser();
 
@@ -3846,7 +3853,21 @@ document.getElementById("clearSalesFilter").addEventListener("click", () => {
   $("salesEndDate").value = "";
   loadSales();
 });
-    document.getElementById('logoutBtn').addEventListener('click', async function () {
+    document.getElementById("signOutAllDevicesBtn").addEventListener("click", async function () {
+  const button = this;
+  button.disabled = true;
+  button.textContent = "Signing out...";
+  const { error } = await supabaseClient.auth.signOut({ scope: "global" });
+  if (error) {
+    alert("Could not sign out of all devices: " + error.message);
+    button.disabled = false;
+    button.textContent = "Sign out of all devices";
+    return;
+  }
+  window.location.href = "login.html";
+});
+
+document.getElementById('logoutBtn').addEventListener('click', async function () {
   const { error } = await supabaseClient.auth.signOut();
 
   if (error) {
