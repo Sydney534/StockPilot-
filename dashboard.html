@@ -2092,11 +2092,15 @@ async function loadStaffPermissions() {
   if (stockPilotIsBusinessOwner) {
     stockPilotStaffPermissions = {
       products_view:true, products_manage:true, inventory_manage:true,
-      sales_view:true, sales_manage:true, reports_view:true
+      sales_view:true, sales_manage:true, reports_view:true,
+      branches_view:true, branches_manage:true, suppliers_view:true,
+      suppliers_manage:true, transfers_view:true, transfers_manage:true,
+      analytics_view:true
     };
     return;
   }
-  const keys = ["products_view","products_manage","inventory_manage","sales_view","sales_manage","reports_view"];
+  const keys = ["products_view","products_manage","inventory_manage","sales_view","sales_manage","reports_view",
+    "branches_view","branches_manage","suppliers_view","suppliers_manage","transfers_view","transfers_manage","analytics_view"];
   const values = await Promise.all(keys.map(async key => {
     const { data, error } = await supabaseClient.rpc("has_business_staff_permission", { p_permission:key });
     return [key, !error && data === true];
@@ -2173,15 +2177,22 @@ function setStaffPermissionPreset(role) {
     sales:{products_view:true,products_manage:false,inventory_manage:false,sales_view:true,sales_manage:true,reports_view:true},
     inventory:{products_view:true,products_manage:false,inventory_manage:true,sales_view:false,sales_manage:false,reports_view:false}
   };
+  const advancedDefaults = {branches_view:false,branches_manage:false,suppliers_view:false,suppliers_manage:false,transfers_view:false,transfers_manage:false,analytics_view:false};
+  Object.values(presets).forEach(preset => Object.assign(preset,advancedDefaults));
   const values = presets[role] || (role === "custom" ? {
     products_view:true, products_manage:false, inventory_manage:false,
-    sales_view:true, sales_manage:false, reports_view:false
+    sales_view:true, sales_manage:false, reports_view:false,
+    ...advancedDefaults
   } : null);
   if (!values) return;
   const ids = {
     products_view:"staffPermProductsView", products_manage:"staffPermProductsManage",
     inventory_manage:"staffPermInventory", sales_view:"staffPermSalesView",
-    sales_manage:"staffPermSalesManage", reports_view:"staffPermReports"
+    sales_manage:"staffPermSalesManage", reports_view:"staffPermReports",
+    branches_view:"staffPermBranchesView", branches_manage:"staffPermBranchesManage",
+    suppliers_view:"staffPermSuppliersView", suppliers_manage:"staffPermSuppliersManage",
+    transfers_view:"staffPermTransfersView", transfers_manage:"staffPermTransfersManage",
+    analytics_view:"staffPermAnalytics"
   };
   Object.entries(ids).forEach(([key,id]) => {
     document.getElementById(id).checked = values[key];
@@ -2218,7 +2229,14 @@ document.getElementById("staffInviteForm").addEventListener("submit", async even
     inventory_manage:document.getElementById("staffPermInventory").checked,
     sales_view:document.getElementById("staffPermSalesView").checked,
     sales_manage:document.getElementById("staffPermSalesManage").checked,
-    reports_view:document.getElementById("staffPermReports").checked
+    reports_view:document.getElementById("staffPermReports").checked,
+    branches_view:document.getElementById("staffPermBranchesView").checked,
+    branches_manage:document.getElementById("staffPermBranchesManage").checked,
+    suppliers_view:document.getElementById("staffPermSuppliersView").checked,
+    suppliers_manage:document.getElementById("staffPermSuppliersManage").checked,
+    transfers_view:document.getElementById("staffPermTransfersView").checked,
+    transfers_manage:document.getElementById("staffPermTransfersManage").checked,
+    analytics_view:document.getElementById("staffPermAnalytics").checked
   };
   if (!permissions.products_view) {
     message.textContent = "Staff must be allowed to view products.";
@@ -2272,7 +2290,11 @@ document.getElementById("businessStaffList").addEventListener("click", async eve
     const permissionIds = {
       products_view:"staffPermProductsView", products_manage:"staffPermProductsManage",
       inventory_manage:"staffPermInventory", sales_view:"staffPermSalesView",
-      sales_manage:"staffPermSalesManage", reports_view:"staffPermReports"
+      sales_manage:"staffPermSalesManage", reports_view:"staffPermReports",
+      branches_view:"staffPermBranchesView", branches_manage:"staffPermBranchesManage",
+      suppliers_view:"staffPermSuppliersView", suppliers_manage:"staffPermSuppliersManage",
+      transfers_view:"staffPermTransfersView", transfers_manage:"staffPermTransfersManage",
+      analytics_view:"staffPermAnalytics"
     };
     Object.entries(permissionIds).forEach(([key,id]) => {
       document.getElementById(id).checked = member.permissions?.[key] === true;
@@ -2524,7 +2546,8 @@ async function loadStockPilotBranches() {
   const controls = document.getElementById("branchControls");
   const selector = document.getElementById("activeBranchSelect");
   const addButton = document.getElementById("addBranchButton");
-  if (controls) controls.style.display = stockPilotEffectivePlan === "professional" ? "block" : "none";
+  const canViewBranches = stockPilotIsBusinessOwner || stockPilotStaffPermissions.branches_view;
+  if (controls) controls.style.display = stockPilotEffectivePlan === "professional" && canViewBranches ? "block" : "none";
   if (selector) {
     selector.replaceChildren();
     stockPilotBranches.forEach(branch => {
@@ -2536,12 +2559,13 @@ async function loadStockPilotBranches() {
     selector.value = stockPilotActiveBranchId;
   }
   if (addButton) addButton.style.display =
-    stockPilotEffectivePlan === "professional" && stockPilotIsBusinessOwner ? "inline-flex" : "none";
+    stockPilotEffectivePlan === "professional" && (stockPilotIsBusinessOwner || stockPilotStaffPermissions.branches_manage) ? "inline-flex" : "none";
 }
 
 async function createStockPilotBranch() {
-  if (stockPilotEffectivePlan !== "professional" || !stockPilotIsBusinessOwner) {
-    notify("Branch management is available to the Professional account owner.");
+  if (stockPilotEffectivePlan !== "professional" ||
+      (!stockPilotIsBusinessOwner && !stockPilotStaffPermissions.branches_manage)) {
+    notify("Your account does not have permission to manage branches.");
     return;
   }
   const name = window.prompt("Enter a branch name, for example Abuja Branch:");
@@ -4621,7 +4645,8 @@ document.getElementById("exportBusinessReport").addEventListener("click", export
 
    async function loadDashboardData() {
      await loadStockPilotBranches();
-     loadProducts();
+     await loadProducts();
+     await loadProfessionalTools();
      loadDataOverview();
      loadDashboardRevenue();
      loadDashboardCOGS();
