@@ -2240,7 +2240,7 @@ async function loadSalesByCategory() {
       .from("sales")
       .select("total_amount, cost_price, quantity, created_at")
       .eq("user_id", user.id)
-      .is("archived_at", null);
+      .is("archived_at", null)
       .gte("created_at", startDate.toISOString());
 
   const chart = $("salesOverviewChart");
