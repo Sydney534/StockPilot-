@@ -1318,6 +1318,7 @@ opacity:1;
           <label><input type="checkbox" id="staffPermReports"> View reports</label>
         </div>
       </div>
+      <button type="button" id="cancelStaffEdit" class="secondary" style="display:none;width:100%;margin-bottom:8px;">Cancel editing</button>
       <button type="submit" class="primary" id="sendStaffInvite" style="width:100%;">Send staff invitation</button>
     </form>
     <p id="staffInviteMessage" class="notice" aria-live="polite"></p>
@@ -2015,6 +2016,8 @@ let stockPilotStaffPermissions = {
   products_view: true, products_manage: true, inventory_manage: true,
   sales_view: true, sales_manage: true, reports_view: true
 };
+let currentBusinessStaffMembers = [];
+let editingBusinessStaffId = null;
 
 async function refreshBusinessContext() {
   const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
@@ -2068,6 +2071,7 @@ async function loadBusinessStaffPanel() {
     return;
   }
   const activeRows = (data || []).filter(row => row.status !== "revoked");
+  currentBusinessStaffMembers = activeRows;
   count.textContent = activeRows.length + " / 3";
   list.replaceChildren();
   if (!activeRows.length) {
@@ -2089,13 +2093,22 @@ async function loadBusinessStaffPanel() {
     meta.style.cssText = "display:block;color:var(--muted);font-size:11px;margin-top:5px;";
     meta.textContent = (member.role || "custom") + " · " + (member.status === "active" ? "Active" : "Invitation pending");
     details.append(email, meta);
+    const actions = document.createElement("div");
+    actions.style.cssText = "display:flex;gap:6px;flex:0 0 auto;";
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.className = "secondary";
+    edit.textContent = "Edit";
+    edit.dataset.staffEdit = member.id;
+    edit.style.cssText = "padding:8px 10px;font-size:11px;";
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "secondary";
     remove.textContent = "Remove";
     remove.dataset.staffId = member.id;
-    remove.style.cssText = "padding:8px 10px;font-size:11px;flex:0 0 auto;";
-    card.append(details, remove);
+    remove.style.cssText = "padding:8px 10px;font-size:11px;color:#c44855;";
+    actions.append(edit, remove);
+    card.append(details, actions);
     list.appendChild(card);
   });
 }
@@ -2125,6 +2138,20 @@ document.getElementById("staffInviteRole").addEventListener("change", event => {
   setStaffPermissionPreset(event.target.value);
 });
 setStaffPermissionPreset("manager");
+
+function resetStaffEditor() {
+  editingBusinessStaffId = null;
+  const emailInput = document.getElementById("staffInviteEmail");
+  emailInput.readOnly = false;
+  emailInput.value = "";
+  document.getElementById("staffInviteRole").value = "manager";
+  setStaffPermissionPreset("manager");
+  document.getElementById("sendStaffInvite").textContent = "Send staff invitation";
+  document.getElementById("cancelStaffEdit").style.display = "none";
+  document.getElementById("staffInviteMessage").textContent = "";
+}
+document.getElementById("cancelStaffEdit").addEventListener("click", resetStaffEditor);
+
 document.getElementById("staffInviteForm").addEventListener("submit", async event => {
   event.preventDefault();
   const button = document.getElementById("sendStaffInvite");
@@ -2144,8 +2171,25 @@ document.getElementById("staffInviteForm").addEventListener("submit", async even
     return;
   }
   button.disabled = true;
-  button.textContent = "Sending invitation...";
   message.textContent = "";
+  if (editingBusinessStaffId) {
+    button.textContent = "Saving permissions...";
+    const { error } = await supabaseClient.from("business_staff")
+      .update({ role, permissions })
+      .eq("id", editingBusinessStaffId)
+      .eq("owner_user_id", stockPilotBusinessOwnerId);
+    button.disabled = false;
+    if (error) {
+      button.textContent = "Save staff permissions";
+      message.textContent = "Permissions could not be updated: " + error.message;
+      return;
+    }
+    message.textContent = "Staff permissions updated.";
+    resetStaffEditor();
+    await loadBusinessStaffPanel();
+    return;
+  }
+  button.textContent = "Sending invitation...";
   const { data, error } = await supabaseClient.functions.invoke("business-staff", {
     body:{ action:"invite", email, role, permissions }
   });
@@ -2156,10 +2200,35 @@ document.getElementById("staffInviteForm").addEventListener("submit", async even
     return;
   }
   message.textContent = data?.message || "Invitation created.";
-  document.getElementById("staffInviteEmail").value = "";
+  resetStaffEditor();
   await loadBusinessStaffPanel();
 });
 document.getElementById("businessStaffList").addEventListener("click", async event => {
+  const editButton = event.target.closest("button[data-staff-edit]");
+  if (editButton) {
+    const member = currentBusinessStaffMembers.find(row => row.id === editButton.dataset.staffEdit);
+    if (!member) return;
+    editingBusinessStaffId = member.id;
+    const emailInput = document.getElementById("staffInviteEmail");
+    emailInput.value = member.email;
+    emailInput.readOnly = true;
+    const roleInput = document.getElementById("staffInviteRole");
+    roleInput.value = member.role || "custom";
+    setStaffPermissionPreset(roleInput.value);
+    const permissionIds = {
+      products_view:"staffPermProductsView", products_manage:"staffPermProductsManage",
+      inventory_manage:"staffPermInventory", sales_view:"staffPermSalesView",
+      sales_manage:"staffPermSalesManage", reports_view:"staffPermReports"
+    };
+    Object.entries(permissionIds).forEach(([key,id]) => {
+      document.getElementById(id).checked = member.permissions?.[key] === true;
+    });
+    document.getElementById("sendStaffInvite").textContent = "Save staff permissions";
+    document.getElementById("cancelStaffEdit").style.display = "block";
+    document.getElementById("staffInviteMessage").textContent = "Editing access for " + member.email;
+    document.getElementById("staffInviteEmail").scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
   const button = event.target.closest("button[data-staff-id]");
   if (!button) return;
   if (!confirm("Remove this staff account? They will immediately lose access to this business.")) return;
