@@ -1778,11 +1778,7 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_PUBLISHABLE_KEY
 );
-    supabaseClient.auth.getSession().then(({ data: { session } }) => {
-  if (!session) {
-    window.location.href = 'login.html';
-  }
-});
+
     const STORAGE_KEY = "stockpilot_demo_products_v1";
     const ACTIVITY_KEY = "stockpilot_demo_activity_v1";
     let products = [];
@@ -2039,7 +2035,7 @@ async function loadSubscriptionDetails() {
     hideSubscriptionGate();
   } else if (subscription.subscription_status === "expired") {
     target.textContent =
-      "Your 7-day Business trial has ended. You can continue using StockPilot with limited features.";
+      "Your plan has ended. You can continue using StockPilot with limited features.";
     await applyPlanFeatureAccess("free");
     hideSubscriptionGate();
     await loadProductUsage("free");
@@ -3687,6 +3683,14 @@ if (user) {
    }
 
    (async function startDashboardAfterSubscriptionCheck() {
+     const { data: { session }, error: sessionError } =
+       await supabaseClient.auth.getSession();
+
+     if (sessionError || !session) {
+       window.location.href = "login.html";
+       return;
+     }
+
      const accessGranted = await initializePlanFeatureAccess();
      if (accessGranted) loadDashboardData();
    })();
