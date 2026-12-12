@@ -49,9 +49,26 @@
     const button = document.getElementById("savePasswordButton");
 
     (async function initializeInvitation() {
-      const { data, error } = await supabaseClient.auth.getSession();
-      if (error || !data.session) {
+      const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+      if (sessionError || !sessionData.session) {
         status.textContent = "This invitation link is invalid or has expired. Ask the business owner to send a new invitation, or sign in if you already accepted it.";
+        document.getElementById("loginLink").style.display = "block";
+        return;
+      }
+      const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+      if (userError || !userData.user?.email) {
+        status.textContent = "We could not verify the invited account. Open the invitation link again.";
+        return;
+      }
+      const { data: invitation, error: invitationError } = await supabaseClient
+        .from("business_staff")
+        .select("id")
+        .eq("email", userData.user.email.toLowerCase())
+        .eq("status", "pending")
+        .limit(1)
+        .maybeSingle();
+      if (invitationError || !invitation) {
+        status.textContent = "No pending staff invitation was found for this signed-in email. Ask the business owner to check the invitation.";
         document.getElementById("loginLink").style.display = "block";
         return;
       }
