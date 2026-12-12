@@ -2154,10 +2154,6 @@ document.getElementById("staffInviteForm").addEventListener("submit", async even
   }
   message.textContent = data?.message || "Invitation created.";
   document.getElementById("staffInviteEmail").value = "";
-  const dataManagementButton = document.getElementById("openDataManagement");
-  if (dataManagementButton) dataManagementButton.style.display = stockPilotIsBusinessOwner ? "" : "none";
-  const settingsButton = document.getElementById("openSettings");
-  if (settingsButton) settingsButton.style.display = stockPilotIsBusinessOwner ? "" : "none";
   await loadBusinessStaffPanel();
 });
 document.getElementById("businessStaffList").addEventListener("click", async event => {
@@ -2210,6 +2206,10 @@ async function applyPlanFeatureAccess(plan) {
   document.body.classList.toggle("staff-readonly-products", !stockPilotStaffPermissions.products_manage && !stockPilotStaffPermissions.inventory_manage);
   document.body.classList.toggle("staff-no-product-delete", !stockPilotStaffPermissions.products_manage);
   document.body.classList.toggle("staff-no-sales-view", !stockPilotStaffPermissions.sales_view);
+  const dataManagementButton = document.getElementById("openDataManagement");
+  if (dataManagementButton) dataManagementButton.style.display = stockPilotIsBusinessOwner ? "" : "none";
+  const settingsButton = document.getElementById("openSettings");
+  if (settingsButton) settingsButton.style.display = stockPilotIsBusinessOwner ? "" : "none";
   const salesMetricIds = ["salesCount","dashboardRevenue","dashboardCOGS","dashboardProfit"];
   salesMetricIds.forEach(id => {
     const target = document.getElementById(id);
@@ -2225,11 +2225,11 @@ async function applyPlanFeatureAccess(plan) {
 
   const thresholdInput = document.getElementById("lowStockThresholdInput");
   if (thresholdInput) {
-    thresholdInput.disabled = !hasBusinessFeatures;
+    thresholdInput.disabled = !hasBusinessFeatures || !stockPilotIsBusinessOwner;
     thresholdInput.value = String(lowStockThreshold);
-    thresholdInput.title = hasBusinessFeatures
-      ? "Set your preferred low-stock threshold."
-      : "Custom low-stock thresholds are available on the Business and Professional plans.";
+    thresholdInput.title = !hasBusinessFeatures
+      ? "Custom low-stock thresholds are available on the Business and Professional plans."
+      : (!stockPilotIsBusinessOwner ? "Only the business owner can change the shared stock threshold." : "Set your preferred low-stock threshold.");
   }
 }
 
