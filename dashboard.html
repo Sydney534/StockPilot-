@@ -2588,7 +2588,7 @@ async function loadProducts() {
   const { data: variants, error: variantError } =
     await supabaseClient
       .from("product_variants")
-      .select("id, product_id, size, colour, quantity, low_stock_threshold, branch_id")
+      .select("id, product_id, size, colour, quantity, low_stock_threshold, branch_id, sku")
       .in("product_id", productIds);
 
   if (variantError) {
@@ -4337,7 +4337,7 @@ function exportBusinessReportCSV() {
 document.getElementById("generateBusinessReport").addEventListener("click", loadBusinessReports);
 document.getElementById("exportBusinessReport").addEventListener("click", exportBusinessReportCSV);
 
-   async function loadDashboardData() {
+   async async function loadDashboardData() {
      await loadStockPilotBranches();
      loadProducts();
      loadDataOverview();
