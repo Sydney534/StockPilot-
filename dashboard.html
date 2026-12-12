@@ -840,6 +840,38 @@
     <p>Loading category analytics...</p>
   </div>
    </section>
+
+    <section class="panel" id="businessReportsPanel" style="display:none;margin-top:16px;">
+      <div class="panel-head">
+        <div>
+          <h2>Business Reports</h2>
+          <p class="notice" style="margin:5px 0 0;">Review sales, costs and gross profit for a selected period.</p>
+        </div>
+      </div>
+      <div class="sales-filters">
+        <div class="field">
+          <label for="businessReportStart">From</label>
+          <input type="date" id="businessReportStart">
+        </div>
+        <div class="field">
+          <label for="businessReportEnd">To</label>
+          <input type="date" id="businessReportEnd">
+        </div>
+        <div class="sales-filter-actions">
+          <button type="button" class="primary" id="generateBusinessReport">Generate report</button>
+          <button type="button" class="secondary" id="exportBusinessReport" disabled>Export CSV</button>
+        </div>
+      </div>
+      <div class="sales-summary">
+        <div class="summary-card"><span>Sales</span><strong id="businessReportSales">—</strong></div>
+        <div class="summary-card"><span>Revenue</span><strong id="businessReportRevenue">—</strong></div>
+        <div class="summary-card"><span>Units sold</span><strong id="businessReportUnits">—</strong></div>
+        <div class="summary-card"><span>Cost of goods</span><strong id="businessReportCOGS">—</strong></div>
+        <div class="summary-card"><span>Gross profit</span><strong id="businessReportProfit">—</strong></div>
+      </div>
+      <div id="businessReportBreakdown" class="notice">Choose a date range and generate a report.</div>
+    </section>
+
     <div class="content-grid">
       <section class="panel">
         <div class="panel-head"><h2>Your products</h2><button type="button" class="small-btn" id="addProduct">+ Add product</button></div>
@@ -1935,6 +1967,9 @@ async function applyPlanFeatureAccess(plan) {
   });
   const upgradeCard = document.getElementById("advancedAnalyticsUpgrade");
   if (upgradeCard) upgradeCard.style.display = isLimited ? "block" : "none";
+
+  const businessReportsPanel = document.getElementById("businessReportsPanel");
+  if (businessReportsPanel) businessReportsPanel.style.display = hasBusinessFeatures ? "block" : "none";
 
   // Custom low-stock thresholds are a Business feature.
   // Basic and limited accounts always use the default threshold of 5.
@@ -3675,6 +3710,107 @@ if (user) {
 
   notify("Sale recorded successfully!");
 });
+
+let currentBusinessReportRows = [];
+
+async function loadBusinessReports() {
+  const results = document.getElementById("businessReportBreakdown");
+  const exportButton = document.getElementById("exportBusinessReport");
+  if (results) results.textContent = "Generating report...";
+  if (exportButton) exportButton.disabled = true;
+
+  const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+  if (userError || !user) {
+    if (results) results.textContent = "Please log in again to view reports.";
+    return;
+  }
+
+  const startDate = document.getElementById("businessReportStart").value;
+  const endDate = document.getElementById("businessReportEnd").value;
+  if (startDate && endDate && startDate > endDate) {
+    if (results) results.textContent = "The start date must be before the end date.";
+    return;
+  }
+
+  let query = supabaseClient
+    .from("sales")
+    .select("product_name, quantity, unit_price, total_amount, cost_price, created_at")
+    .eq("user_id", user.id)
+    .is("archived_at", null)
+    .order("created_at", { ascending: false });
+
+  if (startDate) query = query.gte("created_at", new Date(startDate + "T00:00:00").toISOString());
+  if (endDate) query = query.lte("created_at", new Date(endDate + "T23:59:59.999").toISOString());
+
+  const { data, error } = await query;
+  if (error) {
+    console.error("Business report failed:", error);
+    if (results) results.textContent = "Could not generate this report. Please try again.";
+    return;
+  }
+
+  currentBusinessReportRows = data || [];
+  const totals = currentBusinessReportRows.reduce((sum, sale) => {
+    const quantity = Number(sale.quantity || 0);
+    sum.units += quantity;
+    sum.revenue += Number(sale.total_amount || 0);
+    sum.cogs += Number(sale.cost_price || 0) * quantity;
+    return sum;
+  }, { units: 0, revenue: 0, cogs: 0 });
+
+  const money = value => "₦" + value.toLocaleString("en-NG", { maximumFractionDigits: 2 });
+  document.getElementById("businessReportSales").textContent = currentBusinessReportRows.length.toLocaleString("en-NG");
+  document.getElementById("businessReportRevenue").textContent = money(totals.revenue);
+  document.getElementById("businessReportUnits").textContent = totals.units.toLocaleString("en-NG");
+  document.getElementById("businessReportCOGS").textContent = money(totals.cogs);
+  document.getElementById("businessReportProfit").textContent = money(totals.revenue - totals.cogs);
+
+  if (results) {
+    results.textContent = currentBusinessReportRows.length
+      ? "Report generated for " + currentBusinessReportRows.length + " sales record(s)."
+      : "No sales were found for the selected period.";
+  }
+  if (exportButton) exportButton.disabled = currentBusinessReportRows.length === 0;
+}
+
+function exportBusinessReportCSV() {
+  if (!currentBusinessReportRows.length) {
+    notify("Generate a report before exporting.");
+    return;
+  }
+
+  const headers = ["Date", "Product", "Quantity", "Unit price", "Unit cost", "Revenue", "Cost of goods", "Gross profit"];
+  const escapeCSV = value => '"' + String(value ?? "").replace(/"/g, '""') + '"';
+  const rows = currentBusinessReportRows.map(sale => {
+    const quantity = Number(sale.quantity || 0);
+    const revenue = Number(sale.total_amount || 0);
+    const cogs = Number(sale.cost_price || 0) * quantity;
+    return [
+      new Date(sale.created_at).toLocaleString("en-NG"),
+      sale.product_name,
+      quantity,
+      Number(sale.unit_price || 0),
+      Number(sale.cost_price || 0),
+      revenue,
+      cogs,
+      revenue - cogs
+    ].map(escapeCSV).join(",");
+  });
+  const csv = [headers.map(escapeCSV).join(","), ...rows].join("\r\n");
+  const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "stockpilot-business-report.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+  notify("Business report exported.");
+}
+
+document.getElementById("generateBusinessReport").addEventListener("click", loadBusinessReports);
+document.getElementById("exportBusinessReport").addEventListener("click", exportBusinessReportCSV);
 
    function loadDashboardData() {
      loadProducts();
