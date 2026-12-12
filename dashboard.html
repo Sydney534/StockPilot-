@@ -3039,6 +3039,20 @@ const sellingPrice = Number(sellingPriceInput);
     notify("Product updated successfully!");
     return;
     }
+  const { data: canCreateProduct, error: capacityError } =
+    await supabaseClient.rpc("can_create_stockpilot_product");
+
+  if (capacityError) {
+    notify("Could not verify your plan limit. Please try again.");
+    console.error("Product limit check failed:", capacityError);
+    return;
+  }
+
+  if (!canCreateProduct) {
+    notify("Basic plan includes up to 50 active products. Upgrade to Business to add more.");
+    return;
+  }
+
   const { data: savedProduct, error: productError } =
   await supabaseClient.from("Product").insert({
     name: name,
