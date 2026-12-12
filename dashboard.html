@@ -723,7 +723,7 @@
       <button class="menu-item" type="button" id="openDataManagement">
   🗄️ Data Management
       </button>
-      <button class="menu-item" type="button" id="openHelpSupport" onclick="window.openStockPilotHelp && window.openStockPilotHelp()">❓ Help & Support</button>
+      <button class="menu-item" type="button" id="openHelpSupport">❓ Help & Support</button>
     </div>
 
     <div style="margin-top:auto;padding-top:25px;">
@@ -1571,6 +1571,19 @@ opacity:1;
     document.documentElement.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
   };
+
+  document.addEventListener("DOMContentLoaded", function() {
+    var helpButton = document.getElementById("openHelpSupport");
+    if (helpButton) {
+      helpButton.addEventListener("click", function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (typeof window.openStockPilotHelp === "function") {
+          window.openStockPilotHelp();
+        }
+      });
+    }
+  });
 
   window.closeStockPilotHelp = function() {
     var help = document.getElementById("helpSupportView");
