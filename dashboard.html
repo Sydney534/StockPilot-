@@ -1113,6 +1113,10 @@ opacity:1;
     </h2>
   </div>
 
+  <div style="margin:-12px 0 20px;color:var(--muted);font-size:13px;line-height:1.6;">
+    Payments are processed securely by Paystack. Each successful payment activates one month of the selected plan. Automatic renewals are not enabled in this first checkout release.
+  </div>
+
   <div class="premium-hero">
     <p style="font-size:13px;opacity:.8;margin:0 0 10px;">
       STOCKPILOT SUBSCRIPTIONS
@@ -1161,8 +1165,8 @@ opacity:1;
         <li>Low-stock alerts</li>
       </ul>
 
-      <button type="button" class="premium-action" disabled aria-disabled="true" title="Subscriptions are not available yet">
-        Subscriptions opening soon
+      <button type="button" class="premium-action" data-plan="basic">
+        Continue to secure checkout
       </button>
     </div>
   </div>
@@ -1200,8 +1204,8 @@ opacity:1;
         <li>Up to 3 staff accounts</li>
       </ul>
 
-      <button type="button" class="premium-action" disabled aria-disabled="true" title="Subscriptions are not available yet">
-        Subscriptions opening soon
+      <button type="button" class="premium-action" data-plan="business">
+        Continue to secure checkout
       </button>
     </div>
   </div>
@@ -1240,8 +1244,8 @@ opacity:1;
         <li>Inter-branch stock transfers</li>
       </ul>
 
-      <button type="button" class="premium-action" disabled aria-disabled="true" title="Subscriptions are not available yet">
-        Subscriptions opening soon
+      <button type="button" class="premium-action" data-plan="professional">
+        Continue to secure checkout
       </button>
     </div>
   </div>
@@ -3544,6 +3548,77 @@ backFromDataManagement.addEventListener("click", function() {
     moreMenu.classList.add("drawer-open");
   });
 });
+
+// StockPilot Paystack test checkout. The server determines the plan amount;
+// no payment amount or subscription status is trusted from the browser.
+async function startStockPilotCheckout(planKey, button) {
+  const originalText = button.textContent;
+  button.disabled = true;
+  button.textContent = "Preparing secure checkout...";
+
+  try {
+    const { data: sessionData, error: sessionError } =
+      await supabaseClient.auth.getSession();
+    if (sessionError || !sessionData?.session) {
+      window.location.href = "login.html";
+      return;
+    }
+
+    const { data, error } = await supabaseClient.functions.invoke(
+      "paystack-checkout",
+      { body: { plan_key: planKey } }
+    );
+
+    if (error) throw error;
+    if (!data?.authorization_url) {
+      throw new Error(data?.error || "Checkout could not be started.");
+    }
+
+    window.location.assign(data.authorization_url);
+  } catch (error) {
+    console.error("StockPilot checkout error:", error);
+    alert(error?.message || "Could not start checkout. Please try again.");
+    button.disabled = false;
+    button.textContent = originalText;
+  }
+}
+
+document.querySelectorAll(".premium-action[data-plan]").forEach(button => {
+  button.addEventListener("click", () => {
+    startStockPilotCheckout(button.dataset.plan, button);
+  });
+});
+
+async function handleStockPilotPaymentReturn() {
+  const params = new URLSearchParams(window.location.search);
+  const reference = params.get("reference");
+  if (!reference) return;
+
+  // Remove the reference from the visible URL after capturing it.
+  window.history.replaceState({}, document.title, window.location.pathname);
+
+  try {
+    notify("Checking your Paystack payment...");
+    const { data, error } = await supabaseClient.functions.invoke(
+      "paystack-verify",
+      { body: { reference } }
+    );
+
+    if (error) throw error;
+    if (!data?.verified) {
+      notify(data?.error || "Payment is still being confirmed. Check your account shortly.");
+      return;
+    }
+
+    await loadSubscriptionDetails();
+    notify("Payment confirmed. Your " + data.plan_key + " plan is now active.");
+  } catch (error) {
+    console.error("StockPilot payment return verification failed:", error);
+    notify("We couldn't confirm the payment yet. Your account will update after Paystack verification.");
+  }
+}
+
+handleStockPilotPaymentReturn();
   </script>
   <script>
   const lightThemeOption = document.getElementById("lightThemeOption");
