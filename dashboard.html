@@ -1903,7 +1903,8 @@ async function loadProductUsage(effectivePlan) {
 
   const activeCount = count || 0;
   const plan = (effectivePlan || "basic").toLowerCase();
-  if (plan !== "basic") {
+
+  if (plan === "professional" || plan === "business") {
     countTarget.textContent = activeCount + " active";
     hintTarget.textContent = plan === "professional"
       ? "Professional plan · Unlimited active products."
@@ -1913,14 +1914,14 @@ async function loadProductUsage(effectivePlan) {
     return;
   }
 
-  const safeLimit = 50;
+  const safeLimit = plan === "free" ? 15 : 50;
   const percentage = Math.min(100, Math.round((activeCount / safeLimit) * 100));
   const remaining = Math.max(0, safeLimit - activeCount);
 
   countTarget.textContent = activeCount + " / " + safeLimit;
   hintTarget.textContent = remaining === 0
     ? "You've reached your active product limit. Upgrade or archive a product to add another."
-    : remaining + " active product" + (remaining === 1 ? "" : "s") + " remaining on your " + (plan === "business" ? "Business" : "Basic") + " plan.";
+    : remaining + " active product" + (remaining === 1 ? "" : "s") + " remaining.";
 
   barTarget.style.width = percentage + "%";
   barTarget.style.background = percentage >= 90 ? "#d97706" : "#7665d8";
@@ -1985,15 +1986,19 @@ async function initializePlanFeatureAccess() {
   const subscription = data[0];
   const accessIsValid =
     subscription.subscription_status === "trialing" ||
-    subscription.subscription_status === "active";
+    subscription.subscription_status === "active" ||
+    subscription.subscription_status === "expired";
 
   if (!accessIsValid) {
-    await applyPlanFeatureAccess("basic");
-    showSubscriptionGate("Your 7-day Business trial or subscription has ended. Choose a paid plan to continue using StockPilot. Your saved business data remains safe.");
+    showSubscriptionGate("We couldn't confirm an active account. Please try again or contact support. Your saved business data remains safe.");
     return false;
   }
 
-  await applyPlanFeatureAccess(subscription.effective_plan || "basic");
+  const featurePlan = subscription.effective_plan === "free"
+    ? "basic"
+    : (subscription.effective_plan || "basic");
+
+  await applyPlanFeatureAccess(featurePlan);
   hideSubscriptionGate();
   return true;
 }
@@ -2038,9 +2043,10 @@ async function loadSubscriptionDetails() {
     hideSubscriptionGate();
   } else if (subscription.subscription_status === "expired") {
     target.textContent =
-      "Your trial or subscription has ended. Choose a paid plan to continue. Your business data remains safe.";
+      "Your 7-day Business trial has ended. You can continue using StockPilot with limited features.";
     await applyPlanFeatureAccess("basic");
-    showSubscriptionGate("Your 7-day Business trial or subscription has ended. Choose a paid plan to continue using StockPilot. Your saved business data remains safe.");
+    hideSubscriptionGate();
+    await loadProductUsage("free");
     return;
   } else {
     target.textContent =
