@@ -807,6 +807,38 @@
       <p class="notice" style="margin:8px 0 0;">Stock and sales shown on this dashboard belong to the selected branch.</p>
     </section>
 
+    <section id="professionalTools" style="display:none;margin:0 0 18px;">
+      <h2 style="font-size:17px;margin:0 0 12px;">Professional tools</h2>
+      <div class="panel" id="supplierManagementPanel" style="display:none;margin-bottom:14px;">
+        <h3 style="margin-top:0;">Suppliers</h3>
+        <p class="notice">Keep supplier contact details together for this business.</p>
+        <form id="supplierForm">
+          <div class="field"><label for="supplierName">Supplier name</label><input id="supplierName" required maxlength="120" placeholder="Supplier or company name"></div>
+          <div class="field"><label for="supplierContact">Contact person</label><input id="supplierContact" maxlength="120" placeholder="Contact name (optional)"></div>
+          <div class="field"><label for="supplierPhone">Phone number</label><input id="supplierPhone" maxlength="40" placeholder="Phone number (optional)"></div>
+          <div class="field"><label for="supplierEmail">Email</label><input id="supplierEmail" type="email" maxlength="160" placeholder="Email (optional)"></div>
+          <div class="field"><label for="supplierNotes">Notes</label><textarea id="supplierNotes" rows="2" maxlength="1000" placeholder="Products supplied, payment terms, or other notes"></textarea></div>
+          <button type="submit" class="primary" id="saveSupplierButton">Add supplier</button>
+          <p id="supplierMessage" class="notice" aria-live="polite"></p>
+        </form>
+        <div id="supplierList" style="margin-top:12px;"><p class="notice">Loading suppliers...</p></div>
+      </div>
+      <div class="panel" id="stockTransferPanel" style="display:none;">
+        <h3 style="margin-top:0;">Inter-branch stock transfers</h3>
+        <p class="notice">Transfer stock from the selected branch to another branch. Both stock quantities update together.</p>
+        <form id="stockTransferForm">
+          <div class="field"><label for="transferSourceVariant">Stock item in this branch</label><select id="transferSourceVariant" required></select></div>
+          <div class="field"><label for="transferDestinationBranch">Destination branch</label><select id="transferDestinationBranch" required></select></div>
+          <div class="field"><label for="transferQuantity">Quantity to transfer</label><input id="transferQuantity" type="number" min="1" step="1" required placeholder="Enter quantity"></div>
+          <div class="field"><label for="transferNotes">Transfer note</label><input id="transferNotes" maxlength="500" placeholder="Optional note"></div>
+          <button type="submit" class="primary" id="submitStockTransfer">Transfer stock</button>
+          <p id="transferMessage" class="notice" aria-live="polite"></p>
+        </form>
+        <h4 style="margin:18px 0 8px;">Recent transfers</h4>
+        <div id="stockTransferHistory"><p class="notice">Loading transfers...</p></div>
+      </div>
+    </section>
+
     <section class="stats">
       <article class="stat"><div class="stat-label">Products</div><div class="stat-value" id="productCount">0</div><div class="stat-hint">Different product types</div></article>
       <article class="stat"><div class="stat-label">Units in stock</div><div class="stat-value" id="unitCount">0</div><div class="stat-hint">Across all products</div></article>
@@ -1302,7 +1334,7 @@ opacity:1;
 
   <div class="panel" id="businessStaffPanel" style="display:none;margin-top:18px;">
     <h3>Staff accounts</h3>
-    <p style="color:var(--muted);font-size:13px;line-height:1.5;">Invite up to 3 people to help manage this business. Each person signs in with their own email and only receives the permissions you choose.</p>
+    <p style="color:var(--muted);font-size:13px;line-height:1.5;">Invite up to 3 people on Business or 10 on Professional. Each person signs in with their own email and only receives the permissions you choose. Each person signs in with their own email and only receives the permissions you choose.</p>
     <form id="staffInviteForm" style="margin-top:14px;">
       <div class="field">
         <label for="staffInviteEmail">Staff email address</label>
@@ -1326,6 +1358,14 @@ opacity:1;
           <label><input type="checkbox" id="staffPermSalesView" checked> View sales</label>
           <label><input type="checkbox" id="staffPermSalesManage"> Record sales</label>
           <label><input type="checkbox" id="staffPermReports"> View reports</label>
+          <div style="grid-column:1/-1;border-top:1px solid var(--border);padding-top:9px;margin-top:3px;font-weight:700;">Professional permissions</div>
+          <label><input type="checkbox" id="staffPermBranchesView"> View branches</label>
+          <label><input type="checkbox" id="staffPermBranchesManage"> Manage branches</label>
+          <label><input type="checkbox" id="staffPermSuppliersView"> View suppliers</label>
+          <label><input type="checkbox" id="staffPermSuppliersManage"> Manage suppliers</label>
+          <label><input type="checkbox" id="staffPermTransfersView"> View transfers</label>
+          <label><input type="checkbox" id="staffPermTransfersManage"> Manage transfers</label>
+          <label><input type="checkbox" id="staffPermAnalytics"> Advanced analytics</label>
         </div>
       </div>
       <button type="button" id="cancelStaffEdit" class="secondary" style="display:none;width:100%;margin-bottom:8px;">Cancel editing</button>
