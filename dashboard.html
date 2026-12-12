@@ -3588,6 +3588,37 @@ document.querySelectorAll(".premium-action[data-plan]").forEach(button => {
     startStockPilotCheckout(button.dataset.plan, button);
   });
 });
+
+async function handleStockPilotPaymentReturn() {
+  const params = new URLSearchParams(window.location.search);
+  const reference = params.get("reference");
+  if (!reference) return;
+
+  // Remove the reference from the visible URL after capturing it.
+  window.history.replaceState({}, document.title, window.location.pathname);
+
+  try {
+    notify("Checking your Paystack payment...");
+    const { data, error } = await supabaseClient.functions.invoke(
+      "paystack-verify",
+      { body: { reference } }
+    );
+
+    if (error) throw error;
+    if (!data?.verified) {
+      notify(data?.error || "Payment is still being confirmed. Check your account shortly.");
+      return;
+    }
+
+    await loadSubscriptionDetails();
+    notify("Payment confirmed. Your " + data.plan_key + " plan is now active.");
+  } catch (error) {
+    console.error("StockPilot payment return verification failed:", error);
+    notify("We couldn't confirm the payment yet. Your account will update after Paystack verification.");
+  }
+}
+
+handleStockPilotPaymentReturn();
   </script>
   <script>
   const lightThemeOption = document.getElementById("lightThemeOption");
