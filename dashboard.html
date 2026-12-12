@@ -723,7 +723,7 @@
       <button class="menu-item" type="button" id="openDataManagement">
   🗄️ Data Management
       </button>
-      <button class="menu-item" type="button" id="openHelpSupport">❓ Help & Support</button>
+      <button class="menu-item" type="button" id="openHelpSupport" onclick="window.openStockPilotHelp(event)">❓ Help & Support</button>
     </div>
 
     <div style="margin-top:auto;padding-top:25px;">
@@ -3884,36 +3884,6 @@ backFromDataManagement.addEventListener("click", function() {
   });
 });
 
-const openHelpSupport = document.getElementById("openHelpSupport");
-const helpSupportView = document.getElementById("helpSupportView");
-const backFromHelpSupport = document.getElementById("backFromHelpSupport");
-
-// Keep the Help Centre outside the drawer's transformed stacking context.
-document.body.appendChild(helpSupportView);
-
-openHelpSupport.addEventListener("click", function(event) {
-  event.preventDefault();
-  event.stopPropagation();
-
-  closeSideDrawer();
-  helpSupportView.style.display = "block";
-  helpSupportView.scrollTop = 0;
-  setDashboardScrollLocked(true);
-});
-
-backFromHelpSupport.addEventListener("click", function(event) {
-  event.preventDefault();
-  event.stopPropagation();
-
-  helpSupportView.style.display = "none";
-  moreMenu.style.display = "block";
-  setDashboardScrollLocked(true);
-
-  requestAnimationFrame(function() {
-    moreMenu.classList.add("drawer-open");
-  });
-});
-
 // StockPilot Paystack test checkout. The server determines the plan amount;
 // no payment amount or subscription status is trusted from the browser.
 async function startStockPilotCheckout(planKey, button) {
@@ -4011,6 +3981,37 @@ lightThemeOption.addEventListener("click", () => {
 darkThemeOption.addEventListener("click", () => {
   applyTheme("dark");
 });
+  </script>
+  <script>
+    window.openStockPilotHelp = function(event) {
+      if (event) { event.preventDefault(); event.stopPropagation(); }
+      var help = document.getElementById("helpSupportView");
+      var menu = document.getElementById("moreMenu");
+      if (!help) { alert("Help Centre could not be loaded. Please refresh."); return; }
+      document.body.appendChild(help);
+      if (menu) { menu.classList.remove("drawer-open"); menu.style.display = "none"; }
+      help.style.display = "block";
+      help.style.position = "fixed";
+      help.style.inset = "0";
+      help.style.zIndex = "999999";
+      help.style.overflowY = "auto";
+      help.scrollTop = 0;
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
+    };
+    window.closeStockPilotHelp = function(event) {
+      if (event) { event.preventDefault(); event.stopPropagation(); }
+      var help = document.getElementById("helpSupportView");
+      var menu = document.getElementById("moreMenu");
+      if (help) help.style.display = "none";
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
+      if (menu) {
+        menu.style.display = "block";
+        requestAnimationFrame(function() { menu.classList.add("drawer-open"); });
+      }
+    };
+    document.getElementById("backFromHelpSupport").onclick = window.closeStockPilotHelp;
   </script>
 </body>
 </html>
