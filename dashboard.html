@@ -1552,53 +1552,6 @@ opacity:1;
   </div>
 </section>
 
-<script>
-  // Standalone Help Centre navigation: independent of dashboard initialization.
-  window.openStockPilotHelp = function() {
-    var help = document.getElementById("helpSupportView");
-    var menu = document.getElementById("moreMenu");
-    if (!help) return;
-    document.body.appendChild(help);
-    if (menu) {
-      menu.classList.remove("drawer-open");
-      menu.style.display = "none";
-    }
-    help.style.display = "block";
-    help.style.position = "fixed";
-    help.style.inset = "0";
-    help.style.zIndex = "999999";
-    help.style.overflowY = "auto";
-    document.documentElement.style.overflow = "hidden";
-    document.body.style.overflow = "hidden";
-  };
-
-  document.addEventListener("DOMContentLoaded", function() {
-    var helpButton = document.getElementById("openHelpSupport");
-    if (helpButton) {
-      helpButton.addEventListener("click", function(event) {
-        event.preventDefault();
-        event.stopPropagation();
-        if (typeof window.openStockPilotHelp === "function") {
-          window.openStockPilotHelp();
-        }
-      });
-    }
-  });
-
-  window.closeStockPilotHelp = function() {
-    var help = document.getElementById("helpSupportView");
-    var menu = document.getElementById("moreMenu");
-    if (help) help.style.display = "none";
-    document.documentElement.style.overflow = "";
-    document.body.style.overflow = "";
-    if (menu) {
-      menu.style.display = "block";
-      requestAnimationFrame(function() {
-        menu.classList.add("drawer-open");
-      });
-    }
-  };
-</script>
 
 <section id="dataManagementView" style="display:none;position:fixed;inset:0;z-index:2100;background:var(--page);color:var(--text);padding:20px;overflow-y:auto;">
   <div style="display:flex;align-items:center;gap:14px;margin-bottom:22px;">
@@ -3935,16 +3888,14 @@ const openHelpSupport = document.getElementById("openHelpSupport");
 const helpSupportView = document.getElementById("helpSupportView");
 const backFromHelpSupport = document.getElementById("backFromHelpSupport");
 
-// Keep the Help Centre outside transformed dashboard/drawer containers.
-// This makes its fixed full-screen layer independent of the drawer layout.
+// Keep the Help Centre outside the drawer's transformed stacking context.
 document.body.appendChild(helpSupportView);
 
 openHelpSupport.addEventListener("click", function(event) {
   event.preventDefault();
   event.stopPropagation();
 
-  moreMenu.classList.remove("drawer-open");
-  moreMenu.style.display = "none";
+  closeSideDrawer();
   helpSupportView.style.display = "block";
   helpSupportView.scrollTop = 0;
   setDashboardScrollLocked(true);
