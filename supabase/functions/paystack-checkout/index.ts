@@ -121,6 +121,9 @@ Deno.serve(async (req: Request) => {
         stockpilot_plan_key: planKey,
         stockpilot_reference: reference,
       },
+      ...(Deno.env.get("STOCKPILOT_APP_URL")
+        ? { callback_url: new URL("/dashboard.html", Deno.env.get("STOCKPILOT_APP_URL")!).toString() }
+        : {}),
     }),
   });
 
