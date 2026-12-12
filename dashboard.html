@@ -1068,6 +1068,12 @@ opacity:1;
     font-weight:700;
     cursor:pointer;
   }
+  .premium-action:disabled {
+    background:#aaa5bd;
+    color:#ffffff;
+    cursor:not-allowed;
+    opacity:.85;
+  }
   .back-button {
   background: #7665d8 !important;
   color: white !important;
@@ -1142,7 +1148,7 @@ opacity:1;
 
     <div class="premium-details-content">
       <ul class="premium-features">
-        <li>Up to 50 products</li>
+        <li>Up to 50 active products</li>
         <li>Product and variant management</li>
         <li>Stock quantity tracking</li>
         <li>Sales recording</li>
@@ -1150,8 +1156,8 @@ opacity:1;
         <li>Low-stock alerts</li>
       </ul>
 
-      <button type="button" class="premium-action">
-        Subscribe to Basic
+      <button type="button" class="premium-action" disabled aria-disabled="true" title="Subscriptions are not available yet">
+        Subscriptions opening soon
       </button>
     </div>
   </div>
@@ -1189,8 +1195,8 @@ opacity:1;
         <li>Up to 3 staff accounts</li>
       </ul>
 
-      <button type="button" class="premium-action">
-        Subscribe to Business
+      <button type="button" class="premium-action" disabled aria-disabled="true" title="Subscriptions are not available yet">
+        Subscriptions opening soon
       </button>
     </div>
   </div>
@@ -1229,8 +1235,8 @@ opacity:1;
         <li>Inter-branch stock transfers</li>
       </ul>
 
-      <button type="button" class="premium-action">
-        Subscribe to Professional
+      <button type="button" class="premium-action" disabled aria-disabled="true" title="Subscriptions are not available yet">
+        Subscriptions opening soon
       </button>
     </div>
   </div>
