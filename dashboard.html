@@ -638,6 +638,51 @@
   </style>
 </head>
 <body>
+
+  <div id="subscriptionGateView" style="
+    display:flex;
+    position:fixed;
+    inset:0;
+    z-index:6000;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    background:var(--page,#f7f6fc);
+    color:var(--text,#252047);
+    overflow-y:auto;
+  ">
+    <div style="
+      width:100%;
+      max-width:460px;
+      padding:28px 22px;
+      border:1px solid var(--border,#e8e5f2);
+      border-radius:20px;
+      background:var(--card,#ffffff);
+      box-shadow:0 12px 40px rgba(37,32,71,.10);
+      text-align:center;
+    ">
+      <div style="font-size:30px;margin-bottom:12px;">💎</div>
+      <h2 style="margin:0 0 10px;font-size:23px;">StockPilot subscription</h2>
+      <p id="subscriptionGateMessage" style="margin:0 0 18px;color:var(--muted,#777);line-height:1.6;">
+        Checking your subscription...
+      </p>
+      <div style="padding:14px;border-radius:13px;background:var(--page,#f7f6fc);margin-bottom:18px;line-height:1.8;font-size:14px;">
+        <strong>Choose a plan to continue</strong><br>
+        Basic · ₦5,000/month<br>
+        Business · ₦10,000/month<br>
+        Professional · ₦18,000/month
+      </div>
+      <button id="subscriptionGateChoosePlan" type="button" style="width:100%;padding:14px;border:0;border-radius:11px;background:#7665d8;color:white;font-size:15px;font-weight:700;cursor:pointer;">
+        View plans
+      </button>
+      <button id="subscriptionGateTryAgain" type="button" style="width:100%;padding:12px;margin-top:9px;border:1px solid var(--border,#e8e5f2);border-radius:11px;background:transparent;color:var(--text,#252047);font-weight:600;cursor:pointer;">
+        Check subscription again
+      </button>
+      <button id="subscriptionGateLogout" type="button" style="margin-top:15px;border:0;background:transparent;color:var(--muted,#777);font-size:14px;cursor:pointer;">
+        Log out
+      </button>
+    </div>
+  </div>
   <header class="topbar">
   <div class="brand">Stock<span>Pilot</span></div>
 
@@ -1907,14 +1952,50 @@ async function applyPlanFeatureAccess(plan) {
   }
 }
 
+let subscriptionAccessLocked = true;
+
+function showSubscriptionGate(message) {
+  subscriptionAccessLocked = true;
+  const gate = document.getElementById("subscriptionGateView");
+  const messageTarget = document.getElementById("subscriptionGateMessage");
+  if (messageTarget) messageTarget.textContent = message;
+  if (gate) gate.style.display = "flex";
+}
+
+function hideSubscriptionGate() {
+  subscriptionAccessLocked = false;
+  const gate = document.getElementById("subscriptionGateView");
+  if (gate) gate.style.display = "none";
+}
+
 async function initializePlanFeatureAccess() {
   const { data, error } = await supabaseClient.rpc("get_my_subscription_access");
+
   if (error) {
-    console.error("Could not verify plan features:", error);
-    await applyPlanFeatureAccess("basic");
-    return;
+    console.error("Could not verify subscription access:", error);
+    showSubscriptionGate("We couldn't verify your subscription. Your dashboard is temporarily locked. Please try again or view the available plans.");
+    return false;
   }
-  await applyPlanFeatureAccess(data && data[0] ? data[0].effective_plan : "basic");
+
+  if (!data || !data.length) {
+    showSubscriptionGate("No active trial or subscription was found for this account. Choose a paid plan to continue. Your saved business data remains safe.");
+    return false;
+  }
+
+  const subscription = data[0];
+  const accessIsValid =
+    subscription.subscription_status === "trialing" ||
+    subscription.subscription_status === "active";
+
+  if (!accessIsValid) {
+    await applyPlanFeatureAccess("basic");
+    showSubscriptionGate("Your 7-day Business trial or subscription has ended. Choose a paid plan to continue using StockPilot. Your saved business data remains safe.");
+    return false;
+  }
+
+  await applyPlanFeatureAccess(subscription.effective_plan || "basic");
+  hideSubscriptionGate();
+  return true;
 }
 
 async function loadSubscriptionDetails() {
@@ -1924,15 +2005,15 @@ async function loadSubscriptionDetails() {
   const { data, error } = await supabaseClient.rpc("get_my_subscription_access");
 
   if (error || !data || !data.length) {
-    target.textContent = "Subscription details will appear here once the subscription setup is activated.";
+    target.textContent = error
+      ? "We couldn't verify your subscription right now. Please try again."
+      : "No trial or paid subscription is linked to this account.";
     if (error) console.error("Could not load subscription:", error);
-    await loadProductUsage("basic");
-    await applyPlanFeatureAccess("basic");
+    showSubscriptionGate("We couldn't confirm an active trial or subscription. Please check again or view the available plans.");
     return;
   }
 
   const subscription = data[0];
-  await applyPlanFeatureAccess(subscription.effective_plan || "basic");
   const planNames = {
     basic: "Basic",
     business: "Business",
@@ -1953,14 +2034,21 @@ async function loadSubscriptionDetails() {
       subscription.trial_days_remaining +
       " day(s) remaining · Ends " +
       endDate;
+    await applyPlanFeatureAccess(subscription.effective_plan || "business");
+    hideSubscriptionGate();
   } else if (subscription.subscription_status === "expired") {
     target.textContent =
-      "Free trial ended · Your account is now on the Basic plan. Your business data remains safe.";
+      "Your trial or subscription has ended. Choose a paid plan to continue. Your business data remains safe.";
+    await applyPlanFeatureAccess("basic");
+    showSubscriptionGate("Your 7-day Business trial or subscription has ended. Choose a paid plan to continue using StockPilot. Your saved business data remains safe.");
+    return;
   } else {
     target.textContent =
       (planNames[subscription.effective_plan] || "Basic") +
       " plan · " +
       subscription.subscription_status;
+    await applyPlanFeatureAccess(subscription.effective_plan || "basic");
+    hideSubscriptionGate();
   }
 
   await loadProductUsage(subscription.effective_plan || "basic");
@@ -3579,15 +3667,21 @@ if (user) {
   notify("Sale recorded successfully!");
 });
 
-   initializePlanFeatureAccess();
-   loadProducts();
-   loadDataOverview();
-    loadDashboardRevenue();
-    loadDashboardCOGS();
-    loadDashboardProfit();
-    loadSalesOverviewChart();
-    loadSalesByCategory();
-loadSales();
+   function loadDashboardData() {
+     loadProducts();
+     loadDataOverview();
+     loadDashboardRevenue();
+     loadDashboardCOGS();
+     loadDashboardProfit();
+     loadSalesOverviewChart();
+     loadSalesByCategory();
+     loadSales();
+   }
+
+   (async function startDashboardAfterSubscriptionCheck() {
+     const accessGranted = await initializePlanFeatureAccess();
+     if (accessGranted) loadDashboardData();
+   })();
     document.getElementById("filterSalesButton").addEventListener("click", () => {
   loadSales();
 });
@@ -3810,10 +3904,42 @@ const backFromPremium =
   });
 });
 
+document.getElementById("subscriptionGateChoosePlan").addEventListener("click", function() {
+  const gate = document.getElementById("subscriptionGateView");
+  if (gate) gate.style.display = "none";
+  premiumView.style.display = "block";
+  setDashboardScrollLocked(true);
+});
+
+document.getElementById("subscriptionGateTryAgain").addEventListener("click", async function() {
+  const button = this;
+  button.disabled = true;
+  button.textContent = "Checking...";
+  const accessGranted = await initializePlanFeatureAccess();
+  button.disabled = false;
+  button.textContent = "Check subscription again";
+  if (accessGranted) loadDashboardData();
+});
+
+document.getElementById("subscriptionGateLogout").addEventListener("click", async function() {
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) {
+    alert("Logout failed: " + error.message);
+    return;
+  }
+  window.location.href = "login.html";
+});
+
 backFromPremium.addEventListener("click", function() {
   premiumView.style.display = "none";
-  moreMenu.style.display = "block";
 
+  if (subscriptionAccessLocked) {
+    const gate = document.getElementById("subscriptionGateView");
+    if (gate) gate.style.display = "flex";
+    return;
+  }
+
+  moreMenu.style.display = "block";
   requestAnimationFrame(function() {
     moreMenu.classList.add("drawer-open");
   });
@@ -3969,6 +4095,8 @@ async function handleStockPilotPaymentReturn() {
     }
 
     await loadSubscriptionDetails();
+    const accessGranted = await initializePlanFeatureAccess();
+    if (accessGranted) loadDashboardData();
     notify("Payment confirmed. Your " + data.plan_key + " plan is now active.");
   } catch (error) {
     console.error("StockPilot payment return verification failed:", error);
