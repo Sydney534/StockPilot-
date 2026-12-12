@@ -1931,7 +1931,7 @@ let stockPilotEffectivePlan = "basic";
 
 async function applyPlanFeatureAccess(plan) {
   stockPilotEffectivePlan = String(plan || "basic").toLowerCase();
-  const isBasic = stockPilotEffectivePlan === "basic";
+  const isBasic = stockPilotEffectivePlan === "basic" || stockPilotEffectivePlan === "free";
   ["salesOverviewPanel", "salesByCategoryPanel"].forEach(id => {
     const panel = document.getElementById(id);
     if (panel) panel.style.display = isBasic ? "none" : "";
@@ -1994,11 +1994,7 @@ async function initializePlanFeatureAccess() {
     return false;
   }
 
-  const featurePlan = subscription.effective_plan === "free"
-    ? "basic"
-    : (subscription.effective_plan || "basic");
-
-  await applyPlanFeatureAccess(featurePlan);
+  await applyPlanFeatureAccess(subscription.effective_plan || "basic");
   hideSubscriptionGate();
   return true;
 }
@@ -2044,7 +2040,7 @@ async function loadSubscriptionDetails() {
   } else if (subscription.subscription_status === "expired") {
     target.textContent =
       "Your 7-day Business trial has ended. You can continue using StockPilot with limited features.";
-    await applyPlanFeatureAccess("basic");
+    await applyPlanFeatureAccess("free");
     hideSubscriptionGate();
     await loadProductUsage("free");
     return;
@@ -3062,7 +3058,7 @@ if (lowStockThresholdInput) {
 }
     if (lowStockThresholdInput) {
   lowStockThresholdInput.addEventListener("change", function() {
-    if (stockPilotEffectivePlan === "basic") {
+    if (stockPilotEffectivePlan === "basic" || stockPilotEffectivePlan === "free") {
       lowStockThresholdInput.value = "5";
       alert("Custom low-stock thresholds are available on the Business plan.");
       return;
@@ -3547,7 +3543,13 @@ const sellingPrice = Number(sellingPriceInput);
   }
 
   if (!canCreateProduct) {
-    notify("Basic plan includes up to 50 active products. Upgrade to Business to add more.");
+    if (stockPilotEffectivePlan === "free") {
+      notify("Your current access includes up to 15 active products. Upgrade to Basic to add more.");
+    } else if (stockPilotEffectivePlan === "basic") {
+      notify("Basic includes up to 50 active products. Upgrade to Business to add more.");
+    } else {
+      notify("Your current plan has reached its product limit.");
+    }
     return;
   }
 
