@@ -2072,7 +2072,8 @@ async function loadBusinessStaffPanel() {
   }
   const activeRows = (data || []).filter(row => row.status !== "revoked");
   currentBusinessStaffMembers = activeRows;
-  count.textContent = activeRows.length + " / 3";
+  const staffLimit = stockPilotEffectivePlan === "professional" ? 10 : 3;
+  count.textContent = activeRows.length + " / " + staffLimit;
   list.replaceChildren();
   if (!activeRows.length) {
     const empty = document.createElement("p");
