@@ -50,7 +50,9 @@ Deno.serve(async (req: Request) => {
   if (!token) return json({ error: "Sign in before starting checkout." }, 401);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const publishableKeys = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ||\n    Deno.env.get("SUPABASE_ANON_KEY") ||\n    Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
+  const publishableKeys = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") ||
+    Deno.env.get("SUPABASE_ANON_KEY") ||
+    Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
   const paystackSecret = Deno.env.get("PAYSTACK_SECRET_KEY");
   const serviceKey = getSecretKey();
 
