@@ -252,9 +252,9 @@
     .activity-item { padding: 10px 0; border-top: 1px solid var(--border); }
     .activity-item:first-child { border-top: 0; padding-top: 0; }
     .activity-item strong { color: var(--navy); }
-    .modal-backdrop { display: none; position: fixed; inset: 0; background: #17132c88; z-index: 10; padding: 18px; align-items: center; justify-content: center; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: #17132c88; z-index: 10; padding: 18px; align-items: center; justify-content: center; overscroll-behavior: contain; touch-action: none; }
     .modal-backdrop.show { display: flex; }
-    .modal { background: white; width: min(100%, 440px); border-radius: 17px; padding: 22px; max-height: 90vh; overflow: auto; }
+    .modal { background: white; width: min(100%, 440px); border-radius: 17px; padding: 22px; max-height: 90vh; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; }
     .modal h2 { margin-bottom: 17px; }
     .field { margin-bottom: 13px; }
     label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
@@ -1925,12 +1925,24 @@ const supabaseClient = window.supabase.createClient(
     const STORAGE_KEY = "stockpilot_demo_products_v1";
     const ACTIVITY_KEY = "stockpilot_demo_activity_v1";
     let products = [];
-    let activity = JSON.parse(localStorage.getItem(ACTIVITY_KEY) || "[]");
+    let activity = [];
+    let activityStorageKey = null;
 
     const $ = (id) => document.getElementById(id);
+    function loadUserScopedActivity(userId) {
+      activityStorageKey = ACTIVITY_KEY + "_" + userId;
+      try {
+        activity = JSON.parse(localStorage.getItem(activityStorageKey) || "[]");
+        if (!Array.isArray(activity)) activity = [];
+      } catch (error) {
+        activity = [];
+      }
+    }
     function save() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
-      localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activity));
+      if (activityStorageKey) {
+        localStorage.setItem(activityStorageKey, JSON.stringify(activity));
+      }
     }
     function notify(message) {
       const toast = $("toast");
@@ -4208,11 +4220,13 @@ if (!filteredProducts.length) {
   $("productSubmitButton").textContent = "Save product";
 
   $("modalBackdrop").classList.add("show");
+  setDashboardScrollLocked(true);
   $("productName").focus();
 }
 
 function closeModal() {
   $("modalBackdrop").classList.remove("show");
+  setDashboardScrollLocked(false);
   $("productForm").reset();
 
   editingProduct = null;
@@ -4712,6 +4726,9 @@ document.getElementById("exportBusinessReport").addEventListener("click", export
        window.location.href = "login.html";
        return;
      }
+
+     // Keep recent activity separate for each signed-in account on this device.
+     loadUserScopedActivity(session.user.id);
 
      const accessGranted = await initializePlanFeatureAccess();
      if (accessGranted) loadDashboardData();
