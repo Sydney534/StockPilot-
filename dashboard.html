@@ -1337,7 +1337,7 @@ opacity:1;
 
   <div class="panel" id="businessStaffPanel" style="display:none;margin-top:18px;">
     <h3>Staff accounts</h3>
-    <p style="color:var(--muted);font-size:13px;line-height:1.5;">Invite up to 3 people on Business or 10 on Professional. Each person signs in with their own email and only receives the permissions you choose. Each person signs in with their own email and only receives the permissions you choose.</p>
+    <p style="color:var(--muted);font-size:13px;line-height:1.5;">Invite up to 3 people on Business or 10 on Professional. Each person signs in with their own email and only receives the permissions you choose.</p>
     <form id="staffInviteForm" style="margin-top:14px;">
       <div class="field">
         <label for="staffInviteEmail">Staff email address</label>
@@ -1929,10 +1929,12 @@ const supabaseClient = window.supabase.createClient(
     let products = [];
     let activity = [];
     let activityStorageKey = null;
+    let productsStorageKey = null;
 
     const $ = (id) => document.getElementById(id);
     function loadUserScopedActivity(userId) {
       activityStorageKey = ACTIVITY_KEY + "_" + userId;
+      productsStorageKey = STORAGE_KEY + "_" + userId;
       try {
         activity = JSON.parse(localStorage.getItem(activityStorageKey) || "[]");
         if (!Array.isArray(activity)) activity = [];
@@ -1941,7 +1943,9 @@ const supabaseClient = window.supabase.createClient(
       }
     }
     function save() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+      if (productsStorageKey) {
+        localStorage.setItem(productsStorageKey, JSON.stringify(products));
+      }
       if (activityStorageKey) {
         localStorage.setItem(activityStorageKey, JSON.stringify(activity));
       }
