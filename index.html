@@ -368,12 +368,11 @@
     inset: 0;
     z-index: 99999;
     background: #ffffff;
-    display: flex;
+    display: none;
     visibility: visible;
-opacity: 1;
+    opacity: 1;
     align-items: center;
     justify-content: center;
-    animation: splashFade 2.4s ease forwards;
   }
 
   .splashLogo {
@@ -757,17 +756,27 @@ const supabaseClient = window.supabase.createClient(
   const splashScreen = document.getElementById("stockpilotSplash");
   const pageContent = document.getElementById("pageContent");
 
-  if (sessionStorage.getItem("stockpilot_splash_seen")) {
-    splashScreen.style.display = "none";
-    pageContent.style.visibility = "visible";
-  } else {
-    sessionStorage.setItem("stockpilot_splash_seen", "true");
+  (async function routeReturningStockPilotUser() {
+    try {
+      const { data, error } = await supabaseClient.auth.getSession();
 
-    splashScreen.addEventListener("animationend", () => {
+      if (!error && data?.session) {
+        window.location.replace("dashboard.html");
+        return;
+      }
+    } catch (error) {
+      console.error("Could not check the existing StockPilot session:", error);
+    }
+
+    // Only signed-out visitors see the landing-page splash animation.
+    splashScreen.style.display = "flex";
+    splashScreen.style.animation = "splashFade 2.4s ease forwards";
+
+    splashScreen.addEventListener("animationend", function showLandingPage() {
       splashScreen.style.display = "none";
       pageContent.style.visibility = "visible";
-    });
-  }
+    }, { once: true });
+  })();
 </script>
 </body>
 </html>
