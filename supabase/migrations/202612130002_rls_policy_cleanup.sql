@@ -3,6 +3,7 @@
 
 drop policy if exists business_staff_member_read on public.business_staff;
 drop policy if exists business_staff_owner_read on public.business_staff;
+drop policy if exists business_staff_read on public.business_staff;
 create policy business_staff_read
 on public.business_staff
 for select
