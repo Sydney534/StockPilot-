@@ -2536,7 +2536,7 @@ async function loadSubscriptionDetails() {
     
 async function loadStockPilotBranches() {
   const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
-  if (userError || !user) return;
+  if (userError || !user) return false;
 
   const ownerId = stockPilotBusinessOwnerId || user.id;
   let { data: branches, error } = await supabaseClient
@@ -2549,7 +2549,7 @@ async function loadStockPilotBranches() {
   if (error) {
     console.error("Branch loading failed:", error);
     notify("Branches could not be loaded: " + error.message);
-    return;
+    return false;
   }
 
   if (!branches || !branches.length) {
@@ -2559,8 +2559,9 @@ async function loadStockPilotBranches() {
       .select("id,name,city,state,is_default")
       .single();
     if (createError) {
+      console.error("Default branch creation failed:", createError);
       notify("Your default branch could not be created: " + createError.message);
-      return;
+      return false;
     }
     branches = [created];
   }
@@ -2587,6 +2588,7 @@ async function loadStockPilotBranches() {
   }
   if (addButton) addButton.style.display =
     stockPilotEffectivePlan === "professional" && (stockPilotIsBusinessOwner || stockPilotStaffPermissions.branches_manage) ? "inline-flex" : "none";
+  return Boolean(stockPilotActiveBranchId);
 }
 
 async function createStockPilotBranch() {
@@ -4219,6 +4221,10 @@ if (!filteredProducts.length) {
     }
     let editingProduct = null;
     function openModal() {
+  if (!stockPilotActiveBranchId) {
+    notify("Your business branch is not ready yet. Refresh the dashboard or contact support if this continues.");
+    return;
+  }
   editingProduct = null;
   $("productForm").reset();
 
@@ -4380,6 +4386,10 @@ const sellingPrice = Number(sellingPriceInput);
     notify("Please log in again.");
     return;
   }
+  if (!stockPilotActiveBranchId) {
+    notify("Create or select a business branch before adding products.");
+    return;
+  }
   // EDIT EXISTING PRODUCT
   if (editingProduct) {
 
@@ -4501,7 +4511,18 @@ const sellingPrice = Number(sellingPriceInput);
   }).select("id").single();
 
 if (variantError) {
-  notify("Product saved, but stock details failed: " + variantError.message);
+  console.error("Product variant creation failed; removing incomplete product:", variantError);
+  const { error: cleanupError } = await supabaseClient
+    .from("Product")
+    .delete()
+    .eq("id", savedProduct.id)
+    .eq("user_id", stockPilotBusinessOwnerId || user.id);
+  if (cleanupError) {
+    console.error("Incomplete product cleanup failed:", cleanupError);
+    notify("Stock setup failed. The product record needs attention; please contact support.");
+  } else {
+    notify("Product could not be completed because its stock details failed to save. No incomplete product was kept.");
+  }
   return;
 }
 
@@ -4712,7 +4733,11 @@ document.getElementById("generateBusinessReport").addEventListener("click", load
 document.getElementById("exportBusinessReport").addEventListener("click", exportBusinessReportCSV);
 
    async function loadDashboardData() {
-     await loadStockPilotBranches();
+     const branchesReady = await loadStockPilotBranches();
+     if (!branchesReady || !stockPilotActiveBranchId) {
+       console.error("Dashboard data loading stopped because no active business branch is available.");
+       return;
+     }
      await loadProducts();
      await loadProfessionalTools();
      loadDataOverview();
