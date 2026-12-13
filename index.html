@@ -368,11 +368,12 @@
     inset: 0;
     z-index: 99999;
     background: #ffffff;
-    display: none;
+    display: flex;
     visibility: visible;
-    opacity: 1;
+    opacity: 0;
     align-items: center;
     justify-content: center;
+    animation: splashFade 2.4s ease forwards;
   }
 
   .splashLogo {
@@ -756,23 +757,23 @@ const supabaseClient = window.supabase.createClient(
   const splashScreen = document.getElementById("stockpilotSplash");
   const pageContent = document.getElementById("pageContent");
 
-  (async function routeReturningStockPilotUser() {
+  (async function showSplashThenRouteUser() {
+    let hasActiveSession = false;
+
     try {
       const { data, error } = await supabaseClient.auth.getSession();
-
-      if (!error && data?.session) {
-        window.location.replace("dashboard.html");
-        return;
-      }
+      hasActiveSession = !error && Boolean(data?.session);
     } catch (error) {
       console.error("Could not check the existing StockPilot session:", error);
     }
 
-    // Only signed-out visitors see the landing-page splash animation.
-    splashScreen.style.display = "flex";
-    splashScreen.style.animation = "splashFade 2.4s ease forwards";
+    // Everyone sees the splash. The destination depends on login status.
+    splashScreen.addEventListener("animationend", function finishSplash() {
+      if (hasActiveSession) {
+        window.location.replace("dashboard.html");
+        return;
+      }
 
-    splashScreen.addEventListener("animationend", function showLandingPage() {
       splashScreen.style.display = "none";
       pageContent.style.visibility = "visible";
     }, { once: true });
