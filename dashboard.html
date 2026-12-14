@@ -777,6 +777,9 @@
       <button class="menu-item" type="button" id="openHelpSupport">
   ❓ Help &amp; Support
       </button>
+      <button class="menu-item" type="button" id="openReferralAdmin" style="display:none;">
+  📊 Referral management
+      </button>
       
     </div>
 
@@ -4773,13 +4776,23 @@ document.getElementById("exportBusinessReport").addEventListener("click", export
        return;
      }
 
+     // Show the private referral-management entry only on the owner's account.
+     if (session.user.id === "34b706cb-0eef-4f09-ac31-1bdf7ab49ab7") {
+       const referralAdminButton = document.getElementById("openReferralAdmin");
+       if (referralAdminButton) referralAdminButton.style.display = "flex";
+     }
+
      // Keep recent activity separate for each signed-in account on this device.
      loadUserScopedActivity(session.user.id);
 
      const accessGranted = await initializePlanFeatureAccess();
      if (accessGranted) loadDashboardData();
    })();
-    document.getElementById("filterSalesButton").addEventListener("click", () => {
+    document.getElementById("openReferralAdmin")?.addEventListener("click", () => {
+  window.location.href = "referrals.html";
+});
+
+document.getElementById("filterSalesButton").addEventListener("click", () => {
   loadSales();
 });
 document.getElementById("salesSearch").addEventListener("input", () => {
