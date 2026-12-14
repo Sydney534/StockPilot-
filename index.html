@@ -750,6 +750,21 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_PUBLISHABLE_KEY
 );
   </script>
+  <script>
+    // Carry referral attribution from the short homepage URL into signup.
+    (function preserveReferralCode() {
+      const params = new URLSearchParams(window.location.search);
+      const referralCode = (params.get("ref") || "").trim();
+      if (!/^[a-z0-9_-]{3,24}$/i.test(referralCode)) return;
+
+      document.querySelectorAll('a[href*="sign up.html"]').forEach(link => {
+        const signupUrl = new URL(link.getAttribute("href"), window.location.href);
+        signupUrl.searchParams.set("ref", referralCode.toUpperCase());
+        link.href = signupUrl.pathname.split("/").pop() + signupUrl.search;
+      });
+    })();
+  </script>
+
   <!-- STOCKPILOT SPLASH SCREEN -->
 
 
