@@ -204,6 +204,7 @@
       <p class="subtitle">
         Get started with smarter inventory management.
       </p>
+      <p id="selectedPlanNotice" style="display:none;margin:-12px 0 22px;padding:12px;border-radius:10px;background:#eeeaff;color:#51418e;font-size:13px;line-height:1.5;"></p>
 
       <form id="signupForm">
 
@@ -321,6 +322,16 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_PUBLISHABLE_KEY
 );
+    const allowedPlans = ['basic', 'business', 'professional'];
+    const requestedPlan = new URLSearchParams(window.location.search).get('plan');
+    const selectedPlan = allowedPlans.includes(requestedPlan) ? requestedPlan : 'business';
+    const selectedPlanNotice = document.getElementById('selectedPlanNotice');
+    if (requestedPlan && allowedPlans.includes(requestedPlan)) {
+      const planNames = { basic: 'Basic', business: 'Business', professional: 'Professional' };
+      selectedPlanNotice.textContent = planNames[selectedPlan] + ' plan selected. This is saved as your preference only; no payment will be taken during sign-up.';
+      selectedPlanNotice.style.display = 'block';
+    }
+
     document.querySelectorAll('.toggle-password').forEach(button => {
       button.addEventListener('click', function () {
         const input = document.getElementById(this.dataset.target);
@@ -358,7 +369,8 @@ document.getElementById('signupForm').addEventListener('submit', async function 
       data: {
         full_name: fullName,
         business_name: businessName,
-        phone: phone
+        phone: phone,
+        selected_plan: selectedPlan
       }
     }
   });
@@ -373,7 +385,7 @@ document.getElementById('signupForm').addEventListener('submit', async function 
     return;
   }
 
-  alert('Account created successfully! Please check your email to confirm your account before signing in.');
+  alert('Account created successfully! Your selected plan has been saved. Please check your email to confirm your account before signing in.');
 });
 
     </script>
