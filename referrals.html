@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#252047">
+<title>StockPilot | Referral Management</title>
+<style>
+:root{--navy:#252047;--purple:#7665d8;--page:#f7f6fc;--muted:#77758a;--border:#e9e7f1;--white:#fff;--green:#16865b;--red:#c44855}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--navy);font-family:Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--border);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-size:22px;font-weight:800;letter-spacing:-1px}.brand span{color:var(--purple)}
+button,input,textarea{font:inherit}button{cursor:pointer}.secondary,.primary{border:0;border-radius:9px;padding:11px 14px;font-weight:700;font-size:13px}.secondary{background:#eeeaff;color:var(--purple)}.primary{background:var(--purple);color:white}
+main{max-width:1050px;margin:0 auto;padding:24px 16px 50px}.intro{margin-bottom:20px}.intro h1{font-size:26px;margin:0 0 7px}.intro p{color:var(--muted);font-size:13px;line-height:1.5;margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}.card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;min-width:0}.label{font-size:12px;color:var(--muted);margin-bottom:8px}.value{font-size:23px;font-weight:800;overflow-wrap:anywhere}
+.linkbox{display:flex;gap:8px;margin-top:12px}.linkbox input{flex:1;min-width:0;padding:11px;border:1px solid var(--border);border-radius:9px;font-size:12px;color:var(--navy);background:#fff}
+.section-title{font-size:16px;margin:0 0 13px}.promoter-meta{font-size:13px;color:var(--muted);line-height:1.7}.rowitem{border-top:1px solid var(--border);padding:13px 0;display:flex;gap:12px;justify-content:space-between;align-items:center}.rowitem:first-child{border-top:0;padding-top:0}.rowitem:last-child{padding-bottom:0}.details{min-width:0;overflow-wrap:anywhere}.details strong{font-size:13px}.details small{display:block;color:var(--muted);font-size:11px;line-height:1.5;margin-top:4px}.money{text-align:right;white-space:nowrap;font-weight:700;font-size:13px}.status{display:inline-block;padding:4px 8px;border-radius:20px;background:#fff2d9;color:#8a5a00;font-size:10px;font-weight:700;margin-top:5px}.status.paid{background:#e7f6ef;color:var(--green)}
+.commission-select{width:18px;height:18px;accent-color:var(--purple);flex-shrink:0}.row-left{display:flex;gap:10px;align-items:flex-start;min-width:0;flex:1}
+.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;font-weight:700}.field input,.field textarea{width:100%;padding:11px;border:1px solid var(--border);border-radius:9px;background:white;color:var(--navy);font-size:13px}.field textarea{min-height:68px;resize:vertical}
+.notice{font-size:12px;line-height:1.5;color:var(--muted);margin:10px 0 0}.empty{color:var(--muted);font-size:13px;padding:18px 0;text-align:center}.error{color:var(--red);font-size:13px;padding:18px 0}
+@media(max-width:650px){.grid{grid-template-columns:1fr 1fr}.grid .card:last-child{grid-column:1/-1}.rowitem{align-items:flex-start}.money{font-size:12px}.intro h1{font-size:23px}}
+@media(max-width:380px){.grid{grid-template-columns:1fr}.grid .card:last-child{grid-column:auto}.linkbox{flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="brand">Stock<span>Pilot</span></div><button class="secondary" id="backBtn" type="button">← Dashboard</button></header>
+<main>
+  <section class="intro"><h1>Referral management</h1><p>Private promoter tracking, commissions and manual payout records.</p></section>
+  <div id="loading" class="card">Checking your access…</div>
+  <div id="adminContent" style="display:none">
+    <div class="grid">
+      <div class="card"><div class="label">Total referred customers</div><div class="value" id="totalReferrals">0</div></div>
+      <div class="card"><div class="label">Pending commissions</div><div class="value" id="pendingTotal">₦0</div></div>
+      <div class="card"><div class="label">Commissions paid</div><div class="value" id="paidTotal">₦0</div></div>
+    </div>
+    <section class="card" style="margin-bottom:16px">
+      <h2 class="section-title">Promoters</h2><div id="promotersList"></div>
+    </section>
+    <section class="card" style="margin-bottom:16px">
+      <h2 class="section-title">Pending commissions</h2>
+      <div id="pendingList"></div>
+      <div class="field"><label for="payoutReference">Bank transfer reference</label><input id="payoutReference" maxlength="120" placeholder="Enter the reference from your bank transfer"></div>
+      <div class="field"><label for="payoutNotes">Notes (optional)</label><textarea id="payoutNotes" maxlength="500" placeholder="Optional payout note"></textarea></div>
+      <button class="primary" id="recordPayoutBtn" type="button">Record selected payout</button>
+      <p class="notice">Only record a payout after the bank transfer has actually succeeded. This does not send money.</p>
+    </section>
+    <section class="card" style="margin-bottom:16px">
+      <h2 class="section-title">Commission history</h2><div id="commissionHistory"></div>
+    </section>
+    <section class="card">
+      <h2 class="section-title">Payout history</h2><div id="payoutHistory"></div>
+    </section>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://sujhxrprtbjiojksjlfn.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_aghquMRZOAvpiJJK_Z6pUg_7GHRorKd';
+const OWNER_ID='34b706cb-0eef-4f09-ac31-1bdf7ab49ab7';
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const money=kobo=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:2}).format((Number(kobo)||0)/100);
+const dateText=value=>value?new Date(value).toLocaleString():'—';
+const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+let adminData=null;
+document.getElementById('backBtn').addEventListener('click',()=>window.location.href='dashboard.html');
+function render(){
+ const promoters=adminData.promoters||[], commissions=adminData.commissions||[], payouts=adminData.payouts||[];
+ const pending=commissions.filter(c=>c.status==='pending');
+ document.getElementById('totalReferrals').textContent=promoters.reduce((n,p)=>n+Number(p.referral_count||0),0);
+ document.getElementById('pendingTotal').textContent=money(pending.reduce((n,c)=>n+Number(c.commission_amount_kobo||0),0));
+ document.getElementById('paidTotal').textContent=money(commissions.filter(c=>c.status==='paid').reduce((n,c)=>n+Number(c.commission_amount_kobo||0),0));
+ document.getElementById('promotersList').innerHTML=promoters.length?promoters.map(p=>{
+  const link=location.origin+'/sign%20up.html?ref='+encodeURIComponent(p.referral_code);
+  return '<div class="rowitem"><div class="details"><strong>'+escapeHtml(p.name)+'</strong><small>Code: '+escapeHtml(p.referral_code)+' · '+Math.round(Number(p.commission_rate)*100)+'% commission<br>'+Number(p.referral_count||0)+' referred customers · Pending '+money(p.pending_kobo)+' · Paid '+money(p.paid_kobo)+'</small><div class="linkbox"><input readonly value="'+escapeHtml(link)+'" aria-label="Referral link for '+escapeHtml(p.name)+'"><button class="secondary copyLink" data-link="'+escapeHtml(link)+'" type="button">Copy link</button></div></div></div>';
+ }).join(''):'<div class="empty">No promoters have been added.</div>';
+ document.getElementById('pendingList').innerHTML=pending.length?pending.map(c=>'<div class="rowitem"><div class="row-left"><input class="commission-select" type="checkbox" value="'+escapeHtml(c.id)+'"><div class="details"><strong>'+escapeHtml(c.promoter_name)+' · '+money(c.commission_amount_kobo)+'</strong><small>Customer: '+escapeHtml(c.customer_email)+'<br>Payment: '+escapeHtml(c.payment_reference)+'<br>Paid amount '+money(c.payment_amount_kobo)+' · Paystack fee '+money(c.paystack_fee_kobo)+'<br>'+dateText(c.created_at)+'</small></div></div><div class="money">'+money(c.net_amount_kobo)+'<br><span class="status">PENDING</span></div></div>').join(''):'<div class="empty">No pending commissions yet.</div>';
+ document.getElementById('commissionHistory').innerHTML=commissions.length?commissions.map(c=>'<div class="rowitem"><div class="details"><strong>'+escapeHtml(c.promoter_name)+' · '+money(c.commission_amount_kobo)+'</strong><small>'+escapeHtml(c.customer_email)+' · '+escapeHtml(c.payment_reference)+'<br>'+dateText(c.created_at)+(c.paid_at?' · Paid '+dateText(c.paid_at):'')+'</small><span class="status '+(c.status==='paid'?'paid':'')+'">'+escapeHtml(c.status.toUpperCase())+'</span></div><div class="money">'+money(c.commission_amount_kobo)+'</div></div>').join(''):'<div class="empty">No commissions recorded yet.</div>';
+ document.getElementById('payoutHistory').innerHTML=payouts.length?payouts.map(p=>'<div class="rowitem"><div class="details"><strong>'+escapeHtml(p.promoter_name)+' · '+money(p.amount_kobo)+'</strong><small>Transfer reference: '+escapeHtml(p.payout_reference)+'<br>'+dateText(p.paid_at)+(p.notes?'<br>'+escapeHtml(p.notes):'')+'</small></div><div class="money"><span class="status paid">PAID</span></div></div>').join(''):'<div class="empty">No payouts recorded yet.</div>';
+ document.querySelectorAll('.copyLink').forEach(btn=>btn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(btn.dataset.link);btn.textContent='Copied';}catch{alert('Copy failed. Select and copy the link manually.');}}));
+}
+async function load(){
+ const {data:{user},error:userError}=await supabaseClient.auth.getUser();
+ if(userError||!user||user.id!==OWNER_ID){window.location.replace('dashboard.html');return;}
+ const {data,error}=await supabaseClient.rpc('get_stockpilot_referral_admin_data');
+ if(error){document.getElementById('loading').innerHTML='<div class="error">Referral dashboard could not be loaded. '+escapeHtml(error.message)+'</div>';return;}
+ adminData=data||{};
+ document.getElementById('loading').style.display='none';
+ document.getElementById('adminContent').style.display='block';
+ render();
+}
+document.getElementById('recordPayoutBtn').addEventListener('click',async()=>{
+ const ids=[...document.querySelectorAll('.commission-select:checked')].map(el=>el.value);
+ const reference=document.getElementById('payoutReference').value.trim();
+ const notes=document.getElementById('payoutNotes').value.trim();
+ if(!ids.length){alert('Select at least one pending commission.');return;}
+ if(!reference){alert('Enter the bank transfer reference.');return;}
+ if(!confirm('Have you already completed this bank transfer successfully? Only continue if the money has been sent.'))return;
+ const button=document.getElementById('recordPayoutBtn');button.disabled=true;button.textContent='Recording…';
+ const {data,error}=await supabaseClient.rpc('record_stockpilot_referral_payout',{p_commission_ids:ids,p_payout_reference:reference,p_notes:notes||null});
+ button.disabled=false;button.textContent='Record selected payout';
+ if(error){alert('Payout could not be recorded: '+error.message);return;}
+ document.getElementById('payoutReference').value='';document.getElementById('payoutNotes').value='';
+ await load();
+ alert('Payout recorded. StockPilot has not sent the bank transfer.');
+});
+load();
+</script>
+</body>
+</html>
