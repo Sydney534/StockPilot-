@@ -325,6 +325,8 @@ const supabaseClient = window.supabase.createClient(
     const allowedPlans = ['basic', 'business', 'professional'];
     const requestedPlan = new URLSearchParams(window.location.search).get('plan');
     const selectedPlan = allowedPlans.includes(requestedPlan) ? requestedPlan : null;
+    const rawReferralCode = new URLSearchParams(window.location.search).get('ref');
+    const referralCode = rawReferralCode && /^[a-z0-9_-]{3,24}$/i.test(rawReferralCode) ? rawReferralCode.toUpperCase() : null;
     const selectedPlanNotice = document.getElementById('selectedPlanNotice');
     if (requestedPlan && allowedPlans.includes(requestedPlan)) {
       const planNames = { basic: 'Basic', business: 'Business', professional: 'Professional' };
@@ -370,7 +372,8 @@ document.getElementById('signupForm').addEventListener('submit', async function 
         full_name: fullName,
         business_name: businessName,
         phone: phone,
-        selected_plan: selectedPlan
+        selected_plan: selectedPlan,
+        referral_code: referralCode
       }
     }
   });
