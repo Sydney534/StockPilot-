@@ -49,8 +49,8 @@ Deno.serve(async (req: Request) => {
   const serviceKey = getServiceKey();
   const paystackSecret = Deno.env.get("PAYSTACK_SECRET_KEY");
 
-  if (!supabaseUrl || !publishableRaw || !serviceKey || !paystackSecret?.startsWith("sk_test_")) {
-    return json({ error: "Payment verification is not configured for test mode." }, 503);
+  if (!supabaseUrl || !publishableRaw || !serviceKey || !paystackSecret || !/^sk_(test|live)_/.test(paystackSecret)) {
+    return json({ error: "Payment verification is not configured." }, 503);
   }
 
   const publishableKey = readKey(publishableRaw);
@@ -112,6 +112,19 @@ Deno.serve(async (req: Request) => {
     metadata.stockpilot_reference === reference;
 
   if (!valid) return json({ error: "Paystack has not confirmed this payment yet." }, 409);
+
+  const paystackFeeKobo = Number.isSafeInteger(Number(transaction?.fees))
+    ? Math.max(0, Number(transaction.fees))
+    : 0;
+  const { error: feeUpdateError } = await admin.from("payment_transactions")
+    .update({ paystack_fee_kobo: paystackFeeKobo })
+    .eq("reference", reference)
+    .eq("status", "pending");
+
+  if (feeUpdateError) {
+    console.error("Could not save verified Paystack fee:", feeUpdateError.message);
+    return json({ error: "Could not record payment processing fee." }, 500);
+  }
 
   const { data: completed, error: completionError } = await admin.rpc(
     "complete_stockpilot_payment",
