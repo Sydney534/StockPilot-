@@ -29,6 +29,8 @@ create table if not exists public.referral_payouts (
   created_at timestamptz not null default now()
 );
 
+create unique index if not exists referral_payouts_payout_reference_uidx on public.referral_payouts (payout_reference);
+
 create table if not exists public.referral_commissions (
   id uuid primary key default gen_random_uuid(),
   payment_reference text not null unique references public.payment_transactions(reference) on delete restrict,
