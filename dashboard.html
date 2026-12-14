@@ -1449,6 +1449,21 @@ opacity:1;
     position:relative;
   }
 
+  .premium-card.plan-selected {
+    border:2px solid #7665d8 !important;
+    box-shadow:0 0 0 3px rgba(118,101,216,.16);
+  }
+  .premium-selected-label {
+    display:inline-block;
+    margin:0 0 10px;
+    padding:5px 9px;
+    border-radius:20px;
+    background:#eeeaff;
+    color:#51418e;
+    font-size:11px;
+    font-weight:700;
+  }
+
   .premium-price {
     font-size:30px;
     font-weight:800;
@@ -4981,11 +4996,39 @@ backFromAccount.addEventListener("click", function() {
 });
     const openPremium =
   document.getElementById("openPremium");
-    openPremium.addEventListener("click", function() {
+    async function showPremiumWithSelectedPlan() {
   closeSideDrawer();
   premiumView.style.display = "block";
   setDashboardScrollLocked(true);
-});
+
+  document.querySelectorAll("#premiumView .premium-card").forEach(card => {
+    card.classList.remove("plan-selected");
+    const label = card.querySelector(".premium-selected-label");
+    if (label) label.remove();
+  });
+
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  const selectedPlan = user?.user_metadata?.selected_plan;
+  if (!["basic", "business", "professional"].includes(selectedPlan)) return;
+
+  const planButton = document.querySelector('#premiumView .premium-action[data-plan="' + selectedPlan + '"]');
+  const selectedCard = planButton?.closest(".premium-card");
+  if (!selectedCard) return;
+
+  selectedCard.classList.add("plan-selected");
+  const label = document.createElement("span");
+  label.className = "premium-selected-label";
+  label.textContent = "Your selected plan";
+  selectedCard.insertBefore(label, selectedCard.firstChild);
+  const details = selectedCard.querySelector(".premium-details");
+  const toggle = details?.querySelector(".premium-toggle");
+  if (details && !details.classList.contains("active")) {
+    details.classList.add("active");
+    if (toggle) toggle.querySelector(".premium-plus").textContent = "−";
+  }
+}
+
+    openPremium.addEventListener("click", showPremiumWithSelectedPlan);
 
 const premiumView =
   document.getElementById("premiumView");
@@ -5006,8 +5049,7 @@ const backFromPremium =
 document.getElementById("subscriptionGateChoosePlan").addEventListener("click", function() {
   const gate = document.getElementById("subscriptionGateView");
   if (gate) gate.style.display = "none";
-  premiumView.style.display = "block";
-  setDashboardScrollLocked(true);
+  showPremiumWithSelectedPlan();
 });
 
 document.getElementById("subscriptionGateTryAgain").addEventListener("click", async function() {
