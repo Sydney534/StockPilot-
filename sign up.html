@@ -324,7 +324,7 @@ const supabaseClient = window.supabase.createClient(
 );
     const allowedPlans = ['basic', 'business', 'professional'];
     const requestedPlan = new URLSearchParams(window.location.search).get('plan');
-    const selectedPlan = allowedPlans.includes(requestedPlan) ? requestedPlan : 'business';
+    const selectedPlan = allowedPlans.includes(requestedPlan) ? requestedPlan : null;
     const selectedPlanNotice = document.getElementById('selectedPlanNotice');
     if (requestedPlan && allowedPlans.includes(requestedPlan)) {
       const planNames = { basic: 'Basic', business: 'Business', professional: 'Professional' };
