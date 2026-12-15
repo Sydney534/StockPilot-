@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#252047">
+  <title>About StockPilot</title>
+  <style>
+    :root { --navy:#252047; --purple:#7665d8; --page:#f7f6fc; --muted:#77758a; --border:#e9e7f1; --white:#fff; }
+    [data-theme="dark"] { --navy:#fff; --page:#000; --muted:#bdbdbd; --border:#292929; --white:#0d0d0d; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--page); color:var(--navy); font-family:Arial,sans-serif; }
+    header { display:flex; align-items:center; gap:14px; padding:17px 6%; background:var(--white); border-bottom:1px solid var(--border); }
+    .back { border:1px solid var(--border); background:var(--white); color:var(--navy); border-radius:9px; padding:10px 13px; font-weight:700; cursor:pointer; }
+    .brand { font-size:21px; font-weight:800; letter-spacing:-1px; }
+    .brand span { color:var(--purple); }
+    main { width:min(760px,90%); margin:34px auto 50px; }
+    .hero,.panel { background:var(--white); border:1px solid var(--border); border-radius:16px; padding:25px; margin-bottom:15px; }
+    .hero { text-align:center; padding:38px 20px; }
+    .hero .brand { font-size:38px; }
+    .tagline { color:var(--muted); font-size:13px; margin:10px 0 0; }
+    h1 { font-size:23px; margin:0 0 10px; }
+    h2 { font-size:16px; margin:0 0 9px; }
+    p { color:var(--muted); font-size:13px; line-height:1.75; margin:0; }
+    .closing { text-align:center; padding:12px 0 0; font-weight:700; }
+    footer { text-align:center; color:var(--muted); font-size:12px; padding:0 15px 25px; }
+  </style>
+</head>
+<body>
+  <header>
+    <button class="back" type="button" onclick="history.length > 1 ? history.back() : location.replace('dashboard.html')">← Back</button>
+    <div class="brand">Stock<span>Pilot</span></div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="brand">Stock<span>Pilot</span></div>
+      <p class="tagline">Know your stock. Grow your business.</p>
+    </section>
+    <section class="panel">
+      <h1>About StockPilot</h1>
+      <p>StockPilot is an inventory management platform designed for clothing businesses. It helps business owners organise products, track sizes and colours, monitor stock levels, record sales and understand business performance in one place.</p>
+    </section>
+    <section class="panel">
+      <h2>Why StockPilot?</h2>
+      <p>Managing a clothing business involves keeping track of many products, variants and sales. StockPilot brings these records together to make everyday inventory management clearer and more organised.</p>
+    </section>
+    <section class="panel">
+      <h2>Our mission</h2>
+      <p>To make managing a clothing business simpler, more organised and more accessible.</p>
+    </section>
+    <section class="panel">
+      <h2>Our vision</h2>
+      <p>To become a trusted business management platform that helps clothing businesses operate with confidence and grow.</p>
+    </section>
+    <p class="closing">Built for business. Designed for growth.</p>
+  </main>
+  <footer>© 2026 StockPilot. All rights reserved.</footer>
+</body>
+</html>
