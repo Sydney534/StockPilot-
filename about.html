@@ -11,7 +11,22 @@
     * { box-sizing:border-box; }
     body { margin:0; background:var(--page); color:var(--navy); font-family:Arial,sans-serif; }
     header { display:flex; align-items:center; gap:14px; padding:17px 6%; background:var(--white); border-bottom:1px solid var(--border); }
-    .back { border:1px solid var(--border); background:var(--white); color:var(--navy); border-radius:9px; padding:10px 13px; font-weight:700; cursor:pointer; }
+    .back-button {
+      background: #7665d8 !important;
+      color: white !important;
+      border: 1px solid #7665d8 !important;
+      border-radius: 10px;
+      padding: 10px 15px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+      transition: background 0.25s ease;
+    }
+    [data-theme="dark"] .back-button {
+      background: #51418e !important;
+      color: #eeeaff !important;
+      border-color: #7665d8 !important;
+    }
     .brand { font-size:21px; font-weight:800; letter-spacing:-1px; }
     .brand span { color:var(--purple); }
     main { width:min(760px,90%); margin:34px auto 50px; }
@@ -28,7 +43,7 @@
 </head>
 <body>
   <header>
-    <button class="back" type="button" onclick="history.length > 1 ? history.back() : location.replace('dashboard.html')">← Back</button>
+    <button class="back-button" type="button" onclick="history.length > 1 ? history.back() : location.replace('dashboard.html')">← Back</button>
     <div class="brand">Stock<span>Pilot</span></div>
   </header>
   <main>
@@ -54,6 +69,6 @@
     </section>
     <p class="closing">Built for business. Designed for growth.</p>
   </main>
-  <footer>© 2026 StockPilot. All rights reserved.</footer>
+  <footer><strong>Founder &amp; CEO: Sydney</strong><br><br>© 2026 StockPilot. All rights reserved.</footer>
 </body>
 </html>
