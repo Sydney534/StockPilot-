@@ -777,6 +777,9 @@
       <button class="menu-item" type="button" id="openHelpSupport">
   ❓ Help &amp; Support
       </button>
+      <button class="menu-item" type="button" id="openAboutStockPilot">
+  ℹ️ About StockPilot
+      </button>
       <button class="menu-item" type="button" id="openReferralAdmin" style="display:none;">
   📊 Referral management
       </button>
@@ -1725,6 +1728,35 @@ opacity:1;
 
 </section>
 
+<section id="aboutStockPilotView" style="display:none;position:fixed;inset:0;z-index:2100;background:var(--page);color:var(--navy);padding:20px;overflow-y:auto;">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:24px;">
+    <button id="backFromAboutStockPilot" type="button" class="back-button">← Back</button>
+    <h2 style="margin:0;font-size:20px;">About StockPilot</h2>
+  </div>
+  <div style="max-width:760px;margin:0 auto;">
+    <div class="panel" style="text-align:center;padding:30px 20px;margin-bottom:16px;">
+      <div style="font-size:34px;font-weight:800;letter-spacing:-1.5px;color:#252047;">Stock<span style="color:#7665d8;">Pilot</span></div>
+      <p style="color:var(--muted);font-size:13px;margin:10px 0 0;">Know your stock. Grow your business.</p>
+    </div>
+    <div class="panel" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 10px;">What is StockPilot?</h3>
+      <p style="color:var(--muted);font-size:13px;line-height:1.75;margin:0;">StockPilot is an inventory management platform designed for clothing businesses. It helps business owners organise products, track sizes and colours, monitor stock levels, record sales and understand business performance in one place.</p>
+    </div>
+    <div class="panel" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 10px;">Why StockPilot?</h3>
+      <p style="color:var(--muted);font-size:13px;line-height:1.75;margin:0;">Managing a clothing business involves keeping track of many products, variants and sales. StockPilot brings these records together to make everyday inventory management clearer and more organised.</p>
+    </div>
+    <div class="panel" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 10px;">Our mission</h3>
+      <p style="color:var(--muted);font-size:13px;line-height:1.75;margin:0;">To make managing a clothing business simpler, more organised and more accessible.</p>
+    </div>
+    <div class="panel" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 10px;">Our vision</h3>
+      <p style="color:var(--muted);font-size:13px;line-height:1.75;margin:0;">To become a trusted business management platform that helps clothing businesses operate with confidence and grow.</p>
+    </div>
+    <p style="text-align:center;color:var(--muted);font-size:12px;padding:8px 0 22px;">Built for business. Designed for growth.</p>
+  </div>
+</section>
 
 <section id="helpSupportView" style="display:none;position:fixed;inset:0;z-index:2100;background:var(--page);color:var(--navy);padding:20px;overflow-y:auto;">
   <div style="display:flex;align-items:center;gap:14px;margin-bottom:22px;">
@@ -5167,6 +5199,25 @@ backFromDataManagement.addEventListener("click", function() {
   dataManagementView.style.display = "none";
   moreMenu.style.display = "block";
 
+  requestAnimationFrame(function() {
+    moreMenu.classList.add("drawer-open");
+  });
+});
+
+const openAboutStockPilot = document.getElementById("openAboutStockPilot");
+const aboutStockPilotView = document.getElementById("aboutStockPilotView");
+const backFromAboutStockPilot = document.getElementById("backFromAboutStockPilot");
+
+openAboutStockPilot.addEventListener("click", function() {
+  closeSideDrawer();
+  aboutStockPilotView.style.display = "block";
+  setDashboardScrollLocked(true);
+});
+
+backFromAboutStockPilot.addEventListener("click", function() {
+  aboutStockPilotView.style.display = "none";
+  setDashboardScrollLocked(false);
+  moreMenu.style.display = "block";
   requestAnimationFrame(function() {
     moreMenu.classList.add("drawer-open");
   });
