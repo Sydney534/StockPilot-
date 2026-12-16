@@ -1341,12 +1341,6 @@ opacity:1;
     <a href="reset-password.html" style="display:block;text-align:center;text-decoration:none;width:100%;box-sizing:border-box;padding:12px;background:#7665d8;color:white;border-radius:9px;font-weight:600;margin-top:12px;">Change password</a>
     <button id="signOutAllDevicesBtn" type="button" style="width:100%;padding:12px;background:transparent;color:var(--text);border:1px solid var(--border);border-radius:9px;font-weight:600;margin-top:10px;">Sign out of all devices</button>
   </div>
-  <div class="panel" style="margin-top:18px;border:1px solid #dc4545;">
-    <h3 style="color:#dc4545;">Delete Account</h3>
-    <p style="color:var(--muted);font-size:13px;line-height:1.55;">Permanently delete your StockPilot login and all associated business data. This cannot be undone.</p>
-    <button id="deleteAccountBtn" type="button" style="width:100%;padding:12px;background:#dc3545;color:white;border:0;border-radius:9px;font-weight:700;margin-top:8px;">Delete my account permanently</button>
-  </div>
-
 
   <div class="panel" id="businessStaffPanel" style="display:none;margin-top:18px;">
     <h3>Staff accounts</h3>
@@ -1424,6 +1418,18 @@ opacity:1;
         Checking your active products...
       </p>
     </div>
+  </div>
+
+  <div style="margin-top:26px;padding:18px;border:1px solid rgba(220,69,69,.28);border-radius:16px;background:rgba(220,69,69,.035);">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+      <span style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:rgba(220,69,69,.10);color:#dc4545;font-size:18px;" aria-hidden="true">!</span>
+      <div>
+        <h3 style="margin:0;color:#dc4545;font-size:15px;">Danger zone</h3>
+        <span style="font-size:11px;color:var(--muted);">Permanent account action</span>
+      </div>
+    </div>
+    <p style="margin:10px 0 14px;color:var(--muted);font-size:13px;line-height:1.6;">Deleting your account permanently removes your StockPilot login and its associated business data. This action cannot be undone.</p>
+    <button id="deleteAccountBtn" type="button" style="display:block;width:100%;min-height:44px;padding:11px 14px;background:transparent;color:#dc4545;border:1px solid rgba(220,69,69,.55);border-radius:10px;font-weight:700;">Delete account</button>
   </div>
 
     </section>
