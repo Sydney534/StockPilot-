@@ -916,6 +916,7 @@
         <div class="sales-filter-actions">
           <button type="button" class="primary" id="generateBusinessReport">Generate report</button>
           <button type="button" class="secondary" id="exportBusinessReport" disabled>Export CSV</button>
+          <button type="button" class="secondary" id="exportBusinessReportPNG" disabled>Save report image</button>
         </div>
       </div>
       <div class="sales-summary">
@@ -2016,6 +2017,9 @@ const supabaseClient = window.supabase.createClient(
     function addActivity(message) {
       activity.unshift({ message, time: new Date().toLocaleString() });
       activity = activity.slice(0, 8);
+      if (activityStorageKey) localStorage.setItem(activityStorageKey, JSON.stringify(activity));
+      const list = $("activityList");
+      if (list) list.innerHTML = activity.map(item => '<div class="activity-item"><strong>' + escapeHTML(item.message) + '</strong><br>' + escapeHTML(item.time) + '</div>').join("");
     }
     async function syncLowStockNotifications(userId) {
   const lowStockVariants = products.filter(p =>
@@ -3159,6 +3163,11 @@ populateStockTransferForm();
     return;
   }
 
+  const lastBackup = localStorage.getItem("stockpilot_last_backup_" + (stockPilotBusinessOwnerId || user.id));
+  document.getElementById("dataLastBackup").textContent = lastBackup
+    ? new Date(lastBackup).toLocaleString("en-NG")
+    : "No backup yet";
+
   document.getElementById("dataProductCount").textContent =
     productIds.length;
 
@@ -3215,7 +3224,7 @@ populateStockTransferForm();
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
-      localStorage.setItem("stockpilot_last_backup", backup.createdAt);
+      localStorage.setItem("stockpilot_last_backup_" + backup.ownerId, backup.createdAt);
       const lastBackup = document.getElementById("dataLastBackup");
       if (lastBackup) lastBackup.textContent = new Date(backup.createdAt).toLocaleString("en-NG");
       notify("Backup downloaded. Keep it somewhere safe.");
@@ -4592,12 +4601,21 @@ if (variantError) {
   productId: savedProduct.id,
   name,
   category,
+  price: sellingPrice,
+  costPrice: costPrice,
   size,
   colour,
   qty
 };
 
   products.push(product);
+  const { error: inventoryNoticeError } = await supabaseClient.from("notifications").insert({
+    user_id: stockPilotBusinessOwnerId || user.id,
+    category: "inventory",
+    title: "New product added",
+    message: name + " was added to your inventory."
+  });
+  if (inventoryNoticeError) console.error("Could not create product notification:", inventoryNoticeError);
   addActivity("Product added: " + name);
   save();
   render();
@@ -4748,6 +4766,91 @@ async function loadBusinessReports() {
       : "No sales were found for the selected period.";
   }
   if (exportButton) exportButton.disabled = currentBusinessReportRows.length === 0;
+  const imageButton = document.getElementById("exportBusinessReportPNG");
+  if (imageButton) imageButton.disabled = currentBusinessReportRows.length === 0;
+}
+
+function exportBusinessReportPNG() {
+  if (!currentBusinessReportRows.length) {
+    notify("Generate a report before saving an image.");
+    return;
+  }
+  const canvas = document.createElement("canvas");
+  const width = 1400;
+  const rowHeight = 46;
+  const rowsToDraw = currentBusinessReportRows.slice(0, 24);
+  canvas.width = width;
+  canvas.height = 570 + rowsToDraw.length * rowHeight;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#252047";
+  ctx.font = "bold 48px Arial";
+  ctx.fillText("StockPilot Business Report", 70, 90);
+  ctx.fillStyle = "#7665d8";
+  ctx.font = "24px Arial";
+  ctx.fillText("Generated " + new Date().toLocaleString("en-NG"), 70, 135);
+  const summary = [
+    ["Sales", document.getElementById("businessReportSales").textContent],
+    ["Revenue", document.getElementById("businessReportRevenue").textContent],
+    ["Units", document.getElementById("businessReportUnits").textContent],
+    ["Cost of goods", document.getElementById("businessReportCOGS").textContent],
+    ["Gross profit", document.getElementById("businessReportProfit").textContent]
+  ];
+  summary.forEach((item, index) => {
+    const x = 70 + (index % 3) * 420;
+    const y = 210 + Math.floor(index / 3) * 105;
+    ctx.fillStyle = "#f3f0ff";
+    ctx.fillRect(x, y, 380, 78);
+    ctx.fillStyle = "#7665d8";
+    ctx.font = "20px Arial";
+    ctx.fillText(item[0], x + 18, y + 28);
+    ctx.fillStyle = "#252047";
+    ctx.font = "bold 27px Arial";
+    ctx.fillText(item[1], x + 18, y + 62);
+  });
+  let y = 455;
+  ctx.fillStyle = "#252047";
+  ctx.font = "bold 19px Arial";
+  const columns = [70, 330, 730, 880, 1060, 1230];
+  ["Date","Product","Qty","Revenue","Cost","Profit"].forEach((label,i)=>ctx.fillText(label,columns[i],y));
+  y += 25;
+  rowsToDraw.forEach((sale,index) => {
+    const qty = Number(sale.quantity || 0);
+    const revenue = Number(sale.total_amount || 0);
+    const cost = Number(sale.cost_price || 0) * qty;
+    const values = [
+      new Date(sale.created_at).toLocaleDateString("en-NG"),
+      String(sale.product_name || "").slice(0,24),
+      String(qty),
+      "₦" + revenue.toLocaleString("en-NG"),
+      "₦" + cost.toLocaleString("en-NG"),
+      "₦" + (revenue-cost).toLocaleString("en-NG")
+    ];
+    ctx.fillStyle = index % 2 ? "#f7f6fc" : "#ffffff";
+    ctx.fillRect(55,y,width-110,rowHeight);
+    ctx.fillStyle = "#333044";
+    ctx.font = "17px Arial";
+    values.forEach((value,i)=>ctx.fillText(value,columns[i],y+29));
+    y += rowHeight;
+  });
+  if (currentBusinessReportRows.length > rowsToDraw.length) {
+    ctx.fillStyle = "#666";
+    ctx.font = "16px Arial";
+    ctx.fillText("Showing first 24 of " + currentBusinessReportRows.length + " sales records. Export CSV for the complete dataset.",70,y+28);
+  }
+  canvas.toBlob(blob => {
+    if (!blob) { notify("Could not create the report image."); return; }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "StockPilot-Business-Report-" + new Date().toISOString().slice(0,10) + ".png";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    notify("Report image saved to downloads. You can move it to your gallery.");
+  }, "image/png");
 }
 
 function exportBusinessReportCSV() {
@@ -4792,6 +4895,7 @@ function exportBusinessReportCSV() {
 
 document.getElementById("generateBusinessReport").addEventListener("click", loadBusinessReports);
 document.getElementById("exportBusinessReport").addEventListener("click", exportBusinessReportCSV);
+document.getElementById("exportBusinessReportPNG").addEventListener("click", exportBusinessReportPNG);
 
    async function loadDashboardData() {
      const branchesReady = await loadStockPilotBranches();
