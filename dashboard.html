@@ -1339,6 +1339,11 @@ opacity:1;
     <a href="reset-password.html" style="display:block;text-align:center;text-decoration:none;width:100%;box-sizing:border-box;padding:12px;background:#7665d8;color:white;border-radius:9px;font-weight:600;margin-top:12px;">Change password</a>
     <button id="signOutAllDevicesBtn" type="button" style="width:100%;padding:12px;background:transparent;color:var(--text);border:1px solid var(--border);border-radius:9px;font-weight:600;margin-top:10px;">Sign out of all devices</button>
   </div>
+  <div class="panel" style="margin-top:18px;border:1px solid #dc4545;">
+    <h3 style="color:#dc4545;">Delete Account</h3>
+    <p style="color:var(--muted);font-size:13px;line-height:1.55;">Permanently delete your StockPilot login and all associated business data. This cannot be undone.</p>
+    <button id="deleteAccountBtn" type="button" style="width:100%;padding:12px;background:#dc3545;color:white;border:0;border-radius:9px;font-weight:700;margin-top:8px;">Delete my account permanently</button>
+  </div>
 
 
   <div class="panel" id="businessStaffPanel" style="display:none;margin-top:18px;">
@@ -4836,7 +4841,34 @@ document.getElementById("clearSalesFilter").addEventListener("click", () => {
   $("salesEndDate").value = "";
   loadSales();
 });
-    document.getElementById("signOutAllDevicesBtn").addEventListener("click", async function () {
+    document.getElementById("deleteAccountBtn")?.addEventListener("click", async function () {
+  const button = this;
+  const firstConfirm = window.confirm("Permanently delete your StockPilot account and ALL associated data? This cannot be undone.");
+  if (!firstConfirm) return;
+  const typed = window.prompt('Type DELETE MY STOCKPILOT ACCOUNT to confirm permanent deletion:');
+  if (typed !== "DELETE MY STOCKPILOT ACCOUNT") {
+    if (typed !== null) notify("Confirmation did not match. Nothing was deleted.");
+    return;
+  }
+  button.disabled = true;
+  button.textContent = "Deleting account...";
+  try {
+    const { data, error } = await supabaseClient.functions.invoke("delete-account", {
+      body: { confirmation: "DELETE MY STOCKPILOT ACCOUNT" }
+    });
+    if (error || data?.error || !data?.success) throw new Error(data?.error || error?.message || "Account deletion failed.");
+    await supabaseClient.auth.signOut({ scope: "global" });
+    localStorage.removeItem(ACTIVITY_KEY + "_" + (await supabaseClient.auth.getUser()).data?.user?.id);
+    window.location.replace("index.html");
+  } catch (error) {
+    console.error("Account deletion failed:", error);
+    alert(error?.message || "Account deletion failed. Please contact StockPilot support.");
+    button.disabled = false;
+    button.textContent = "Delete my account permanently";
+  }
+});
+
+document.getElementById("signOutAllDevicesBtn").addEventListener("click", async function () {
   const button = this;
   button.disabled = true;
   button.textContent = "Signing out...";
