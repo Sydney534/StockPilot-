@@ -1277,29 +1277,17 @@
 
   </div>
 
-      <div class="panel" style="margin-top:22px;padding:16px;">
-
-  <h3 style="font-size:15px;margin:0 0 12px;">Account</h3>
-
-  <button
-    id="logoutBtn"
-    type="button"
-    style="
-      width:100%;
-      padding:11px;
-      background:#dc3545;
-      color:white;
-      border:0;
-      border-radius:9px;
-      font-size:13px;
-      font-weight:600;
-      cursor:pointer;
-    "
-  >
-    Log Out
-  </button>
-
+      <div style="margin-top:22px;padding:18px;border:1px solid rgba(220,69,69,.28);border-radius:16px;background:rgba(220,69,69,.035);">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+      <span style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:rgba(220,69,69,.10);color:#dc4545;font-size:18px;" aria-hidden="true">↪</span>
+      <div>
+        <h3 style="margin:0;color:#dc4545;font-size:15px;">Sign out</h3>
+        <span style="font-size:11px;color:var(--muted);">End this session on this device</span>
       </div>
+    </div>
+    <p style="margin:10px 0 14px;color:var(--muted);font-size:13px;line-height:1.6;">You can sign back in anytime with your StockPilot account.</p>
+    <button id="logoutBtn" type="button" style="display:block;width:100%;min-height:44px;padding:11px 14px;background:transparent;color:#dc4545;border:1px solid rgba(220,69,69,.55);border-radius:10px;font-weight:700;">Log out</button>
+  </div>
 
   </div>
   </div>
@@ -1859,12 +1847,16 @@ opacity:1;
       <button class="primary" id="restoreArchivedProducts" type="button">Restore Archived Products</button>
     </div>
   </div>
-  <div class="panel data-panel">
-    <h3 style="color:#dc4545;">Danger Zone</h3>
-    <p>This archives all products and sales. It does not delete your login or business profile. You can restore the records later.</p>
-    <div class="data-actions">
-      <button id="resetBusinessData" type="button" style="width:100%;padding:14px;border:0;border-radius:10px;background:#dc4545;color:white;font-weight:700;">Archive All Business Data</button>
+  <div class="data-panel" style="margin-top:18px;padding:18px;border:1px solid rgba(220,69,69,.28);border-radius:16px;background:rgba(220,69,69,.035);">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+      <span style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:rgba(220,69,69,.10);color:#dc4545;font-size:18px;" aria-hidden="true">!</span>
+      <div>
+        <h3 style="margin:0;color:#dc4545;font-size:15px;">Danger zone</h3>
+        <span style="font-size:11px;color:var(--muted);">Archive business records</span>
+      </div>
     </div>
+    <p style="margin:10px 0 14px;color:var(--muted);font-size:13px;line-height:1.6;">This archives all products and sales. Your login and business profile remain intact, and archived records can be restored later.</p>
+    <button id="resetBusinessData" type="button" style="display:block;width:100%;min-height:44px;padding:11px 14px;background:transparent;color:#dc4545;border:1px solid rgba(220,69,69,.55);border-radius:10px;font-weight:700;">Archive all business data</button>
   </div>
   <div class="panel data-panel">
     <h3>Activity Log</h3>
