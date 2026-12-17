@@ -67,6 +67,19 @@
     .help-faq p { color:var(--muted); font-size:12px; line-height:1.6; margin:9px 0 2px; }
     .help-contact-card { border-color:rgba(118,101,216,.28); }
     .help-whatsapp-button { display:flex; align-items:center; justify-content:center; min-height:46px; text-align:center; text-decoration:none; font-size:13px; }
+    .professional-notes-field textarea {
+      display:block;width:100%;min-height:92px;padding:13px 14px;
+      border:1px solid var(--border);border-radius:12px;
+      background:var(--white);color:var(--text);font:inherit;font-size:13px;
+      line-height:1.55;resize:vertical;outline:none;
+      box-shadow:0 2px 8px rgba(37,32,71,.04);
+      transition:border-color .18s ease,box-shadow .18s ease;
+    }
+    .professional-notes-field textarea::placeholder { color:var(--muted);opacity:.85; }
+    .professional-notes-field textarea:focus {
+      border-color:var(--purple);
+      box-shadow:0 0 0 3px rgba(118,101,216,.13);
+    }
     button, input, select { font: inherit; }
     button { cursor: pointer; }
     .topbar { background: var(--white); border-bottom: 1px solid var(--border); padding: 17px 22px; display: flex; align-items: center; justify-content: space-between; gap: 14px; position: sticky; top: 0; z-index: 5; }
@@ -825,7 +838,7 @@
           <div class="field"><label for="supplierPhone">Phone number</label><input id="supplierPhone" maxlength="40" placeholder="Phone number (optional)"></div>
           <div class="field"><label for="supplierEmail">Email</label><input id="supplierEmail" type="email" maxlength="160" placeholder="Email (optional)"></div>
           <div class="field"><label for="supplierAddress">Address</label><input id="supplierAddress" maxlength="240" placeholder="Supplier address (optional)"></div>
-          <div class="field"><label for="supplierNotes">Notes</label><textarea id="supplierNotes" rows="2" maxlength="1000" placeholder="Products supplied, payment terms, or other notes"></textarea></div>
+          <div class="field professional-notes-field"><label for="supplierNotes">Notes</label><textarea id="supplierNotes" rows="3" maxlength="1000" placeholder="Add supplier details, payment terms, or anything worth remembering..."></textarea></div>
           <button type="submit" class="primary" id="saveSupplierButton">Add supplier</button>
           <p id="supplierMessage" class="notice" aria-live="polite"></p>
         </form>
@@ -1846,20 +1859,21 @@ opacity:1;
       <button class="primary" id="restoreArchivedProducts" type="button">Restore Archived Products</button>
     </div>
   </div>
+  <div class="panel data-panel">
+    <h3>Activity Log</h3>
+    <p class="data-help">A record of data-management actions. This is separate from your notifications.</p>
+    <div id="dataActivityLog"><p style="color:var(--muted);">No data-management activity yet.</p></div>
+  </div>
   <div class="data-panel" style="margin-top:18px;padding:18px;border:1px solid rgba(220,69,69,.28);border-radius:16px;background:rgba(220,69,69,.035);">
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
       <span style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:rgba(220,69,69,.10);color:#dc4545;font-size:18px;" aria-hidden="true">!</span>
       <div>
         <h3 style="margin:0;color:#dc4545;font-size:15px;">Danger zone</h3>
-        <span style="font-size:11px;color:var(--muted);">Archive business records</span>
+        <span style="font-size:11px;color:var(--muted);">Permanent business-data deletion</span>
       </div>
     </div>
-    <p style="margin:10px 0 14px;color:var(--muted);font-size:13px;line-height:1.6;">This archives all products and sales. Your login and business profile remain intact, and archived records can be restored later.</p>
-    <button id="resetBusinessData" type="button" style="display:block;width:100%;min-height:44px;padding:11px 14px;background:transparent;color:#dc4545;border:1px solid rgba(220,69,69,.55);border-radius:10px;font-weight:700;">Archive all business data</button>
-  </div>
-  <div class="panel data-panel">
-    <h3>Activity Log</h3>
-    <div id="dataActivityLog"><p style="color:var(--muted);">Data management actions will be shown here.</p></div>
+    <p style="margin:10px 0 14px;color:var(--muted);font-size:13px;line-height:1.6;">Permanently deletes this business's products, stock variants, sales, branches, suppliers, staff access records, notifications and business profile. Your StockPilot login and subscription/payment history remain.</p>
+    <button id="resetBusinessData" type="button" style="display:block;width:100%;min-height:44px;padding:11px 14px;background:transparent;color:#dc4545;border:1px solid rgba(220,69,69,.55);border-radius:10px;font-weight:700;">Delete all business data</button>
   </div>
 </section>
     <section id="notificationsView" style="
@@ -1996,6 +2010,12 @@ const supabaseClient = window.supabase.createClient(
       } catch (error) {
         activity = [];
       }
+      const list = $("activityList");
+      if (list) {
+        list.innerHTML = activity.length
+          ? activity.map(item => '<div class="activity-item"><strong>' + escapeHTML(item.message) + '</strong><br>' + escapeHTML(item.time) + '</div>').join("")
+          : "No activity yet. Add a product or record your first sale.";
+      }
     }
     function save() {
       if (productsStorageKey) {
@@ -2089,6 +2109,11 @@ const supabaseClient = window.supabase.createClient(
     }
 
 async function loadProductUsage(effectivePlan) {
+  const card = document.getElementById("productUsageCard");
+  const plan = (effectivePlan || "basic").toLowerCase();
+  if (card) card.style.display = plan === "professional" ? "none" : "";
+  if (plan === "professional") return;
+
   const countTarget = document.getElementById("productUsageCount");
   const hintTarget = document.getElementById("productUsageHint");
   const barTarget = document.getElementById("productUsageBar");
@@ -2117,16 +2142,6 @@ async function loadProductUsage(effectivePlan) {
   }
 
   const activeCount = count || 0;
-  const plan = (effectivePlan || "basic").toLowerCase();
-
-  if (plan === "professional") {
-    countTarget.textContent = activeCount + " active";
-    hintTarget.textContent = "Professional plan · Unlimited active products.";
-    barTarget.style.width = "0%";
-    barTarget.style.background = "#7665d8";
-    return;
-  }
-
   const safeLimit = plan === "business" ? 500 : (plan === "free" ? 15 : 50);
   const percentage = Math.min(100, Math.round((activeCount / safeLimit) * 100));
   const remaining = Math.max(0, safeLimit - activeCount);
@@ -2683,30 +2698,6 @@ async function createStockPilotBranch() {
     return;
   }
 
-  const { data: sourceVariants, error: sourceError } = await supabaseClient
-    .from("product_variants")
-    .select("product_id,size,colour,low_stock_threshold,sku")
-    .eq("branch_id", stockPilotActiveBranchId);
-  if (sourceError) {
-    await supabaseClient.from("business_branches").delete().eq("id", branch.id);
-    notify("Could not prepare stock for the new branch: " + sourceError.message);
-    return;
-  }
-
-  const copies = (sourceVariants || []).map(variant => ({
-    ...variant,
-    branch_id:branch.id,
-    quantity:0
-  }));
-  if (copies.length) {
-    const { error: copyError } = await supabaseClient.from("product_variants").insert(copies);
-    if (copyError) {
-      await supabaseClient.from("business_branches").delete().eq("id", branch.id);
-      notify("Branch was not completed because its product list could not be copied: " + copyError.message);
-      return;
-    }
-  }
-
   stockPilotActiveBranchId = branch.id;
   await loadDashboardData();
   notify("Branch created. Its starting stock quantities are zero.");
@@ -3037,42 +3028,9 @@ async function loadProducts() {
     return;
   }
 
-  let branchVariants = (variants || []).filter(
+  const branchVariants = (variants || []).filter(
     variant => variant.branch_id === stockPilotActiveBranchId
   );
-  const productsMissingHere = savedProducts.filter(product =>
-    !branchVariants.some(variant => variant.product_id === product.id)
-  );
-  const missingIds = new Set(productsMissingHere.map(product => product.id));
-  const variantTemplates = new Map();
-  (variants || []).forEach(variant => {
-    if (missingIds.has(variant.product_id)) {
-      const key = [variant.product_id,variant.size || "",variant.colour || ""].join("|");
-      if (!variantTemplates.has(key)) variantTemplates.set(key, variant);
-    }
-  });
-  const branchCopies = Array.from(variantTemplates.values()).map(variant => ({
-    product_id:variant.product_id,
-    size:variant.size,
-    colour:variant.colour,
-    low_stock_threshold:variant.low_stock_threshold,
-    sku:variant.sku,
-    quantity:0,
-    branch_id:stockPilotActiveBranchId
-  }));
-  if (branchCopies.length) {
-    const { error: copyError } = await supabaseClient.from("product_variants").insert(branchCopies);
-    if (copyError) {
-      notify("Some products are not yet set up in this branch: " + copyError.message);
-    } else {
-      const { data: refreshed, error: refreshError } = await supabaseClient
-        .from("product_variants")
-        .select("id,product_id,size,colour,quantity,low_stock_threshold,branch_id")
-        .in("product_id",productIds)
-        .eq("branch_id",stockPilotActiveBranchId);
-      if (!refreshError) branchVariants = refreshed || [];
-    }
-  }
 
   products = [];
 
@@ -3081,18 +3039,7 @@ async function loadProducts() {
       variant => variant.product_id === product.id
     );
 
-    if (productVariants.length === 0) {
-      products.push({
-  id: product.id,
-  name: product.name,
-  category: product.category,
-  price: product.price,
-  costPrice: product.cost_price,
-  size: "",
-  colour: "",
-  qty: 0
-});
-    } else {
+    if (productVariants.length > 0) {
       productVariants.forEach(variant => {
         products.push({
   id: variant.id,
@@ -3306,7 +3253,27 @@ populateStockTransferForm();
       await refreshAfterDataAction("Archived products have been restored.");
     }
 
+    function renderDataManagementActivity() {
+      const target = document.getElementById("dataActivityLog");
+      if (!target) return;
+      const key = "stockpilot_data_activity_v1_" + (stockPilotBusinessOwnerId || "unknown");
+      let entries = [];
+      try { entries = JSON.parse(localStorage.getItem(key) || "[]"); } catch (_) {}
+      target.innerHTML = entries.length
+        ? entries.map(item => '<div style="padding:10px 0;border-bottom:1px solid var(--border);"><strong style="font-size:13px;">' + escapeHTML(item.message) + '</strong><div style="font-size:11px;color:var(--muted);margin-top:4px;">' + escapeHTML(item.time) + '</div></div>').join("")
+        : '<p style="color:var(--muted);">No data-management activity yet.</p>';
+    }
+    function recordDataManagementActivity(message) {
+      const key = "stockpilot_data_activity_v1_" + (stockPilotBusinessOwnerId || "unknown");
+      let entries = [];
+      try { entries = JSON.parse(localStorage.getItem(key) || "[]"); } catch (_) {}
+      entries.unshift({ message, time: new Date().toLocaleString("en-NG") });
+      localStorage.setItem(key, JSON.stringify(entries.slice(0, 20)));
+      renderDataManagementActivity();
+    }
+
     async function refreshAfterDataAction(message) {
+      recordDataManagementActivity(message);
       await loadProducts();
       await loadDataOverview();
       await loadSales();
@@ -3343,16 +3310,19 @@ populateStockTransferForm();
         notify("Notifications marked as read.");
       });
       on("resetBusinessData", async () => {
-        const user = await getCurrentStockPilotUser();
-        if (!confirm("Archive every product and sale? Your login, business profile and recoverable records will remain.")) return;
-        const salesResult = await supabaseClient.from("sales")
-          .update({ archived_at: new Date().toISOString() })
-          .eq("user_id", stockPilotBusinessOwnerId || user.id).is("archived_at", null);
-        if (salesResult.error) throw salesResult.error;
-        const productResult = await supabaseClient.from("Product")
-          .update({ is_active: false }).eq("user_id", stockPilotBusinessOwnerId || user.id).eq("is_active", true);
-        if (productResult.error) throw productResult.error;
-        await refreshAfterDataAction("Business records archived. Use the recovery buttons to restore them.");
+        if (!confirm("Permanently delete ALL business data for this account? Products, stock, sales, branches, suppliers, staff access records, notifications and the business profile will be deleted. Your login and subscription/payment history will remain. This cannot be undone.")) return;
+        const typed = window.prompt('Type DELETE BUSINESS DATA to confirm:');
+        if (typed !== "DELETE BUSINESS DATA") {
+          if (typed !== null) notify("Confirmation did not match. Nothing was deleted.");
+          return;
+        }
+        const { data, error } = await supabaseClient.rpc("clear_my_business_data");
+        if (error || data?.success !== true) throw new Error(error?.message || "Business data could not be deleted.");
+        stockPilotActiveBranchId = null;
+        await loadStockPilotBranches();
+        await refreshAfterDataAction("All business data was permanently deleted.");
+        await loadDataOverview();
+        notify("All business data deleted. Your StockPilot account remains active.");
       });
       const fileInput = document.getElementById("backupFileInput");
       if (fileInput) fileInput.addEventListener("change", async () => {
