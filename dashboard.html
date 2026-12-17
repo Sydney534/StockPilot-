@@ -851,7 +851,7 @@
           <div class="field"><label for="transferSourceVariant">Stock item in this branch</label><select id="transferSourceVariant" required></select></div>
           <div class="field"><label for="transferDestinationBranch">Destination branch</label><select id="transferDestinationBranch" required></select></div>
           <div class="field"><label for="transferQuantity">Quantity to transfer</label><input id="transferQuantity" type="number" min="1" step="1" required placeholder="Enter quantity"></div>
-          <div class="field"><label for="transferNotes">Transfer note</label><input id="transferNotes" maxlength="500" placeholder="Optional note"></div>
+          <div class="field professional-notes-field"><label for="transferNotes">Transfer notes</label><textarea id="transferNotes" rows="2" maxlength="500" placeholder="Add a note about this stock transfer (optional)"></textarea></div>
           <button type="submit" class="primary" id="submitStockTransfer">Transfer stock</button>
           <p id="transferMessage" class="notice" aria-live="polite"></p>
         </form>
@@ -1816,7 +1816,7 @@ opacity:1;
     <button id="backFromDataManagement" type="button" class="back-button">← Back</button>
     <h2 style="margin:0;font-size:20px;">🗄️ Data Management</h2>
   </div>
-  <p style="color:var(--muted);font-size:14px;line-height:1.6;">Manage, protect and recover your StockPilot business data. Records are archived rather than permanently deleted.</p>
+  <p style="color:var(--muted);font-size:14px;line-height:1.6;">Back up, restore, export and manage your business records. Permanent deletion is available at the bottom of this page.</p>
   <div class="panel data-panel">
     <h3>Data Overview</h3>
     <p>Active products: <strong id="dataProductCount">0</strong></p>
@@ -5312,6 +5312,7 @@ openDataManagement.addEventListener("click", function() {
   }
   dataManagementView.style.display = "block";
   setDashboardScrollLocked(true);
+  renderDataManagementActivity();
   loadDataOverview();
 });
 
