@@ -4909,6 +4909,7 @@ document.getElementById("exportBusinessReportPNG").addEventListener("click", exp
      if (accessGranted) loadDashboardData();
    })();
     document.getElementById("openReferralAdmin")?.addEventListener("click", () => {
+  sessionStorage.setItem("stockpilot_return_to_referral_drawer", "1");
   window.location.href = "referrals.html";
 });
 
