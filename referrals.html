@@ -62,7 +62,7 @@ const money=kobo=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN'
 const dateText=value=>value?new Date(value).toLocaleString():'—';
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 let adminData=null;
-document.getElementById('backBtn').addEventListener('click',()=>{if(document.referrer && new URL(document.referrer).origin===window.location.origin && new URL(document.referrer).pathname.endsWith('/dashboard.html') && window.history.length>1){window.history.back();}else{window.location.href='dashboard.html';}});
+document.getElementById('backBtn').addEventListener('click',()=>{const cameFromDashboard=sessionStorage.getItem('stockpilot_return_to_referral_drawer')==='1';if(cameFromDashboard&&window.history.length>1){sessionStorage.removeItem('stockpilot_return_to_referral_drawer');window.history.back();}else{sessionStorage.removeItem('stockpilot_return_to_referral_drawer');window.location.replace('dashboard.html');}});
 function render(){
  const promoters=adminData.promoters||[], commissions=adminData.commissions||[], payouts=adminData.payouts||[];
  const pending=commissions.filter(c=>c.status==='pending');
