@@ -2108,7 +2108,7 @@ const supabaseClient = window.supabase.createClient(
   await loadSubscriptionDetails();
     }
 
-async function loadProductUsage(effectivePlan) {
+async function loadProductUsage(effectivePlan, accountOwnerId = null) {
   const card = document.getElementById("productUsageCard");
   const plan = (effectivePlan || "basic").toLowerCase();
   if (card) card.style.display = plan === "professional" ? "none" : "";
@@ -2131,7 +2131,7 @@ async function loadProductUsage(effectivePlan) {
   const { count, error } = await supabaseClient
     .from("Product")
     .select("id", { count: "exact", head: true })
-    .eq("user_id", stockPilotBusinessOwnerId || user.id)
+    .eq("user_id", accountOwnerId || stockPilotBusinessOwnerId || user.id)
     .eq("is_active", true);
 
   if (error) {
@@ -2571,19 +2571,29 @@ async function loadSubscriptionDetails() {
   const target = document.getElementById("accountSubscriptionStatus");
   if (!target) return;
 
-  const { data, error } = await supabaseClient.rpc("get_my_subscription_access");
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    target.textContent = "Log in again to view your personal subscription.";
+    return;
+  }
+
+  // Account billing always belongs to the signed-in user, never the business
+  // whose workspace they may currently be accessing as a staff member.
+  const { data, error } = await supabaseClient.rpc("get_my_personal_subscription_access");
 
   if (error || !data || !data.length) {
     target.textContent = error
-      ? "We couldn't verify your subscription right now. Please try again."
-      : "No trial or paid subscription is linked to this account.";
-    if (error) console.error("Could not load subscription:", error);
-    showSubscriptionGate("We couldn't confirm an active trial or subscription. Please check again or view the available plans.");
+      ? "We couldn't verify your personal subscription right now. Please try again."
+      : "No personal trial or subscription is linked to this account.";
+    if (error) console.error("Could not load personal subscription:", error);
     return;
   }
 
   const subscription = data[0];
   const planNames = {
+    free: "Free",
     basic: "Basic",
     business: "Business",
     professional: "Professional"
@@ -2603,25 +2613,17 @@ async function loadSubscriptionDetails() {
       subscription.trial_days_remaining +
       " day(s) remaining · Ends " +
       endDate;
-    await applyPlanFeatureAccess(subscription.effective_plan || "business");
-    hideSubscriptionGate();
-  } else if (subscription.subscription_status === "expired") {
+  } else if (subscription.effective_plan === "free") {
     target.textContent =
-      "Your plan has ended. You can continue using StockPilot with limited features.";
-    await applyPlanFeatureAccess("free");
-    hideSubscriptionGate();
-    await loadProductUsage("free");
-    return;
+      "Free plan · Your 7-day trial has ended. Your saved data is still available.";
   } else {
     target.textContent =
       (planNames[subscription.effective_plan] || "Basic") +
       " plan · " +
       subscription.subscription_status;
-    await applyPlanFeatureAccess(subscription.effective_plan || "basic");
-    hideSubscriptionGate();
   }
 
-  await loadProductUsage(subscription.effective_plan || "basic");
+  await loadProductUsage(subscription.effective_plan || "free", user.id);
 }
     
 async function loadStockPilotBranches() {
