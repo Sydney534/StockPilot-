@@ -104,10 +104,10 @@ Deno.serve(async (req: Request) => {
   const existingUser = userList.users.find(u => (u.email || "").toLowerCase() === email);
   if (existingUser) {
     const { data: existingBusiness, error: existingBusinessError } = await admin
-      .from("account_subscriptions").select("user_id").eq("user_id", existingUser.id).maybeSingle();
-    if (existingBusinessError) return json({ error: "Could not check whether this email already owns a StockPilot business." }, 500);
-    if (existingBusiness && !wasPreviouslyStaff) {
-      return json({ error: "This email already has its own StockPilot business account. Invite a different email so their business data stays separate." }, 409);
+      .from("account_subscriptions").select("plan_key").eq("user_id", existingUser.id).maybeSingle();
+    if (existingBusinessError) return json({ error: "Could not check the invited account plan." }, 500);
+    if (existingBusiness?.plan_key === "professional" && !wasPreviouslyStaff) {
+      return json({ error: "Professional plan account owners cannot join another business as staff. Only Basic or free accounts can be invited as staff." }, 409);
     }
     const { data: existingMemberships, error: membershipError } = await admin
       .from("business_staff").select("id").eq("member_user_id", existingUser.id)
