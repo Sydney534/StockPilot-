@@ -2368,7 +2368,14 @@ document.getElementById("staffInviteForm").addEventListener("submit", async even
   button.disabled = false;
   button.textContent = "Send staff invitation";
   if (error || data?.error) {
-    message.textContent = data?.error || error?.message || "Invitation failed. Please try again.";
+    let serverMessage = data?.error || "";
+    if (!serverMessage && error?.context && typeof error.context.json === "function") {
+      try {
+        const responseBody = await error.context.json();
+        serverMessage = responseBody?.error || responseBody?.message || "";
+      } catch (_) {}
+    }
+    message.textContent = serverMessage || error?.message || "Invitation failed. Please try again.";
     return;
   }
   message.textContent = data?.message || "Invitation created.";
