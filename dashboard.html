@@ -1394,7 +1394,18 @@ opacity:1;
     </div>
   </div>
 
-  <div class="panel" style="margin-top:18px;">
+  <div class="panel" id="staffAccountInfo" style="display:none;margin-top:18px;">
+    <h3>Account type</h3>
+    <p style="font-size:18px;font-weight:800;margin:8px 0;color:var(--purple);">Staff account</p>
+    <p style="color:var(--muted);margin:14px 0 5px;">Business</p>
+    <strong id="staffBusinessName">Loading...</strong>
+    <p style="color:var(--muted);margin:16px 0 5px;">Access level</p>
+    <strong>Staff</strong>
+    <p style="color:var(--muted);margin:16px 0 5px;">Membership status</p>
+    <strong id="staffMembershipStatus">Active</strong>
+  </div>
+
+  <div class="panel" id="accountSubscriptionPanel" style="margin-top:18px;">
     <h3>Subscription</h3>
     <p id="accountSubscriptionStatus">
       Loading subscription...
@@ -2105,6 +2116,37 @@ const supabaseClient = window.supabase.createClient(
       year: "numeric"
     });
 
+  // Refresh membership context before deciding which account details to show.
+  await refreshBusinessContext();
+
+  const staffInfo = document.getElementById("staffAccountInfo");
+  const subscriptionPanel = document.getElementById("accountSubscriptionPanel");
+
+  if (!stockPilotIsBusinessOwner) {
+    if (staffInfo) staffInfo.style.display = "block";
+    if (subscriptionPanel) subscriptionPanel.style.display = "none";
+
+    const businessNameTarget = document.getElementById("staffBusinessName");
+    if (businessNameTarget) {
+      businessNameTarget.textContent = "Loading...";
+      const { data: profile, error: profileError } = await supabaseClient
+        .from("business_profiles")
+        .select("business_name")
+        .eq("user_id", stockPilotBusinessOwnerId)
+        .maybeSingle();
+
+      businessNameTarget.textContent = !profileError && profile?.business_name
+        ? profile.business_name
+        : "Assigned business";
+    }
+
+    const membershipStatus = document.getElementById("staffMembershipStatus");
+    if (membershipStatus) membershipStatus.textContent = "Active";
+    return;
+  }
+
+  if (staffInfo) staffInfo.style.display = "none";
+  if (subscriptionPanel) subscriptionPanel.style.display = "block";
   await loadSubscriptionDetails();
     }
 
