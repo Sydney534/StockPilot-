@@ -122,7 +122,7 @@ Deno.serve(async (req: Request) => {
 
   if (!existingUser) {
     const { data: inviteData, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
-      redirectTo: "https://stockpilot-hu8s.netlify.app/accept-invite.html",
+      redirectTo: "https://stockpilot-6nj.pages.dev/accept-invite.html",
       data: { stockpilot_staff_invitation: true, stockpilot_business_name: "StockPilot business" },
     });
     if (inviteError || !inviteData.user) {
@@ -150,8 +150,9 @@ Deno.serve(async (req: Request) => {
     email,
     role,
     invite_sent: inviteSent,
+    accept_url: "https://stockpilot-6nj.pages.dev/accept-invite.html",
     message: inviteSent
-      ? "Invitation email sent. The staff member must accept the invitation and sign in."
-      : "This email already has a StockPilot account. Ask the staff member to sign in with this email to accept the invitation.",
+      ? "Invitation email requested from Supabase. The staff member should check their inbox and spam folder, then open the invitation link."
+      : "This email already has a StockPilot account, so no invitation email was sent. Ask the staff member to sign in with this email, then open https://stockpilot-6nj.pages.dev/accept-invite.html to accept the pending invitation.",
   });
 });
