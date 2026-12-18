@@ -92,13 +92,6 @@ Deno.serve(async (req: Request) => {
   const staffLimit = subscription.plan_key === "professional" ? 10 : 3;
   if ((count || 0) >= staffLimit) return json({ error: `Your ${subscription.plan_key === "professional" ? "Professional" : "Business"} plan includes up to ${staffLimit} staff accounts. Remove an existing invitation or staff account first.` }, 409);
 
-  const { data: duplicate, error: duplicateError } = await admin.from("business_staff")
-    .select("id,status").eq("owner_user_id", owner.id).ilike("email", email).maybeSingle();
-  if (duplicateError) return json({ error: "Could not check existing invitations." }, 500);
-  if (duplicate && duplicate.status !== "revoked") return json({ error: "This email already has a pending invitation or staff account." }, 409);
-  const wasPreviouslyStaff = !!duplicate && duplicate.status === "revoked";
-  if (duplicate) await admin.from("business_staff").delete().eq("id", duplicate.id);
-
   // Invitations are only for people who already have a StockPilot account.
   // Search all auth-user pages so accounts beyond the first 1,000 are also found.
   let existingUser = null;
