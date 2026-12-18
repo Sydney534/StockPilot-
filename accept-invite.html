@@ -48,33 +48,86 @@
     const status = document.getElementById("status");
     const button = document.getElementById("savePasswordButton");
 
-    (async function initializeInvitation() {
-      const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
-      if (sessionError || !sessionData.session) {
-        status.textContent = "This invitation link is invalid or has expired. Ask the business owner to send a new invitation, or sign in if you already accepted it.";
+    async function initializeInvitation() {
+      try {
+        // Supabase may return either a PKCE code in the query string or
+        // access/refresh tokens in the URL hash after verifying an invite.
+        const currentUrl = new URL(window.location.href);
+        const queryError = currentUrl.searchParams.get("error_description") || currentUrl.searchParams.get("error");
+        const hashParams = new URLSearchParams(currentUrl.hash.replace(/^#/, ""));
+        const hashError = hashParams.get("error_description") || hashParams.get("error");
+        if (queryError || hashError) {
+          throw new Error((queryError || hashError).replace(/\+/g, " "));
+        }
+
+        const code = currentUrl.searchParams.get("code");
+        if (code) {
+          const { error } = await supabaseClient.auth.exchangeCodeForSession(code);
+          if (error) throw error;
+          currentUrl.searchParams.delete("code");
+          window.history.replaceState({}, document.title, currentUrl.pathname + currentUrl.search + currentUrl.hash);
+        } else {
+          const tokenHash = currentUrl.searchParams.get("token_hash");
+          const inviteType = currentUrl.searchParams.get("type");
+          if (tokenHash && inviteType === "invite") {
+            const { error } = await supabaseClient.auth.verifyOtp({ token_hash: tokenHash, type: "invite" });
+            if (error) throw error;
+          }
+        }
+
+        let { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+        if (sessionError) throw sessionError;
+
+        // Some mobile browsers preserve the returned tokens in the URL hash
+        // without completing the session exchange automatically.
+        if (!sessionData.session) {
+          const accessToken = hashParams.get("access_token");
+          const refreshToken = hashParams.get("refresh_token");
+          if (accessToken && refreshToken) {
+            const { data, error } = await supabaseClient.auth.setSession({
+              access_token: accessToken,
+              refresh_token: refreshToken
+            });
+            if (error) throw error;
+            sessionData = data;
+            window.history.replaceState({}, document.title, currentUrl.pathname + currentUrl.search);
+          }
+        }
+
+        if (!sessionData.session) {
+          status.textContent = "We couldn't finish verifying this invitation in this browser. Open the original invitation link again in Chrome or another full browser, or ask the owner to send a fresh invitation.";
+          document.getElementById("loginLink").style.display = "block";
+          return;
+        }
+
+        const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+        if (userError || !userData.user?.email) {
+          throw userError || new Error("We could not verify the invited email address.");
+        }
+
+        const { data: invitation, error: invitationError } = await supabaseClient
+          .from("business_staff")
+          .select("id")
+          .eq("email", userData.user.email.toLowerCase())
+          .eq("status", "pending")
+          .limit(1)
+          .maybeSingle();
+        if (invitationError) throw invitationError;
+        if (!invitation) {
+          status.textContent = "No pending staff invitation was found for this signed-in email. Ask the business owner to check the invitation.";
+          document.getElementById("loginLink").style.display = "block";
+          return;
+        }
+
+        form.style.display = "block";
+        status.textContent = "Your invitation is verified. Create a password to activate your staff account.";
+      } catch (error) {
+        console.error("StockPilot invitation verification:", error);
+        status.textContent = "We couldn't verify this invitation: " + (error.message || "The link may have expired. Ask the business owner to send a fresh invitation.");
         document.getElementById("loginLink").style.display = "block";
-        return;
       }
-      const { data: userData, error: userError } = await supabaseClient.auth.getUser();
-      if (userError || !userData.user?.email) {
-        status.textContent = "We could not verify the invited account. Open the invitation link again.";
-        return;
-      }
-      const { data: invitation, error: invitationError } = await supabaseClient
-        .from("business_staff")
-        .select("id")
-        .eq("email", userData.user.email.toLowerCase())
-        .eq("status", "pending")
-        .limit(1)
-        .maybeSingle();
-      if (invitationError || !invitation) {
-        status.textContent = "No pending staff invitation was found for this signed-in email. Ask the business owner to check the invitation.";
-        document.getElementById("loginLink").style.display = "block";
-        return;
-      }
-      form.style.display = "block";
-      status.textContent = "Your invitation is ready. Choose a password to activate your staff account.";
-    })();
+    }
+    initializeInvitation();
 
     form.addEventListener("submit", async event => {
       event.preventDefault();
