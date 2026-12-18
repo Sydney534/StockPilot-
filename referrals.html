@@ -7,6 +7,15 @@
 <title>StockPilot | Referral Management</title>
 <style>
 :root{--navy:#252047;--purple:#7665d8;--page:#f7f6fc;--muted:#77758a;--border:#e9e7f1;--white:#fff;--green:#16865b;--red:#c44855}
+[data-theme="dark"]{--navy:#fff;--purple:#9183ef;--page:#000;--muted:#bdbdbd;--border:#292929;--white:#0d0d0d;--green:#35b889;--red:#ed7180;color-scheme:dark}
+[data-theme="dark"] header,[data-theme="dark"] .card{background:var(--white);color:var(--navy);border-color:var(--border)}
+[data-theme="dark"] .linkbox input,[data-theme="dark"] .field input,[data-theme="dark"] .field textarea{background:#111;color:var(--navy);border-color:var(--border);color-scheme:dark}
+[data-theme="dark"] .secondary{background:#1a1630;color:#cfc8ff}
+[data-theme="dark"] .status{background:#332a17;color:#f2c66d}
+[data-theme="dark"] .status.paid{background:#123326;color:#72d7aa}
+[data-theme="dark"] .error{color:#ff8792}
+[data-theme="dark"] .primary{background:var(--purple);color:#fff}
+body{transition:background .2s ease,color .2s ease}
 *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--navy);font-family:Arial,sans-serif}
 header{background:#fff;border-bottom:1px solid var(--border);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .brand{font-size:22px;font-weight:800;letter-spacing:-1px}.brand span{color:var(--purple)}
@@ -104,6 +113,9 @@ document.getElementById('recordPayoutBtn').addEventListener('click',async()=>{
  alert('Payout recorded. StockPilot has not sent the bank transfer.');
 });
 load();
+</script>
+<script>
+(function(){const theme=localStorage.getItem("stockpilot_theme")==="dark"?"dark":"light";document.documentElement.setAttribute("data-theme",theme);document.querySelector("meta[name=theme-color]")?.setAttribute("content",theme==="dark"?"#000000":"#252047");})();
 </script>
 </body>
 </html>
