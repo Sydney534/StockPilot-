@@ -99,37 +99,51 @@ Deno.serve(async (req: Request) => {
   const wasPreviouslyStaff = !!duplicate && duplicate.status === "revoked";
   if (duplicate) await admin.from("business_staff").delete().eq("id", duplicate.id);
 
-  const { data: userList, error: usersError } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-  if (usersError) return json({ error: "Could not verify the invited email address." }, 500);
-  const existingUser = userList.users.find(u => (u.email || "").toLowerCase() === email);
-  if (existingUser) {
-    const { data: existingBusiness, error: existingBusinessError } = await admin
-      .from("account_subscriptions").select("plan_key").eq("user_id", existingUser.id).maybeSingle();
-    if (existingBusinessError) return json({ error: "Could not check the invited account plan." }, 500);
-    if (existingBusiness?.plan_key === "professional" && !wasPreviouslyStaff) {
-      return json({ error: "Professional plan account owners cannot join another business as staff. Only Basic or free accounts can be invited as staff." }, 409);
-    }
-    const { data: existingMemberships, error: membershipError } = await admin
-      .from("business_staff").select("id").eq("member_user_id", existingUser.id)
-      .in("status", ["pending","active"]).limit(1);
-    if (membershipError) return json({ error: "Could not check existing staff access." }, 500);
-    if (existingMemberships && existingMemberships.length) {
-      return json({ error: "This email already has a pending or active staff invitation." }, 409);
-    }
+  // Invitations are only for people who already have a StockPilot account.
+  // Search all auth-user pages so accounts beyond the first 1,000 are also found.
+  let existingUser = null;
+  for (let page = 1; page <= 20; page++) {
+    const { data: userList, error: usersError } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    if (usersError) return json({ error: "Could not verify the invited email address." }, 500);
+    existingUser = userList.users.find(u => (u.email || "").toLowerCase() === email) || null;
+    if (existingUser || userList.users.length < 1000) break;
   }
-  let memberUserId = existingUser?.id || null;
-  let inviteSent = false;
-
   if (!existingUser) {
-    const { data: inviteData, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
-      redirectTo: "https://stockpilot-6nj.pages.dev/accept-invite.html",
-      data: { stockpilot_staff_invitation: true, stockpilot_business_name: "StockPilot business" },
-    });
-    if (inviteError || !inviteData.user) {
-      return json({ error: inviteError?.message || "The invitation email could not be sent." }, 502);
-    }
-    memberUserId = inviteData.user.id;
-    inviteSent = true;
+    return json({
+      error: "This person does not have a StockPilot account yet. Ask them to register first, then invite the email address linked to their account."
+    }, 404);
+  }
+
+  // Business and Professional subscribers are business owners, not eligible staff accounts.
+  const { data: existingSubscription, error: existingBusinessError } = await admin
+    .from("account_subscriptions").select("plan_key")
+    .eq("user_id", existingUser.id).maybeSingle();
+  if (existingBusinessError) return json({ error: "Could not check the invited account plan." }, 500);
+  if (["business", "professional"].includes(String(existingSubscription?.plan_key || "").toLowerCase())) {
+    return json({
+      error: "This person has a Business or Professional account. Only Free or Basic account holders can join another business as staff."
+    }, 409);
+  }
+
+  const { data: existingMemberships, error: membershipError } = await admin
+    .from("business_staff").select("id")
+    .eq("member_user_id", existingUser.id)
+    .in("status", ["pending", "active"]).limit(1);
+  if (membershipError) return json({ error: "Could not check existing staff access." }, 500);
+  if (existingMemberships && existingMemberships.length) {
+    return json({ error: "This person already has a pending or active staff invitation or membership." }, 409);
+  }
+
+  const memberUserId = existingUser.id;
+  const { data: duplicate, error: duplicateError } = await admin.from("business_staff")
+    .select("id,status").eq("owner_user_id", owner.id).ilike("email", email).maybeSingle();
+  if (duplicateError) return json({ error: "Could not check existing invitations." }, 500);
+  if (duplicate && duplicate.status !== "revoked") {
+    return json({ error: "This email already has a pending invitation or staff account." }, 409);
+  }
+  if (duplicate) {
+    const { error: deleteError } = await admin.from("business_staff").delete().eq("id", duplicate.id);
+    if (deleteError) return json({ error: "Could not refresh the previous invitation. Please try again." }, 500);
   }
 
   const { error: insertError } = await admin.from("business_staff").insert({
@@ -149,10 +163,8 @@ Deno.serve(async (req: Request) => {
     success: true,
     email,
     role,
-    invite_sent: inviteSent,
+    invite_sent: false,
     accept_url: "https://stockpilot-6nj.pages.dev/accept-invite.html",
-    message: inviteSent
-      ? "Invitation email requested from Supabase. The staff member should check their inbox and spam folder, then open the invitation link."
-      : "This email already has a StockPilot account, so no invitation email was sent. Ask the staff member to sign in with this email, then open https://stockpilot-6nj.pages.dev/accept-invite.html to accept the pending invitation.",
+    message: "Invitation created. The staff member must sign in with this StockPilot account and open https://stockpilot-6nj.pages.dev/accept-invite.html to review and accept the invitation.",
   });
 });
