@@ -107,14 +107,25 @@ Deno.serve(async (req: Request) => {
     }, 404);
   }
 
-  // Business and Professional subscribers are business owners, not eligible staff accounts.
+  // A free Business trial is not a personally paid Business subscription.
+  // Trial users may join another business as staff; active paid Business/Professional
+  // subscribers remain business owners and cannot be added as staff.
   const { data: existingSubscription, error: existingBusinessError } = await admin
-    .from("account_subscriptions").select("plan_key")
+    .from("account_subscriptions")
+    .select("plan_key,subscription_status,is_development_access")
     .eq("user_id", existingUser.id).maybeSingle();
   if (existingBusinessError) return json({ error: "Could not check the invited account plan." }, 500);
-  if (["business", "professional"].includes(String(existingSubscription?.plan_key || "").toLowerCase())) {
+
+  const invitedPlan = String(existingSubscription?.plan_key || "").toLowerCase();
+  const invitedStatus = String(existingSubscription?.subscription_status || "").toLowerCase();
+  const hasPersonallyPaidBusinessPlan =
+    ["business", "professional"].includes(invitedPlan) &&
+    invitedStatus === "active" &&
+    existingSubscription?.is_development_access !== true;
+
+  if (hasPersonallyPaidBusinessPlan) {
     return json({
-      error: "This person has a Business or Professional account. Only Free or Basic account holders can join another business as staff."
+      error: "This person has an active paid Business or Professional subscription. Only free-trial, Free, or Basic account holders can join another business as staff."
     }, 409);
   }
 
