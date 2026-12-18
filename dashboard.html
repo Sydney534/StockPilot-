@@ -794,9 +794,9 @@
       <button class="menu-item" type="button" id="openAboutStockPilot">
   ℹ️ About StockPilot
       </button>
-      <button class="menu-item" type="button" id="openReferralAdmin" style="display:none;">
+      <a class="menu-item" id="openReferralAdmin" href="referrals.html" style="display:none;text-decoration:none;" onclick="sessionStorage.setItem('stockpilot_return_to_referral_drawer','1')">
   📊 Referral management
-      </button>
+      </a>
       
     </div>
 
@@ -4980,12 +4980,7 @@ document.getElementById("exportBusinessReportPNG").addEventListener("click", exp
      const accessGranted = await initializePlanFeatureAccess();
      if (accessGranted) loadDashboardData();
    })();
-    document.getElementById("openReferralAdmin")?.addEventListener("click", () => {
-  sessionStorage.setItem("stockpilot_return_to_referral_drawer", "1");
-  window.location.href = "referrals.html";
-});
-
-document.getElementById("filterSalesButton").addEventListener("click", () => {
+    document.getElementById("filterSalesButton").addEventListener("click", () => {
   loadSales();
 });
 document.getElementById("salesSearch").addEventListener("input", () => {
