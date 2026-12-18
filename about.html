@@ -69,6 +69,13 @@
     </section>
     <p class="closing">Built for business. Designed for growth.</p>
   </main>
-  <footer><div style="font-size:15px;font-weight:900;letter-spacing:0.2px;color:#000;">FOUNDER &amp; CEO: SYDNEY GOLDEN</div><br>© 2026 StockPilot. All rights reserved.</footer>
+  <footer><div style="font-size:15px;font-weight:900;letter-spacing:0.2px;color:var(--navy);">FOUNDER &amp; CEO: SYDNEY GOLDEN</div><br>© 2026 StockPilot. All rights reserved.</footer>
+<script>
+  (function(){
+    const theme = localStorage.getItem("stockpilot_theme") === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", theme);
+    document.querySelector("meta[name=theme-color]")?.setAttribute("content", theme === "dark" ? "#000000" : "#252047");
+  })();
+</script>
 </body>
 </html>
