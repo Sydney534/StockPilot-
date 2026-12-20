@@ -4,7 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#243570">
-  <title>StockPilot | Fashion Inventory Management</title>
+    <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icons/stockpilot.svg" type="image/svg+xml">
+<title>StockPilot | Fashion Inventory Management</title>
 
   <style>
     * {
@@ -852,6 +854,16 @@ const supabaseClient = window.supabase.createClient(
       pageContent.style.visibility = "visible";
     }, { once: true });
   })();
+</script>
+
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js").catch((error) => {
+        console.error("StockPilot service worker registration failed:", error);
+      });
+    });
+  }
 </script>
 </body>
 </html>
