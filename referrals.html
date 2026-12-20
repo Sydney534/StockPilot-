@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#252047">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icons/stockpilot.svg" type="image/svg+xml">
 <title>StockPilot | Referral Management</title>
 <style>
 :root{--navy:#252047;--purple:#7665d8;--page:#f7f6fc;--muted:#77758a;--border:#e9e7f1;--white:#fff;--green:#16865b;--red:#c44855}
@@ -116,6 +118,16 @@ load();
 </script>
 <script>
 (function(){const theme=localStorage.getItem("stockpilot_theme")==="dark"?"dark":"light";document.documentElement.setAttribute("data-theme",theme);document.querySelector("meta[name=theme-color]")?.setAttribute("content",theme==="dark"?"#000000":"#252047");})();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("/sw.js").catch(function (error) {
+      console.error("StockPilot service worker registration failed:", error);
+    });
+  });
+}
 </script>
 </body>
 </html>
