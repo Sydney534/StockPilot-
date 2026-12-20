@@ -5,7 +5,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0D0D0D">
-  <title>Login | StockPilot</title>
+    <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icons/stockpilot.svg" type="image/svg+xml">
+<title>Login | StockPilot</title>
 
   <style>
     * {
@@ -315,6 +317,16 @@ const supabaseClient = window.supabase.createClient(
   </script>
 <script>
   document.documentElement.setAttribute("data-theme", "light");
+</script>
+
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js").catch((error) => {
+        console.error("StockPilot service worker registration failed:", error);
+      });
+    });
+  }
 </script>
 </body>
 </html>
