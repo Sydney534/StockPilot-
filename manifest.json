@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "StockPilot",
+  "short_name": "StockPilot",
+  "description": "Fashion inventory management for clothing businesses.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#252047",
+  "theme_color": "#252047",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icons/stockpilot.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
